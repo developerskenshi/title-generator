@@ -768,33 +768,17 @@
 
     /* Models per provider for smooth round-robin rotation */
     const PROVIDER_MODELS = {
-      groq: [
-        "llama-3.3-70b-versatile",
-        "llama-3.1-8b-instant",
-        "openai/gpt-oss-120b",
-        "openai/gpt-oss-20b"
-      ],
       mistral: [
         "mistral-small-latest",
-        "ministral-8b-latest",
-        "ministral-14b-2512",
-        "mistral-medium-latest"
+        "open-mistral-nemo",
+        "ministral-8b-latest"
       ],
       openrouter: [
         "nvidia/nemotron-3.5-lightning:free",
         "baidu/ernie-5.5-flash-preview:free",
-        "google/gemma-4-26b-a4b-it:free",
-        "google/gemma-4-31b-it:free",
-        "nvidia/nemotron-3.5-super-vl:free",
         "nvidia/nemotron-3-ultra-550b-a55b:free",
         "openrouter/free"
       ]
-    };
-
-    const PROVIDER_ENDPOINTS = {
-      groq: "https://api.groq.com/openai/v1/chat/completions",
-      mistral: "https://api.mistral.ai/v1/chat/completions",
-      openrouter: "https://openrouter.ai/api/v1/chat/completions"
     };
 
     const CORE_VOICE_RULES = `# STRICT PERSPECTIVE (NEVER VIOLATE)
@@ -931,19 +915,14 @@ would u fuck a shy neighbour like me?`
     /* ================= IN-MEMORY SESSION KEYS (never persisted) ================= */
     let sessionKeys = [];
 
-    function detectProvider(key) {
-      if (key.startsWith("sk-or-")) return "openrouter";
-      if (key.startsWith("gsk_")) return "groq";
-      return "mistral";
-    }
-
     function setSessionKeys(k1, k2) {
-      const entries = [];
-      const t1 = (k1 || "").trim();
-      const t2 = (k2 || "").trim();
-      if (t1) entries.push({ keyLabel: "KEY 1", provider: detectProvider(t1), key: t1 });
-      if (t2) entries.push({ keyLabel: "KEY 2", provider: detectProvider(t2), key: t2 });
-      sessionKeys = entries;
+      sessionKeys = [k1, k2]
+        .map((k) => (k || "").trim())
+        .filter(Boolean)
+        .map((key) => ({
+          provider: key.startsWith("sk-or-") ? "openrouter" : "mistral",
+          key
+        }));
     }
 
     async function verifyPassword(str) {
@@ -967,27 +946,35 @@ would u fuck a shy neighbour like me?`
       return hex === PASS_FALLBACK;
     }
 
-    /* Build rotated list of (keyLabel, provider, key, model) slots — interleaving KEY 1 & KEY 2 */
+    /* Build rotated list of (provider, key, model) slots — interleaving keys & providers */
     function buildRotatedSlots() {
       if (sessionKeys.length === 0) return [];
 
-      const perKeySlots = sessionKeys.map((entry) => {
+      const mistralSlots = [];
+      const orSlots = [];
+
+      sessionKeys.forEach((entry, idx) => {
         const models = PROVIDER_MODELS[entry.provider] || [];
-        return models.map((model) => ({
-          keyLabel: entry.keyLabel,
-          provider: entry.provider,
-          key: entry.key,
-          model,
-          id: `${entry.keyLabel}:${model}`
-        }));
+        models.forEach((model) => {
+          const slot = {
+            provider: entry.provider,
+            key: entry.key,
+            model,
+            id: `${entry.provider}:${idx}:${model}`
+          };
+          if (entry.provider === "mistral") {
+            mistralSlots.push(slot);
+          } else {
+            orSlots.push(slot);
+          }
+        });
       });
 
       const all = [];
-      const maxLen = Math.max(...perKeySlots.map((arr) => arr.length), 0);
+      const maxLen = Math.max(mistralSlots.length, orSlots.length);
       for (let i = 0; i < maxLen; i++) {
-        for (const list of perKeySlots) {
-          if (list[i]) all.push(list[i]);
-        }
+        if (mistralSlots[i]) all.push(mistralSlots[i]);
+        if (orSlots[i]) all.push(orSlots[i]);
       }
       if (all.length === 0) return [];
 
@@ -999,17 +986,6 @@ would u fuck a shy neighbour like me?`
       const ready = rotated.filter((s) => (slotCooldowns.get(s.id) || 0) <= now);
       const cooling = rotated.filter((s) => (slotCooldowns.get(s.id) || 0) > now);
       return [...ready, ...cooling];
-    }
-
-    function extractDeltaText(delta) {
-      if (typeof delta === "string") return delta;
-      if (Array.isArray(delta)) {
-        return delta
-          .filter((part) => part && part.type === "text" && typeof part.text === "string")
-          .map((part) => part.text)
-          .join("");
-      }
-      return "";
     }
 
     /* ================= EMOJIDB POOL + 4-ITERATION ANTI-REPEAT ================= */
@@ -1459,7 +1435,7 @@ would u fuck a shy neighbour like me?`
       });
     }
 
-    /* Ultra-fast streaming across rotated multi-key pool (Groq / Mistral / OpenRouter) */
+    /* Ultra-fast streaming across rotated Mistral + OpenRouter multi-key pool */
     async function streamWithRotation(systemPrompt, userMessage, mode) {
       const slots = buildRotatedSlots();
       if (slots.length === 0) {
@@ -1467,23 +1443,15 @@ would u fuck a shy neighbour like me?`
         throw new Error("AUTH_REQUIRED");
       }
 
-      const keyErrors = new Map();
-      const deadKeysThisRun = new Set();
-
-      const coolAllSlotsForKey = (keyLabel, ms) => {
-        const until = Date.now() + ms;
-        slots.forEach((s) => {
-          if (s.keyLabel === keyLabel) slotCooldowns.set(s.id, until);
-        });
-      };
+      let lastError = "усі ключі/моделі тимчасово перевантажені — спробуй за хвилину";
 
       for (const slot of slots) {
-        if (deadKeysThisRun.has(slot.keyLabel)) continue;
-
         const controller = new AbortController();
         const firstByteTimer = setTimeout(() => controller.abort(), 11000);
 
-        const endpoint = PROVIDER_ENDPOINTS[slot.provider] || PROVIDER_ENDPOINTS.openrouter;
+        const endpoint = slot.provider === "mistral"
+          ? "https://api.mistral.ai/v1/chat/completions"
+          : "https://openrouter.ai/api/v1/chat/completions";
 
         const headers = {
           "Authorization": `Bearer ${slot.key}`,
@@ -1519,24 +1487,18 @@ would u fuck a shy neighbour like me?`
           clearTimeout(firstByteTimer);
 
           if (res.status === 401) {
-            deadKeysThisRun.add(slot.keyLabel);
-            coolAllSlotsForKey(slot.keyLabel, 10 * 60 * 1000);
-            keyErrors.set(slot.keyLabel, "невірний ключ (401)");
-            continue;
-          }
-          if (res.status === 402 || res.status === 403) {
-            deadKeysThisRun.add(slot.keyLabel);
-            coolAllSlotsForKey(slot.keyLabel, 10 * 60 * 1000);
-            keyErrors.set(slot.keyLabel, `тариф не активований / немає доступу (${res.status})`);
+            slotCooldowns.set(slot.id, Date.now() + 10 * 60 * 1000);
+            lastError = `невірний ключ (${slot.provider})`;
             continue;
           }
           if (res.status === 429 || res.status === 503) {
+            // Put this slot on 65s cooldown and immediately try next key/model
             slotCooldowns.set(slot.id, Date.now() + 65000);
-            keyErrors.set(slot.keyLabel, "ліміт запитів (429)");
+            lastError = `ліміт (${slot.provider} / ${slot.model}) — додай ще ключ або зачекай хвилину`;
             continue;
           }
           if (!res.ok) {
-            keyErrors.set(slot.keyLabel, `помилка ${res.status}`);
+            lastError = `помилка ${slot.provider} (${res.status})`;
             continue;
           }
 
@@ -1544,7 +1506,7 @@ would u fuck a shy neighbour like me?`
           const decoder = new TextDecoder();
           let buffer = "";
           let fullText = "";
-          const modelLabel = `${slot.keyLabel} · ${slot.model}`;
+          const modelLabel = `${slot.provider} · ${slot.model}`;
 
           while (true) {
             const { value, done } = await reader.read();
@@ -1561,9 +1523,9 @@ would u fuck a shy neighbour like me?`
               if (!payload || payload === "[DONE]") continue;
               try {
                 const json = JSON.parse(payload);
-                const deltaText = extractDeltaText(json?.choices?.[0]?.delta?.content);
-                if (deltaText) {
-                  fullText += deltaText;
+                const delta = json?.choices?.[0]?.delta?.content;
+                if (delta) {
+                  fullText += delta;
                   renderStreaming(sanitize(fullText, mode), modelLabel);
                 }
               } catch {}
@@ -1572,11 +1534,11 @@ would u fuck a shy neighbour like me?`
 
           const cleaned = sanitize(fullText, mode);
           if (!cleaned) {
-            keyErrors.set(slot.keyLabel, `порожня відповідь (${slot.model})`);
+            lastError = `порожня відповідь від ${slot.model}`;
             continue;
           }
-          if (/i cannot (fulfill|assist|generate|create)|i('m| am) sorry,? i can('t|not)|i can't (fulfill|assist|generate|create)|i'm unable to|as an ai/i.test(cleaned)) {
-            keyErrors.set(slot.keyLabel, `модель відмовила (${slot.model})`);
+          if (/i cannot (fulfill|assist|generate|create)|i'm sorry, i can't|as an ai/i.test(cleaned)) {
+            lastError = `модель ${slot.model} відмовила`;
             continue;
           }
 
@@ -1584,17 +1546,13 @@ would u fuck a shy neighbour like me?`
         } catch (err) {
           clearTimeout(firstByteTimer);
           if (err.message === "AUTH_REQUIRED") throw err;
-          keyErrors.set(
-            slot.keyLabel,
-            err.name === "AbortError" ? "таймаут відповіді" : (err.message || "помилка мережі")
-          );
+          lastError = err.name === "AbortError"
+            ? `${slot.model} відповідала занадто довго`
+            : (err.message || "помилка мережі");
         }
       }
 
-      const summary = [...keyErrors.entries()]
-        .map(([k, msg]) => `${k}: ${msg}`)
-        .join("  ·  ");
-      throw new Error(summary || "усі ключі тимчасово перевантажені — спробуй за хвилину");
+      throw new Error(lastError);
     }
 
     async function runGeneration() {
