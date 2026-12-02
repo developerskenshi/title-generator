@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>title generator</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: #000000;
+      color: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+    .hidden { display: none !important; }
+
+    /* Auth Gate */
+    .auth-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .auth-box {
+      width: 100%;
+      max-width: 340px;
+      border: 1px solid #262626;
+      background: #000000;
+      padding: 24px;
+    }
+    .auth-box h1 { font-size: 16px; font-weight: 500; margin-bottom: 4px; }
+    .auth-box p { font-size: 12px; color: #737373; margin-bottom: 18px; line-height: 1.4; }
+
+    /* Main Layout */
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 32px 16px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #262626;
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+    }
+    header h1 { font-size: 18px; font-weight: 500; letter-spacing: -0.01em; }
+
+    /* Tabs */
+    nav.tabs {
+      display: flex;
+      gap: 8px;
+      border-bottom: 1px solid #262626;
+      padding-bottom: 16px;
+      margin-bottom: 24px;
+    }
+    .tab {
+      border: 1px solid #171717;
+      background: #000000;
+      color: #525252;
+      padding: 7px 14px;
+      font-size: 12px;
+      cursor: not-allowed;
+    }
+    .tab.active {
+      border: 1px solid #ffffff;
+      background: #ffffff;
+      color: #000000;
+      font-weight: 500;
+      cursor: default;
+    }
+
+    /* Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+    @media (max-width: 768px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .panel {
+      border: 1px solid #262626;
+      background: #000000;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 12px;
+      color: #a3a3a3;
+      margin-bottom: 6px;
+    }
+    input[type="text"],
+    input[type="password"],
+    textarea,
+    select {
+      width: 100%;
+      border: 1px solid #262626;
+      background: #000000;
+      color: #ffffff;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+    }
+    textarea { resize: none; line-height: 1.5; }
+    input:focus, textarea:focus, select:focus { border-color: #ffffff; }
+    input::placeholder, textarea::placeholder { color: #525252; }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #d4d4d4;
+      cursor: pointer;
+    }
+    .check-row input { width: 14px; height: 14px; accent-color: #ffffff; }
+
+    /* Buttons */
+    .btn-primary {
+      width: 100%;
+      border: 1px solid #ffffff;
+      background: #ffffff;
+      color: #000000;
+      padding: 10px 16px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: #000000; color: #ffffff; }
+    .btn-primary:disabled {
+      border-color: #262626;
+      background: #171717;
+      color: #525252;
+      cursor: not-allowed;
+    }
+
+    .btn-ghost {
+      border: 1px solid #262626;
+      background: #000000;
+      color: #a3a3a3;
+      padding: 6px 12px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .btn-ghost:hover { border-color: #ffffff; color: #ffffff; }
+
+    .error-box {
+      border: 1px solid #525252;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: #d4d4d4;
+    }
+
+    /* Output */
+    .out-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #171717;
+      padding-bottom: 12px;
+    }
+    .out-title { font-size: 12px; color: #a3a3a3; }
+    .out-model { font-size: 10px; color: #525252; margin-top: 2px; }
+    .out-empty {
+      flex: 1;
+      min-height: 260px;
+      border: 1px dashed #171717;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: #525252;
+      text-align: center;
+      padding: 20px;
+    }
+    .out-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 540px;
+      overflow-y: auto;
+    }
+    .card {
+      position: relative;
+      border: 1px solid #262626;
+      background: #000000;
+      padding: 14px;
+    }
+    .card pre {
+      white-space: pre-wrap;
+      font-family: inherit;
+      font-size: 13px;
+      line-height: 1.55;
+      padding-right: 58px;
+      color: #ffffff;
+    }
+    .card .copy-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      border: 1px solid #262626;
+      background: #000000;
+      color: #a3a3a3;
+      padding: 4px 8px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .card .copy-btn:hover { border-color: #ffffff; color: #ffffff; }
+  </style>
+</head>
+<body>
+  <!-- Access Key Screen -->
+  <div id="authScreen" class="auth-wrap">
+    <form id="authForm" class="auth-box">
+      <h1>title generator</h1>
+      <p>вставь ключ доступа один раз — он сохранится в этом браузере</p>
+      <input id="keyInput" type="password" placeholder="sk-or-v1-..." required style="margin-bottom: 12px;" />
+      <div id="authErr" class="error-box hidden" style="margin-bottom: 12px;"></div>
+      <button type="submit" class="btn-primary">войти</button>
+    </form>
+  </div>
+
+  <!-- Main App -->
+  <main id="appScreen" class="container hidden">
+    <header>
+      <h1>title generator</h1>
+      <button id="logoutBtn" type="button" class="btn-ghost">сменить ключ</button>
+    </header>
+
+    <nav class="tabs">
+      <button type="button" class="tab" disabled title="скоро">x</button>
+      <button type="button" class="tab" disabled title="скоро">reddit</button>
+      <button type="button" class="tab active">of bundle</button>
+    </nav>
+
+    <div class="grid">
+      <form id="genForm" class="panel">
+        <div>
+          <label class="field-label" for="promptInput">теги и темы бандлов (можно пачкой 5–10 штук)</label>
+          <textarea
+            id="promptInput"
+            rows="8"
+            placeholder="#SuzannaS34 - невеста на коленях, ждёт ответа&#10;#AmeliaS34 - соседка не может уснуть, мастурбирует&#10;#KiraS34 - готка, хочет внимания ночью"
+          ></textarea>
+        </div>
+
+        <div>
+          <label class="field-label" for="eventInput">ивент / акция (опционально)</label>
+          <input id="eventInput" type="text" placeholder="black friday discount, valentine's day..." />
+        </div>
+
+        <div class="row-2">
+          <div>
+            <label class="field-label" for="formatSelect">формат</label>
+            <select id="formatSelect">
+              <option value="auto">auto mix</option>
+              <option value="Classic Short Tease (2-3 lines)">classic short (2–3 строки)</option>
+              <option value="Interactive Choice / Poll (A/B/C)">choice / poll (a/b/c)</option>
+              <option value="POV Storyline">pov storyline</option>
+              <option value="Question Hook">question hook</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="field-label" for="variantsSelect">вариантов на тег</label>
+            <select id="variantsSelect">
+              <option value="1">1 вариант</option>
+              <option value="2">2 варианта</option>
+              <option value="3">3 варианта</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="check-row">
+          <input id="ofSafeCheck" type="checkbox" checked />
+          of-safe написание (fck / fcking вместо fuck)
+        </label>
+
+        <div id="genErr" class="error-box hidden"></div>
+
+        <button id="genBtn" type="submit" class="btn-primary">сгенерировать</button>
+      </form>
+
+      <section class="panel">
+        <div class="out-header">
+          <div>
+            <div id="outCount" class="out-title">результат (0)</div>
+            <div id="outModel" class="out-model"></div>
+          </div>
+          <button id="copyAllBtn" type="button" class="btn-ghost hidden">copy all</button>
+        </div>
+
+        <div id="outEmpty" class="out-empty">здесь появятся готовые тексты</div>
+        <div id="outList" class="out-list hidden"></div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "titles_gen_openrouter_key";
+
+    const MODELS = [
+      "venice/uncensored:free",
+      "mistralai/mistral-small-3.1-24b-instruct:free",
+      "meta-llama/llama-3.3-70b-instruct:free"
+    ];
+
+    const SKILL_PROMPT = `# ROLE
+You are an expert native-English copywriter specializing in short, dirty, high-converting adult captions (texts) for OnlyFans bundles.
+Your writing sounds like a real, horny, playful girl texting a guy — NEVER like a corporate ad, NEVER robotic, and NEVER broken ESL English.
+
+# CORE STYLE RULES
+- Write bundle captions (NOT briefs, NOT instructions, NOT explanations).
+- Language: fluent, natural, casual, dirty English (mostly lowercase, occasional ALL CAPS for emphasis like YUM, NICE!!, BLACK FRIDAY when playful).
+- Playful slang & texture: u, i’m, bcs, ofc, lol, hehe, sweetie, honey, babe, stretched words (sooo, veeeery, boooobies).
+- Use .. or ... for teasing pauses.
+- Keep it punchy and scannable (usually 2–4 short lines after the hashtag, unless using an interactive A/B/C or 1-2-3 list format).
+- Simple, direct endings / CTAs: unlock, watch and enjoy, unlock and enjoy, check it out, babe, see the videos before they’re gone, let’s try?, or a teasing question.
+
+# STRICTLY FORBIDDEN
+- NEVER use em-dashes (—) or en-dashes (–).
+- NEVER use cliché/banal emojis: 😈, 🍌, 🔥.
+- NEVER use broken grammar. Keep slang intentional and natural.
+- NEVER add intros, explanations, numbering between posts, or disclaimers. Output ONLY the finished captions separated by a blank line.
+
+# CAPTION FORMATS (MIX NATURALLY ACROSS A BATCH)
+1. Classic Short Tease (Default — 2–3 lines): hook -> explicit/horny detail -> simple CTA + emoji/kaomoji.
+2. POV Storyline (pov:): Use pov: ONLY when there is a genuinely interesting storyline. Otherwise start directly with the text.
+3. Interactive Choice / Poll (A/B/C or emoji options): "choose what you'll do:" / "you're going to cum on:".
+4. Question Hook: bold dirty question opener.
+5. Playful Checklist ("here's what you'll need: 1) 2) 3) let's try?").
+6. Event / Promo Overlay: ONLY when an event/sale is requested.
+
+# EMOJI & KAOMOJI RULES
+- Pick niche, aesthetic, thematic emojis or kaomoji (♡, 💍, 💦, 🫦, 🥵, 🤭, 🦇, .⋆♱, （ ͜.人 ͜.）, 👅, 🍑, 🖤, 🐈‍⬛, 🚿, 👩🏻‍💻, 🫣, 💝, 🥧).
+- Max 2–3 emojis per caption.
+- CRITICAL: Across all captions in the same batch, NO emoji may repeat.
+
+# GOLD STANDARD EXAMPLES
+
+**#SuzannaS34**
+will you marry me?
+i’m already on my knees.. waiting for your answer ♡
+unlock 💍
+
+**#AmeliaS34**
+i’m your horny neighbour can’t sleep again
+clothes off.. fingers already busy 💦
+watch and enjoy 🫦
+
+**#LeiaS34**
+just got home and already can’t keep my hands to myself
+spread and wet for you 🥵
+unlock
+
+**#MariS34**
+sexy petite neighbour in the hotel room
+door locked.. legs open hehe
+unlock 🤭
+
+**#KiraS34**
+my goth sooo tight pussy needs attention tonight
+all is wet for u.. waiting .⋆♱
+🦇
+
+**#M31**
+pov: your hot colleague joins the video call 👩🏻‍💻
+then i start playing with my pussy bcs i’m so horny and want you
+see the videos before they’re gone 🫦
+
+**#M27**
+i’m on my knees in the shower 🚿
+choose what you’ll do:
+A) cum in my mouth
+B) pull out and cover my boobs
+C) make me orgasm
+unlock and tell me 🫣`;
+
+    const authScreen = document.getElementById("authScreen");
+    const appScreen = document.getElementById("appScreen");
+    const authForm = document.getElementById("authForm");
+    const keyInput = document.getElementById("keyInput");
+    const authErr = document.getElementById("authErr");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    const genForm = document.getElementById("genForm");
+    const promptInput = document.getElementById("promptInput");
+    const eventInput = document.getElementById("eventInput");
+    const formatSelect = document.getElementById("formatSelect");
+    const variantsSelect = document.getElementById("variantsSelect");
+    const ofSafeCheck = document.getElementById("ofSafeCheck");
+    const genErr = document.getElementById("genErr");
+    const genBtn = document.getElementById("genBtn");
+
+    const outCount = document.getElementById("outCount");
+    const outModel = document.getElementById("outModel");
+    const copyAllBtn = document.getElementById("copyAllBtn");
+    const outEmpty = document.getElementById("outEmpty");
+    const outList = document.getElementById("outList");
+
+    let lastFullText = "";
+
+    function showApp() {
+      authScreen.classList.add("hidden");
+      appScreen.classList.remove("hidden");
+    }
+
+    function showAuth() {
+      appScreen.classList.add("hidden");
+      authScreen.classList.remove("hidden");
+    }
+
+    if (localStorage.getItem(STORAGE_KEY)) {
+      showApp();
+    } else {
+      showAuth();
+    }
+
+    authForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = keyInput.value.trim();
+      if (!val.startsWith("sk-or-")) {
+        authErr.textContent = "ключ должен начинаться на sk-or-...";
+        authErr.classList.remove("hidden");
+        return;
+      }
+      authErr.classList.add("hidden");
+      localStorage.setItem(STORAGE_KEY, val);
+      keyInput.value = "";
+      showApp();
+    });
+
+    logoutBtn.addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      showAuth();
+    });
+
+    function sanitize(text) {
+      return text
+        .replace(/\s*[—–]\s*/g, ".. ")
+        .replace(/[😈🍌🔥]/g, "")
+        .trim();
+    }
+
+    function renderResult(text, model) {
+      lastFullText = text;
+      const blocks = text.split(/\n\s*\n+/).map((b) => b.trim()).filter(Boolean);
+      outCount.textContent = `результат (${blocks.length})`;
+      outModel.textContent = model || "";
+
+      if (blocks.length === 0) {
+        outEmpty.classList.remove("hidden");
+        outList.classList.add("hidden");
+        copyAllBtn.classList.add("hidden");
+        return;
+      }
+
+      outEmpty.classList.add("hidden");
+      outList.classList.remove("hidden");
+      copyAllBtn.classList.remove("hidden");
+      outList.innerHTML = "";
+
+      blocks.forEach((block) => {
+        const card = document.createElement("div");
+        card.className = "card";
+
+        const pre = document.createElement("pre");
+        pre.textContent = block;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "copy-btn";
+        btn.textContent = "copy";
+        btn.addEventListener("click", async () => {
+          await navigator.clipboard.writeText(block);
+          btn.textContent = "ok";
+          setTimeout(() => (btn.textContent = "copy"), 1200);
+        });
+
+        card.appendChild(pre);
+        card.appendChild(btn);
+        outList.appendChild(card);
+      });
+    }
+
+    copyAllBtn.addEventListener("click", async () => {
+      if (!lastFullText) return;
+      await navigator.clipboard.writeText(lastFullText);
+      copyAllBtn.textContent = "copied";
+      setTimeout(() => (copyAllBtn.textContent = "copy all"), 1200);
+    });
+
+    genForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const prompt = promptInput.value.trim();
+      if (!prompt) return;
+
+      const apiKey = localStorage.getItem(STORAGE_KEY);
+      if (!apiKey) {
+        showAuth();
+        return;
+      }
+
+      genErr.classList.add("hidden");
+      genBtn.disabled = true;
+      genBtn.textContent = "генерация...";
+
+      const extra = [];
+      if (formatSelect.value !== "auto") {
+        extra.push(`Preferred format for all items: ${formatSelect.value}`);
+      }
+      if (eventInput.value.trim()) {
+        extra.push(`Event / Promo to weave naturally into the captions: ${eventInput.value.trim()}`);
+      }
+      if (ofSafeCheck.checked) {
+        extra.push('Use OnlyFans-safe censored spelling where needed (e.g. "fck", "fcking" instead of "fuck", "fucking").');
+      }
+      if (Number(variantsSelect.value) > 1) {
+        extra.push(`Generate ${variantsSelect.value} distinct caption variations for each requested item.`);
+      }
+
+      const userMessage = [
+        `Bundle themes / tags:\n${prompt}`,
+        extra.length ? `Additional instructions:\n- ${extra.join("\n- ")}` : null
+      ].filter(Boolean).join("\n\n");
+
+      let lastError = "не удалось получить ответ от openrouter";
+
+      for (const model of MODELS) {
+        try {
+          const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+            method: "POST",
+            headers: {
+              "Authorization": `Bearer ${apiKey}`,
+              "Content-Type": "application/json",
+              "HTTP-Referer": window.location.href,
+              "X-Title": "TITLES GEN"
+            },
+            body: JSON.stringify({
+              model,
+              messages: [
+                { role: "system", content: SKILL_PROMPT },
+                { role: "user", content: userMessage }
+              ],
+              temperature: 0.9
+            })
+          });
+
+          if (res.status === 401) {
+            lastError = "неверный ключ openrouter — нажми «сменить ключ»";
+            break;
+          }
+          if (res.status === 429 || res.status === 503) {
+            lastError = `модель ${model} перегружена (${res.status})`;
+            continue;
+          }
+          if (!res.ok) {
+            const t = await res.text();
+            lastError = `ошибка (${res.status}): ${t.slice(0, 160)}`;
+            continue;
+          }
+
+          const data = await res.json();
+          const raw = data?.choices?.[0]?.message?.content?.trim() || "";
+          if (!raw) {
+            lastError = `пустой ответ от ${model}`;
+            continue;
+          }
+
+          renderResult(sanitize(raw), model);
+          genBtn.disabled = false;
+          genBtn.textContent = "сгенерировать";
+          return;
+        } catch (err) {
+          lastError = err.message || "ошибка сети";
+        }
+      }
+
+      genErr.textContent = lastError;
+      genErr.classList.remove("hidden");
+      genBtn.disabled = false;
+      genBtn.textContent = "сгенерировать";
+    });
+  </script>
+</body>
+</html>
