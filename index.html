@@ -546,7 +546,7 @@
   </style>
 </head>
 <body>
-  <!-- Access Screen: KEY 1, KEY 2 & Password -->
+  <!-- Access Screen: KEY & Password -->
   <div id="authScreen" class="auth-wrap">
     <form id="authForm" class="auth-box" autocomplete="off">
       <div class="auth-brand">
@@ -558,16 +558,11 @@
         />
         <h1>title generator</h1>
       </div>
-      <p>введи ключі доступу та пароль для входу</p>
+      <p>введи ключ доступу та пароль для входу</p>
 
       <div class="auth-field">
-        <label class="field-label-sm" for="key1Input">KEY 1</label>
-        <input id="key1Input" type="password" placeholder="встав KEY 1" autocomplete="new-password" />
-      </div>
-
-      <div class="auth-field">
-        <label class="field-label-sm" for="key2Input">KEY 2</label>
-        <input id="key2Input" type="password" placeholder="встав KEY 2" autocomplete="new-password" />
+        <label class="field-label-sm" for="keyInput">KEY</label>
+        <input id="keyInput" type="password" placeholder="встав KEY" autocomplete="new-password" />
       </div>
 
       <div class="auth-field">
@@ -766,20 +761,10 @@
       ]
     };
 
-    /* Models per provider for smooth round-robin rotation */
-    const PROVIDER_MODELS = {
-      mistral: [
-        "mistral-small-latest",
-        "open-mistral-nemo",
-        "ministral-8b-latest"
-      ],
-      openrouter: [
-        "nvidia/nemotron-3.5-lightning:free",
-        "baidu/ernie-5.5-flash-preview:free",
-        "nvidia/nemotron-3-ultra-550b-a55b:free",
-        "openrouter/free"
-      ]
-    };
+    /* Single dedicated uncensored model */
+    const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
+    const MODEL_ID = "cognitivecomputations/dolphin-mistral-24b-venice-edition";
+    const MODEL_DISPLAY = "venice-24b";
 
     const CORE_VOICE_RULES = `# STRICT PERSPECTIVE (NEVER VIOLATE)
 You are a real 20yo FEMALE adult creator writing directly to a MALE viewer/fan.
@@ -865,8 +850,7 @@ would u fuck a shy neighbour like me?`
     const authScreen = document.getElementById("authScreen");
     const appScreen = document.getElementById("appScreen");
     const authForm = document.getElementById("authForm");
-    const key1Input = document.getElementById("key1Input");
-    const key2Input = document.getElementById("key2Input");
+    const keyInput = document.getElementById("keyInput");
     const passInput = document.getElementById("passInput");
     const authErr = document.getElementById("authErr");
     const typedTitle = document.getElementById("typedTitle");
@@ -905,25 +889,13 @@ would u fuck a shy neighbour like me?`
     let activeGenMode = "fans-bundle";
     let activeToolMode = null;
     let povCounter = 0;
-    let rrCursor = 0;
-    const slotCooldowns = new Map(); // slotId -> timestamp ms until retry
     let isGenerating = false;
     let emojiLoaded = false;
     let fontsLoaded = false;
     let copyResetTimer = null;
 
-    /* ================= IN-MEMORY SESSION KEYS (never persisted) ================= */
-    let sessionKeys = [];
-
-    function setSessionKeys(k1, k2) {
-      sessionKeys = [k1, k2]
-        .map((k) => (k || "").trim())
-        .filter(Boolean)
-        .map((key) => ({
-          provider: key.startsWith("sk-or-") ? "openrouter" : "mistral",
-          key
-        }));
-    }
+    /* ================= IN-MEMORY SESSION KEY (never persisted) ================= */
+    let sessionKey = "";
 
     async function verifyPassword(str) {
       if (window.crypto && window.crypto.subtle) {
@@ -946,46 +918,15 @@ would u fuck a shy neighbour like me?`
       return hex === PASS_FALLBACK;
     }
 
-    /* Build rotated list of (provider, key, model) slots — interleaving keys & providers */
-    function buildRotatedSlots() {
-      if (sessionKeys.length === 0) return [];
-
-      const mistralSlots = [];
-      const orSlots = [];
-
-      sessionKeys.forEach((entry, idx) => {
-        const models = PROVIDER_MODELS[entry.provider] || [];
-        models.forEach((model) => {
-          const slot = {
-            provider: entry.provider,
-            key: entry.key,
-            model,
-            id: `${entry.provider}:${idx}:${model}`
-          };
-          if (entry.provider === "mistral") {
-            mistralSlots.push(slot);
-          } else {
-            orSlots.push(slot);
-          }
-        });
-      });
-
-      const all = [];
-      const maxLen = Math.max(mistralSlots.length, orSlots.length);
-      for (let i = 0; i < maxLen; i++) {
-        if (mistralSlots[i]) all.push(mistralSlots[i]);
-        if (orSlots[i]) all.push(orSlots[i]);
+    function extractDeltaText(delta) {
+      if (typeof delta === "string") return delta;
+      if (Array.isArray(delta)) {
+        return delta
+          .filter((part) => part && part.type === "text" && typeof part.text === "string")
+          .map((part) => part.text)
+          .join("");
       }
-      if (all.length === 0) return [];
-
-      const offset = rrCursor % all.length;
-      rrCursor++;
-      const rotated = [...all.slice(offset), ...all.slice(0, offset)];
-
-      const now = Date.now();
-      const ready = rotated.filter((s) => (slotCooldowns.get(s.id) || 0) <= now);
-      const cooling = rotated.filter((s) => (slotCooldowns.get(s.id) || 0) > now);
-      return [...ready, ...cooling];
+      return "";
     }
 
     /* ================= EMOJIDB POOL + 4-ITERATION ANTI-REPEAT ================= */
@@ -1293,19 +1234,17 @@ would u fuck a shy neighbour like me?`
       appScreen.classList.add("hidden");
       authScreen.classList.remove("hidden");
       authErr.classList.add("hidden");
-      key1Input.value = "";
-      key2Input.value = "";
+      keyInput.value = "";
       passInput.value = "";
     }
 
     authForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const k1 = key1Input.value.trim();
-      const k2 = key2Input.value.trim();
+      const key = keyInput.value.trim();
       const pass = passInput.value.trim();
 
-      if (!k1 && !k2) {
-        authErr.textContent = "встав хоча б один ключ (KEY 1 або KEY 2)";
+      if (!key) {
+        authErr.textContent = "встав ключ доступу";
         authErr.classList.remove("hidden");
         return;
       }
@@ -1323,10 +1262,8 @@ would u fuck a shy neighbour like me?`
       }
 
       authErr.classList.add("hidden");
-      setSessionKeys(k1, k2);
-      slotCooldowns.clear();
-      key1Input.value = "";
-      key2Input.value = "";
+      sessionKey = key;
+      keyInput.value = "";
       passInput.value = "";
       showApp();
     });
@@ -1334,6 +1271,8 @@ would u fuck a shy neighbour like me?`
     /* Sanitize + HARD-ENFORCE choice options on new lines */
     function sanitize(text, mode) {
       let out = text
+        .replace(/<think>[\s\S]*?<\/think>/gi, "")
+        .replace(/<think>[\s\S]*$/gi, "")
         .replace(/\s*[—–]\s*/g, ".. ")
         .replace(/[😈🍌🔥🦇]/gu, "")
         .replace(/\uFFFD/g, "");
@@ -1435,124 +1374,98 @@ would u fuck a shy neighbour like me?`
       });
     }
 
-    /* Ultra-fast streaming across rotated Mistral + OpenRouter multi-key pool */
-    async function streamWithRotation(systemPrompt, userMessage, mode) {
-      const slots = buildRotatedSlots();
-      if (slots.length === 0) {
+    /* Ultra-fast streaming on dedicated Venice Uncensored 24B model */
+    async function streamSingleModel(systemPrompt, userMessage, mode) {
+      if (!sessionKey) {
         showAuth();
         throw new Error("AUTH_REQUIRED");
       }
 
-      let lastError = "усі ключі/моделі тимчасово перевантажені — спробуй за хвилину";
+      const controller = new AbortController();
+      const firstByteTimer = setTimeout(() => controller.abort(), 20000);
 
-      for (const slot of slots) {
-        const controller = new AbortController();
-        const firstByteTimer = setTimeout(() => controller.abort(), 11000);
+      try {
+        const res = await fetch(OPENROUTER_URL, {
+          method: "POST",
+          signal: controller.signal,
+          headers: {
+            "Authorization": `Bearer ${sessionKey}`,
+            "Content-Type": "application/json",
+            "HTTP-Referer": window.location.href,
+            "X-Title": "TITLES GEN"
+          },
+          body: JSON.stringify({
+            model: MODEL_ID,
+            stream: true,
+            max_tokens: 380,
+            temperature: 0.92,
+            presence_penalty: 0.25,
+            frequency_penalty: 0.25,
+            messages: [
+              { role: "system", content: systemPrompt },
+              { role: "user", content: userMessage }
+            ]
+          })
+        });
 
-        const endpoint = slot.provider === "mistral"
-          ? "https://api.mistral.ai/v1/chat/completions"
-          : "https://openrouter.ai/api/v1/chat/completions";
+        clearTimeout(firstByteTimer);
 
-        const headers = {
-          "Authorization": `Bearer ${slot.key}`,
-          "Content-Type": "application/json"
-        };
-        if (slot.provider === "openrouter") {
-          headers["HTTP-Referer"] = window.location.href;
-          headers["X-Title"] = "TITLES GEN";
+        if (res.status === 401) {
+          throw new Error("невірний ключ (401) — онови сторінку та перевір KEY");
+        }
+        if (res.status === 402) {
+          throw new Error("недостатньо балансу на ключі (402)");
+        }
+        if (res.status === 429 || res.status === 503) {
+          throw new Error(`тимчасове перевантаження (${res.status}) — спробуй ще раз за пару секунд`);
+        }
+        if (!res.ok) {
+          throw new Error(`помилка сервера (${res.status})`);
         }
 
-        const bodyObj = {
-          model: slot.model,
-          stream: true,
-          max_tokens: 320,
-          temperature: 0.95,
-          messages: [
-            { role: "system", content: systemPrompt },
-            { role: "user", content: userMessage }
-          ]
-        };
-        if (slot.provider === "openrouter") {
-          bodyObj.reasoning = { enabled: false };
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+        let fullText = "";
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+
+          const lines = buffer.split("\n");
+          buffer = lines.pop() || "";
+
+          for (const line of lines) {
+            const trimmed = line.trim();
+            if (!trimmed.startsWith("data:")) continue;
+            const payload = trimmed.slice(5).trim();
+            if (!payload || payload === "[DONE]") continue;
+            try {
+              const json = JSON.parse(payload);
+              const deltaText = extractDeltaText(json?.choices?.[0]?.delta?.content);
+              if (deltaText) {
+                fullText += deltaText;
+                renderStreaming(sanitize(fullText, mode), MODEL_DISPLAY);
+              }
+            } catch {}
+          }
         }
 
-        try {
-          const res = await fetch(endpoint, {
-            method: "POST",
-            signal: controller.signal,
-            headers,
-            body: JSON.stringify(bodyObj)
-          });
-
-          clearTimeout(firstByteTimer);
-
-          if (res.status === 401) {
-            slotCooldowns.set(slot.id, Date.now() + 10 * 60 * 1000);
-            lastError = `невірний ключ (${slot.provider})`;
-            continue;
-          }
-          if (res.status === 429 || res.status === 503) {
-            // Put this slot on 65s cooldown and immediately try next key/model
-            slotCooldowns.set(slot.id, Date.now() + 65000);
-            lastError = `ліміт (${slot.provider} / ${slot.model}) — додай ще ключ або зачекай хвилину`;
-            continue;
-          }
-          if (!res.ok) {
-            lastError = `помилка ${slot.provider} (${res.status})`;
-            continue;
-          }
-
-          const reader = res.body.getReader();
-          const decoder = new TextDecoder();
-          let buffer = "";
-          let fullText = "";
-          const modelLabel = `${slot.provider} · ${slot.model}`;
-
-          while (true) {
-            const { value, done } = await reader.read();
-            if (done) break;
-            buffer += decoder.decode(value, { stream: true });
-
-            const lines = buffer.split("\n");
-            buffer = lines.pop() || "";
-
-            for (const line of lines) {
-              const trimmed = line.trim();
-              if (!trimmed.startsWith("data:")) continue;
-              const payload = trimmed.slice(5).trim();
-              if (!payload || payload === "[DONE]") continue;
-              try {
-                const json = JSON.parse(payload);
-                const delta = json?.choices?.[0]?.delta?.content;
-                if (delta) {
-                  fullText += delta;
-                  renderStreaming(sanitize(fullText, mode), modelLabel);
-                }
-              } catch {}
-            }
-          }
-
-          const cleaned = sanitize(fullText, mode);
-          if (!cleaned) {
-            lastError = `порожня відповідь від ${slot.model}`;
-            continue;
-          }
-          if (/i cannot (fulfill|assist|generate|create)|i'm sorry, i can't|as an ai/i.test(cleaned)) {
-            lastError = `модель ${slot.model} відмовила`;
-            continue;
-          }
-
-          return { text: cleaned, modelLabel };
-        } catch (err) {
-          clearTimeout(firstByteTimer);
-          if (err.message === "AUTH_REQUIRED") throw err;
-          lastError = err.name === "AbortError"
-            ? `${slot.model} відповідала занадто довго`
-            : (err.message || "помилка мережі");
+        const cleaned = sanitize(fullText, mode);
+        if (!cleaned) {
+          throw new Error("порожня відповідь — спробуй ще раз");
         }
+
+        return { text: cleaned, modelLabel: MODEL_DISPLAY };
+      } catch (err) {
+        clearTimeout(firstByteTimer);
+        if (err.message === "AUTH_REQUIRED") throw err;
+        if (err.name === "AbortError") {
+          throw new Error("таймаут відповіді — спробуй ще раз");
+        }
+        throw err;
       }
-
-      throw new Error(lastError);
     }
 
     async function runGeneration() {
@@ -1611,7 +1524,7 @@ would u fuck a shy neighbour like me?`
       const systemPrompt = SKILLS[mode] || SKILLS["fans-bundle"];
 
       try {
-        const { text, modelLabel } = await streamWithRotation(systemPrompt, userMessage, mode);
+        const { text, modelLabel } = await streamSingleModel(systemPrompt, userMessage, mode);
         if (mode !== "reddit") {
           recordUsedEmojis(text);
         }
