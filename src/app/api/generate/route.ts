@@ -99,7 +99,7 @@ export async function POST(req: NextRequest) {
             "HTTP-Referer": process.env.VERCEL_URL
               ? `https://${process.env.VERCEL_URL}`
               : "http://localhost:3000",
-            "X-Title": "OF Titles Generator",
+            "X-Title": "TITLES GEN",
           },
           body: JSON.stringify({
             model,
