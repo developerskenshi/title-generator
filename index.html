@@ -64,6 +64,38 @@
     }
     .hidden { display: none !important; }
 
+    /* Startup Splash Screen (1.5s white background + centered logo) */
+    .splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 1;
+      transition: opacity 0.4s ease, visibility 0.4s ease;
+    }
+    .splash-screen.is-leaving {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .splash-logo {
+      width: 92px;
+      height: 92px;
+      object-fit: contain;
+      display: block;
+      animation: splashLogoIn 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes splashLogoIn {
+      0% { opacity: 0; transform: scale(0.84); }
+      28% { opacity: 1; transform: scale(1.02); }
+      55% { opacity: 1; transform: scale(1); }
+      85% { opacity: 1; transform: scale(1.03); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
     /* Auth Gate */
     .auth-wrap {
       min-height: 100vh;
@@ -283,6 +315,78 @@
       background: var(--surface-focus);
     }
     input::placeholder, textarea::placeholder { color: var(--placeholder); }
+
+    /* Format + Caps Row */
+    .controls-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 14px;
+    }
+    .control-grow {
+      flex: 1;
+      min-width: 0;
+    }
+    .control-caps {
+      flex: 0 0 auto;
+    }
+    .caps-switch {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 48px;
+      padding: 0 14px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      color: var(--text);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+    }
+    .caps-switch:hover {
+      border-color: var(--border-focus);
+    }
+    .caps-track {
+      width: 34px;
+      height: 19px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      position: relative;
+      flex-shrink: 0;
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+    .caps-knob {
+      width: 13px;
+      height: 13px;
+      border-radius: 999px;
+      background: var(--text);
+      position: absolute;
+      top: 50%;
+      left: 2px;
+      transform: translateY(-50%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
+    }
+    .caps-label {
+      font-size: 14px;
+      font-weight: 600;
+      min-width: 20px;
+      text-align: left;
+      letter-spacing: -0.01em;
+    }
+    .caps-switch.is-on {
+      border-color: var(--btn-bg);
+      background: var(--btn-bg);
+      color: var(--btn-text);
+    }
+    .caps-switch.is-on .caps-track {
+      border-color: var(--btn-text);
+      background: var(--btn-text);
+    }
+    .caps-switch.is-on .caps-knob {
+      background: var(--btn-bg);
+      transform: translate(15px, -50%);
+    }
 
     /* Buttons (all rounded + spring bounce) */
     .btn-primary {
@@ -546,6 +650,15 @@
   </style>
 </head>
 <body>
+  <!-- Startup Splash Screen (1.5s) -->
+  <div id="splashScreen" class="splash-screen" aria-hidden="true">
+    <img
+      class="splash-logo"
+      src="data:image/png;base64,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"
+      alt="title generator"
+    />
+  </div>
+
   <!-- Access Screen: KEY & Password -->
   <div id="authScreen" class="auth-wrap">
     <form id="authForm" class="auth-box" autocomplete="off">
@@ -614,9 +727,25 @@
           ></textarea>
         </div>
 
-        <div id="formatGroup">
-          <label class="field-label" for="formatSelect">формат</label>
-          <select id="formatSelect"></select>
+        <div id="formatGroup" class="controls-row">
+          <div class="control-grow">
+            <label class="field-label" for="formatSelect">формат</label>
+            <select id="formatSelect"></select>
+          </div>
+          <div class="control-caps">
+            <span class="field-label">caps</span>
+            <button
+              id="capsToggle"
+              type="button"
+              class="caps-switch"
+              role="switch"
+              aria-checked="false"
+              title="усе з маленької літери"
+            >
+              <span class="caps-track"><span class="caps-knob"></span></span>
+              <span id="capsStateLabel" class="caps-label">Aa</span>
+            </button>
+          </div>
         </div>
 
         <div id="genErr" class="error-box hidden"></div>
@@ -680,6 +809,7 @@
     const WORKER_URL_KEY = "titles_gen_emojidb_worker";
     const RECENT_EMOJI_KEY = "titles_gen_recent_emojis";
     const THEME_KEY = "titles_gen_theme";
+    const CAPS_KEY = "titles_gen_lowercase";
     const PASS_SHA256 = "7e0c5d2611051865acf63ebd1143eb73f6bd4213c82c82ff2c43258fd4b212b8";
     const PASS_FALLBACK = "b7fae24ddbb256ef";
 
@@ -741,25 +871,35 @@
     const FORMAT_OPTIONS = {
       "fans-bundle": [
         { value: "auto", label: "авто" },
-        { value: "Interactive Choice / Poll (A/B/C)", label: "інтерактив" },
-        { value: "Question Hook", label: "інтерактив 2" },
+        { value: "interactive-ab", label: "інтерактив a/b" },
+        { value: "interactive-12", label: "інтерактив 1/2" },
         { value: "pov", label: "pov:" }
       ],
       "twitter": [
         { value: "auto", label: "авто" },
-        { value: "Short punchy 1-2 lines", label: "короткий" },
-        { value: "Interactive Choice / Poll (A/B/C or this/that)", label: "інтерактив" },
-        { value: "Question Hook", label: "інтерактив 2" },
+        { value: "short", label: "короткий" },
+        { value: "interactive-ab", label: "інтерактив a/b" },
+        { value: "interactive-12", label: "інтерактив 1/2" },
         { value: "pov", label: "pov:" }
       ],
       "reddit": [
         { value: "auto", label: "авто" },
-        { value: "Ultra-short 1-2 lines", label: "короткий" },
-        { value: "Interactive simple choice (A/B or yes/no)", label: "інтерактив" },
-        { value: "Simple direct question", label: "інтерактив 2" },
+        { value: "short", label: "короткий" },
+        { value: "interactive-ab", label: "інтерактив a/b" },
+        { value: "interactive-12", label: "інтерактив 1/2" },
         { value: "pov", label: "pov:" }
       ]
     };
+
+    const BAIT_ANGLES = [
+      'direct "would you fck / would u..." bait question (e.g., "would u fck me right here or wait till we get home?", "would u hit from the back or make me ride?")',
+      'teasing "what would you do if..." scenario bait (e.g., "what would u do if i walked out the shower like this?", "wyd if i bent over right in front of u?")',
+      'cocky stamina / challenge bait (e.g., "be honest how many minutes u lasting inside me?", "u think u could actually handle all this?")',
+      'blunt pull-out / finish bait (e.g., "be honest.. u pulling out or finishing inside?", "quick question where u cumming first?")',
+      'late-night temptation hook (e.g., "if i sent u this at 2am what u texting back?", "u coming over rn or leaving me wet by myself?")',
+      'yes-or-no permission bait (e.g., "u letting me sit on ur face rn or nah?", "be honest u keeping me or passing?")',
+      'first-move bait (e.g., "what is the very first thing u grabbing if i walked in like this?", "hands or mouth first, be honest?")'
+    ];
 
     /* Single dedicated uncensored model */
     const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
@@ -774,37 +914,33 @@ You are a real 20yo FEMALE adult creator writing directly to a MALE viewer/fan.
 
 # ANTI-POETRY & REAL HUMAN STYLE (CRITICAL)
 - Write like a REAL girl texting / posting on Twitter, Reddit, or OnlyFans — blunt, raw, erotic, punchy, sometimes meme-y or funny, simple everyday words.
-- Mix casual capitalization naturally (mostly lowercase, sometimes a Capital word or ALL CAPS for punch).
+- Mix casual capitalization naturally unless lowercase-only is requested.
 - ZERO poetry, ZERO fancy adjectives, ZERO romance-novel cringe.
 - BANNED WORDS: velvet, whisper, midnight, glow, silhouette, unleash, indulge, ignite, sensual, ecstasy, desire, craving, temptation, sinful, intoxicating, forbidden, surrender, every inch, buried between, tasting every, pleasure awaits, symphony, canvas.
-- NEVER use "—" or "–". NEVER output intros, numbering, labels, or explanations. Output ONLY the finished title.
-- STRICT CHOICE FORMATTING: Whenever you write choice options (A/B/C or 1/2/3), EVERY SINGLE option MUST be on its own NEW LINE (NEVER put A) and B) on the same line!).`;
+- NEVER use "—" or "–". NEVER output intros, labels, or explanations. Output ONLY the finished title.
+- NEVER combine "POV" and "Imagine" in the same caption — they are synonyms!
+- NEVER add A)/B)/C) or 1)/2)/3) choice lists unless explicitly requested by an Interactive format. When requested, EVERY option MUST be on its own NEW LINE.`;
 
     const SKILLS = {
       "fans-bundle": `${CORE_VOICE_RULES}
 
 # FANS BUNDLE RULES
-- Erotic, punchy, teasing OnlyFans bundle caption — slightly longer and fuller (3–5 short lively lines total, rich with dirty/teasing scenario detail, NEVER poetic).
+- Concise, punchy, teasing OnlyFans bundle caption — tight and snappy (2–4 short lively lines max, zero filler, NEVER poetic).
 - Use natural slang & pauses ("..", u, ur, bcs, ofc, hehe, sooo, honey, babe, rn).
 - ALWAYS spell "fck" / "fcking" instead of "fuck" / "fucking" (OF-safe).
-- MANDATORY: EVERY SINGLE caption — regardless of format (auto, Interactive A/B/C, Question, POV/Imagine) — MUST end with a short CTA on the last line (e.g., "unlock", "watch videos", "see all and unlock", "watch and enjoy", "unlock and see", "enjoy", etc.).
-- MANDATORY EMOJIS: Include EXACTLY 2 to 3 UNIQUE thematic emojis/kaomoji chosen strictly from the provided emojidb.org pool (never repeat an emoji in the same caption, NEVER use 😈 🍌 🔥 🦇).
+- MANDATORY: EVERY SINGLE caption — regardless of format — MUST end with a short CTA on the last line (e.g., "unlock", "watch videos", "see all and unlock", "watch and enjoy", "unlock and see", "enjoy", etc.).
+- MANDATORY EMOJIS: Include EXACTLY 2 to 3 UNIQUE thematic emojis chosen strictly from the provided emojidb.org pool (never repeat an emoji in the same caption, NEVER use 😈 🍌 🔥 🦇). Prefer clean standard emojis; use text/kaomoji symbols sparingly.
 - ONLY add **#TagName** if the user wrote a #tag in input.
 
 # EXAMPLES
 Input: bride on knees
-will you marry me?
-i'm already on my knees in this dress.. waiting for your answer ♡
-took everything off under the veil just for u hehe 👰🏻‍♀️
+will u marry me?
+already on my knees in this dress.. waiting for ur answer 👰🏻‍♀️
 see all and unlock 💍
 
-Input: shower knees interactive
-i'm on my knees in the hot shower 🚿
-so fcking wet already and thinking about ur cock.. 🫧
-choose what u do:
-A) cum in my mouth
-B) pull out all over my boobs
-C) make me cum first
+Input: shower wet
+what would u do if i walked out the shower dripping wet like this? 🚿
+so fcking horny rn thinking about ur cock.. 🫧
 watch and enjoy 🫣`,
 
       "twitter": `${CORE_VOICE_RULES}
@@ -812,17 +948,17 @@ watch and enjoy 🫣`,
 # TWITTER / X RULES
 - ULTRA SHORT & DIRTY (1–2 punchy lines max, like real viral horny US Twitter posts).
 - Heavy casual American slang & dirty talk (fr, tbh, ngl, rn, af, wyd, lmao, lowkey, wanna, gonna, u, ur, dick, cock, pussy, cum, fuck, fucking, horny, wet).
-- Raw, blunt, slightly meme-y, human — NO poetry, NO formal promo, NO hashtags, NO forced "unlock" CTA.
-- MANDATORY EMOJIS: Include 2–3 UNIQUE thematic emojis/kaomoji chosen strictly from the provided emojidb.org pool (never repeat, NEVER use 😈 🍌 🔥 🦇).
+- Raw, blunt, high-engagement bait — NO poetry, NO formal promo, NO hashtags, NO forced "unlock" CTA.
+- MANDATORY EMOJIS: Include 2–3 UNIQUE thematic emojis chosen strictly from the provided emojidb.org pool (never repeat, NEVER use 😈 🍌 🔥 🦇).
 
 # EXAMPLES
 Input: ass + your face
-lowkey need to sit my fat ass on ur face rn ngl 🍑👀
-who's letting me bounce on em? 🫦
+would u let me sit my fat ass on ur face rn or nah? 🍑👀
+be honest fr 🫦
 
 Input: horny at night
-cant sleep so im just playing with my wet pussy again lmao wyd 🌙💦
-come help me out fr 🥵`,
+wyd if i sent u this at 2am with my wet pussy ready? 🌙💦
+how long u even lasting tbh 🥵`,
 
       "reddit": `${CORE_VOICE_RULES}
 
@@ -863,6 +999,8 @@ would u fuck a shy neighbour like me?`
     const genForm = document.getElementById("genForm");
     const promptInput = document.getElementById("promptInput");
     const formatSelect = document.getElementById("formatSelect");
+    const capsToggle = document.getElementById("capsToggle");
+    const capsStateLabel = document.getElementById("capsStateLabel");
     const genErr = document.getElementById("genErr");
     const genBtn = document.getElementById("genBtn");
 
@@ -881,14 +1019,16 @@ would u fuck a shy neighbour like me?`
 
     /* Per-section state */
     const modeState = {
-      "twitter": { hasGenerated: false, lastPrompt: "", lastText: "", lastModel: "", format: "auto" },
-      "reddit": { hasGenerated: false, lastPrompt: "", lastText: "", lastModel: "", format: "auto" },
-      "fans-bundle": { hasGenerated: false, lastPrompt: "", lastText: "", lastModel: "", format: "auto" }
+      "twitter": { hasGenerated: false, lastPrompt: "", lastText: "", lastRawText: "", lastModel: "", format: "auto" },
+      "reddit": { hasGenerated: false, lastPrompt: "", lastText: "", lastRawText: "", lastModel: "", format: "auto" },
+      "fans-bundle": { hasGenerated: false, lastPrompt: "", lastText: "", lastRawText: "", lastModel: "", format: "auto" }
     };
 
     let activeGenMode = "fans-bundle";
     let activeToolMode = null;
     let povCounter = 0;
+    let baitCounter = 0;
+    let allLowercase = localStorage.getItem(CAPS_KEY) === "1";
     let isGenerating = false;
     let emojiLoaded = false;
     let fontsLoaded = false;
@@ -967,7 +1107,7 @@ would u fuck a shy neighbour like me?`
       localStorage.setItem(RECENT_EMOJI_KEY, JSON.stringify(batches.slice(-4)));
     }
 
-    async function getEmojiDbCandidates(promptText) {
+    async function getEmojiDbCandidates(promptText, mode) {
       const recentSet = getRecentEmojisSet();
       const words = promptText
         .toLowerCase()
@@ -1024,20 +1164,33 @@ would u fuck a shy neighbour like me?`
       // Filter out banned & recently used (last 4 iterations!)
       const fresh = [...new Set(candidates)].filter((e) => {
         if (!e || recentSet.has(e)) return false;
-        // Also ensure no single pictogram inside multi-char emoji was used recently
         const parts = e.match(/[\p{Extended_Pictographic}]/gu) || [];
         return !parts.some((p) => recentSet.has(p));
       });
 
-      // Shuffle slightly within the top slice so iterations feel super varied
-      const top = fresh.slice(0, 18);
-      for (let i = top.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [top[i], top[j]] = [top[j], top[i]];
-      }
+      // Separate clean Unicode emojis vs symbolic kaomoji so kaomoji appear more sparingly (~10% less)
+      const isStandardEmoji = (s) => /^[\p{Extended_Pictographic}\uFE0F\u200D\u{1F3FB}-\u{1F3FF}\s]+$/u.test(s);
+      const stdFresh = fresh.filter(isStandardEmoji);
+      const symFresh = fresh.filter((e) => !isStandardEmoji(e));
+
+      const shuffleArr = (arr) => {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      };
+
+      const maxSymbolic = mode === "fans-bundle"
+        ? (Math.random() < 0.35 ? 0 : 1)
+        : 2;
+      const pickedStd = shuffleArr(stdFresh.slice(0, 16)).slice(0, 14 - maxSymbolic);
+      const pickedSym = maxSymbolic > 0 ? shuffleArr(symFresh.slice(0, 10)).slice(0, maxSymbolic) : [];
+      const pool = shuffleArr([...pickedStd, ...pickedSym]).slice(0, 14);
 
       return {
-        pool: top.slice(0, 14),
+        pool,
         recentList: [...recentSet].slice(0, 24)
       };
     }
@@ -1059,6 +1212,30 @@ would u fuck a shy neighbour like me?`
     themeBtn.addEventListener("click", () => {
       const current = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
       applyTheme(current === "dark" ? "light" : "dark");
+    });
+
+    /* Caps (all-lowercase) toggle next to format */
+    function updateCapsUI() {
+      capsToggle.classList.toggle("is-on", allLowercase);
+      capsToggle.setAttribute("aria-checked", allLowercase ? "true" : "false");
+      capsStateLabel.textContent = allLowercase ? "aa" : "Aa";
+    }
+
+    updateCapsUI();
+
+    capsToggle.addEventListener("click", () => {
+      allLowercase = !allLowercase;
+      localStorage.setItem(CAPS_KEY, allLowercase ? "1" : "0");
+      updateCapsUI();
+
+      const st = modeState[activeGenMode];
+      if (!isGenerating && st.lastText) {
+        syncEditedText();
+        const nextText = allLowercase
+          ? st.lastText.toLowerCase()
+          : (st.lastRawText && st.lastRawText.toLowerCase() === st.lastText ? st.lastRawText : st.lastText);
+        renderFinalResult(nextText, st.lastModel, true);
+      }
     });
 
     /* Format dropdown per platform */
@@ -1131,7 +1308,10 @@ would u fuck a shy neighbour like me?`
       const st = modeState[mode];
       genErr.classList.add("hidden");
       if (st.lastText) {
-        renderFinalResult(st.lastText, st.lastModel, false);
+        const display = allLowercase
+          ? st.lastText.toLowerCase()
+          : (st.lastRawText && st.lastRawText.toLowerCase() === st.lastText ? st.lastRawText : st.lastText);
+        renderFinalResult(display, st.lastModel, true);
       } else {
         renderFinalResult("", "", false);
       }
@@ -1268,8 +1448,8 @@ would u fuck a shy neighbour like me?`
       showApp();
     });
 
-    /* Sanitize + HARD-ENFORCE choice options on new lines */
-    function sanitize(text, mode) {
+    /* Sanitize + HARD-ENFORCE choice options on new lines + POV/Imagine dedup + lowercase mode */
+    function sanitize(text, mode, applyLower = allLowercase) {
       let out = text
         .replace(/<think>[\s\S]*?<\/think>/gi, "")
         .replace(/<think>[\s\S]*$/gi, "")
@@ -1277,9 +1457,16 @@ would u fuck a shy neighbour like me?`
         .replace(/[😈🍌🔥🦇]/gu, "")
         .replace(/\uFFFD/g, "");
 
-      // Enforce every choice variant (A) B) C) / A. B. C. / 1) 2) 3)) starts on a NEW line
+      // Never allow synonym overlap: "POV: imagine..." or "Imagine: POV..."
       out = out
-        .replace(/([^\n])\s+(?=[A-D]\)\s)/g, "$1\n")
+        .replace(/\b(pov\s*:\s*)imagine\b[\s,:-]*/gi, "$1")
+        .replace(/\b(imagine\s*:\s*)pov\b[\s,:-]*/gi, "$1")
+        .replace(/^imagine\s*[,:-]?\s*pov\s*:\s*/i, "Imagine: ")
+        .replace(/^pov\s*[,:-]?\s*imagine\s*:\s*/i, "POV: ");
+
+      // Enforce every choice variant (A) B) C) / a) b) c) / A. B. C. / 1) 2) 3)) starts on a NEW line
+      out = out
+        .replace(/([^\n])\s+(?=[A-Da-d]\)\s)/g, "$1\n")
         .replace(/([^\n])\s+(?=[A-D]\.\s)/g, "$1\n")
         .replace(/([^\n])\s+(?=[1-4]\)\s)/g, "$1\n");
 
@@ -1295,7 +1482,12 @@ would u fuck a shy neighbour like me?`
           .replace(/[ \t]{2,}/g, " ");
       }
 
-      return out.trim();
+      out = out.trim();
+      if (applyLower) {
+        out = out.toLowerCase();
+      }
+
+      return out;
     }
 
     function autoResizeEditor(el) {
@@ -1452,12 +1644,13 @@ would u fuck a shy neighbour like me?`
           }
         }
 
-        const cleaned = sanitize(fullText, mode);
-        if (!cleaned) {
+        const rawCleaned = sanitize(fullText, mode, false);
+        if (!rawCleaned) {
           throw new Error("порожня відповідь — спробуй ще раз");
         }
+        const cleaned = allLowercase ? rawCleaned.toLowerCase() : rawCleaned;
 
-        return { text: cleaned, modelLabel: MODEL_DISPLAY };
+        return { text: cleaned, rawText: rawCleaned, modelLabel: MODEL_DISPLAY };
       } catch (err) {
         clearTimeout(firstByteTimer);
         if (err.message === "AUTH_REQUIRED") throw err;
@@ -1482,22 +1675,49 @@ would u fuck a shy neighbour like me?`
       updateGenButtonUI();
 
       const extra = [
-        "Write ONLY 1 single human, non-poetic title per requested theme.",
-        "If using choice options (A/B/C or 1/2/3), put EVERY option strictly on its own NEW line."
+        "Write ONLY 1 single human, non-poetic title per requested theme."
       ];
 
-      if (selectedFormat === "pov") {
+      if (selectedFormat === "auto") {
+        extra.push("STRICT: DO NOT use any A)/B)/C) or 1)/2)/3) choice lists or numbered/lettered options!");
+        if (mode === "fans-bundle" || mode === "twitter") {
+          const rawAngle = BAIT_ANGLES[baitCounter % BAIT_ANGLES.length];
+          baitCounter++;
+          const angle = mode === "twitter" ? rawAngle.replace(/\bfck\b/g, "fuck") : rawAngle;
+          extra.push(`AUTO MODE — HIGH-ENGAGEMENT BAIT: Make it a provocative, irresistible bait hook that makes guys want to react/reply/unlock. Angle for this one: ${angle}`);
+        }
+      } else if (selectedFormat === "short") {
+        extra.push("STRICT: Ultra-short punchy 1–2 lines max. DO NOT use A)/B)/C) or 1)/2)/3) choice lists!");
+      } else if (selectedFormat === "interactive-ab") {
+        if (mode === "reddit") {
+          extra.push("STRICT FORMAT — INTERACTIVE 1 (LETTERS ONLY): Write a short direct hook + 2 choice options labeled ONLY A) and B), each on its own NEW line. NEVER use 1)/2)/3) numbers!");
+        } else {
+          extra.push("STRICT FORMAT — INTERACTIVE 1 (LETTERS ONLY): Write a short teasing hook + 2 to 3 choice options labeled ONLY A), B), C), with EVERY option strictly on its own NEW line (NEVER use 1)/2)/3) numbers!).");
+        }
+      } else if (selectedFormat === "interactive-12") {
+        if (mode === "reddit") {
+          extra.push("STRICT FORMAT — INTERACTIVE 2 (NUMBERS ONLY): Write a short direct hook + 2 choice options labeled ONLY 1) and 2), each on its own NEW line. NEVER use A)/B)/C) letters!");
+        } else {
+          extra.push("STRICT FORMAT — INTERACTIVE 2 (NUMBERS ONLY): Write a short teasing hook + 2 to 3 choice options labeled ONLY 1), 2), 3), with EVERY option strictly on its own NEW line (NEVER use A)/B)/C) letters!).");
+        }
+      } else if (selectedFormat === "pov") {
         const prefix = POV_PREFIXES[povCounter % POV_PREFIXES.length];
         povCounter++;
-        extra.push(`STRICT FORMAT: Start the title directly with "${prefix} " (alternating between POV:, pov:, and Imagine:).`);
-      } else if (selectedFormat !== "auto") {
-        extra.push(`Format: ${selectedFormat}`);
+        if (prefix.toLowerCase().startsWith("pov")) {
+          extra.push(`STRICT FORMAT: Start directly with "${prefix} ". NEVER write the word "imagine" anywhere in this caption (POV and imagine are synonyms — never mix them!). DO NOT use A)/B)/C) or 1)/2)/3) lists!`);
+        } else {
+          extra.push(`STRICT FORMAT: Start directly with "Imagine: ". NEVER write "POV" or "pov" anywhere in this caption (Imagine and POV are synonyms — never mix them!). DO NOT use A)/B)/C) or 1)/2)/3) lists!`);
+        }
+      }
+
+      if (allLowercase) {
+        extra.push("STRICT CASE: Write the ENTIRE caption in lowercase letters only (zero capital letters anywhere).");
       }
 
       if (mode === "fans-bundle" || mode === "twitter") {
-        const { pool, recentList } = await getEmojiDbCandidates(prompt);
+        const { pool, recentList } = await getEmojiDbCandidates(prompt, mode);
         if (pool.length > 0) {
-          extra.push(`MANDATORY EMOJIS FROM emojidb.org: Include EXACTLY 2 to 3 UNIQUE emojis/kaomoji chosen from this emojidb.org pool: ${pool.join("  ")}`);
+          extra.push(`MANDATORY EMOJIS FROM emojidb.org: Include EXACTLY 2 to 3 UNIQUE emojis chosen from this emojidb.org pool: ${pool.join("  ")}`);
         } else {
           extra.push("MANDATORY EMOJIS: Include EXACTLY 2 to 3 unique thematic emojis matching the theme.");
         }
@@ -1507,7 +1727,8 @@ would u fuck a shy neighbour like me?`
       }
 
       if (mode === "fans-bundle") {
-        extra.push("Write slightly longer, fuller erotic bundle captions (3–5 short lively lines, never poetic).");
+        extra.push("Keep it tight and concise (2–4 short lively lines total — snappy, ~10% shorter, no filler, never poetic).");
+        extra.push("Prefer clean standard Unicode emojis; use symbolic kaomoji like (⸝⸝ ♡﹏♡⸝⸝) sparingly (at most 1, or none).");
         extra.push("STRICT: End the caption with a short CTA line (unlock, watch videos, see all and unlock, watch and enjoy, enjoy, etc.) no matter what format is used.");
         extra.push('Always use "fck" / "fcking" instead of "fuck" / "fucking".');
       } else if (mode === "twitter") {
@@ -1524,12 +1745,13 @@ would u fuck a shy neighbour like me?`
       const systemPrompt = SKILLS[mode] || SKILLS["fans-bundle"];
 
       try {
-        const { text, modelLabel } = await streamSingleModel(systemPrompt, userMessage, mode);
+        const { text, rawText, modelLabel } = await streamSingleModel(systemPrompt, userMessage, mode);
         if (mode !== "reddit") {
           recordUsedEmojis(text);
         }
         st.hasGenerated = true;
         st.lastPrompt = prompt;
+        st.lastRawText = rawText;
         renderFinalResult(text, modelLabel, true);
       } catch (err) {
         if (err.message !== "AUTH_REQUIRED") {
@@ -1584,8 +1806,17 @@ would u fuck a shy neighbour like me?`
       btn.classList.add("is-bouncing");
     });
 
-    /* Always show login screen on every page reload */
+    /* Always show login screen on every page reload behind 1.5s splash */
     showAuth();
+    const splashScreen = document.getElementById("splashScreen");
+    if (splashScreen) {
+      setTimeout(() => {
+        splashScreen.classList.add("is-leaving");
+        setTimeout(() => {
+          splashScreen.remove();
+        }, 420);
+      }, 1500);
+    }
   </script>
 </body>
 </html>
