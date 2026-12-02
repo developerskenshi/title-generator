@@ -546,9 +546,9 @@
   </style>
 </head>
 <body>
-  <!-- Access Screen: KEY 1, KEY 2 & Password -->
+  <!-- Access Key Screen: KEY 1 (OpenRouter) & KEY 2 (Mistral) -->
   <div id="authScreen" class="auth-wrap">
-    <form id="authForm" class="auth-box" autocomplete="off">
+    <form id="authForm" class="auth-box">
       <div class="auth-brand">
         <img
           class="brand-logo"
@@ -558,21 +558,16 @@
         />
         <h1>title generator</h1>
       </div>
-      <p>введи ключі доступу та пароль для входу</p>
+      <p>встав ключі доступу один раз — вони збережуться у цьому браузері та будуть чергуватися</p>
 
       <div class="auth-field">
-        <label class="field-label-sm" for="key1Input">KEY 1</label>
-        <input id="key1Input" type="password" placeholder="встав KEY 1" autocomplete="new-password" />
+        <label class="field-label-sm" for="key1Input">KEY 1 (OpenRouter)</label>
+        <input id="key1Input" type="password" placeholder="sk-or-v1-..." />
       </div>
 
       <div class="auth-field">
-        <label class="field-label-sm" for="key2Input">KEY 2</label>
-        <input id="key2Input" type="password" placeholder="встав KEY 2" autocomplete="new-password" />
-      </div>
-
-      <div class="auth-field">
-        <label class="field-label-sm" for="passInput">ПАРОЛЬ</label>
-        <input id="passInput" type="password" placeholder="введи пароль" autocomplete="new-password" />
+        <label class="field-label-sm" for="key2Input">KEY 2 (Mistral)</label>
+        <input id="key2Input" type="password" placeholder="Mistral AI key..." />
       </div>
 
       <div id="authErr" class="error-box hidden" style="margin-bottom: 14px;"></div>
@@ -682,18 +677,11 @@
   </main>
 
   <script>
+    const STORAGE_KEYS_V3 = "titles_gen_keys_pair_v3";
+    const LEGACY_STORAGE_KEY = "titles_gen_openrouter_key";
     const WORKER_URL_KEY = "titles_gen_emojidb_worker";
     const RECENT_EMOJI_KEY = "titles_gen_recent_emojis";
     const THEME_KEY = "titles_gen_theme";
-    const PASS_SHA256 = "7e0c5d2611051865acf63ebd1143eb73f6bd4213c82c82ff2c43258fd4b212b8";
-    const PASS_FALLBACK = "b7fae24ddbb256ef";
-
-    /* Wipe any previously saved keys from browser storage */
-    try {
-      localStorage.removeItem("titles_gen_keys_pair_v3");
-      localStorage.removeItem("titles_gen_keys_v2");
-      localStorage.removeItem("titles_gen_openrouter_key");
-    } catch {}
 
     const POV_PREFIXES = ["POV:", "pov:", "Imagine:"];
 
@@ -867,7 +855,6 @@ would u fuck a shy neighbour like me?`
     const authForm = document.getElementById("authForm");
     const key1Input = document.getElementById("key1Input");
     const key2Input = document.getElementById("key2Input");
-    const passInput = document.getElementById("passInput");
     const authErr = document.getElementById("authErr");
     const typedTitle = document.getElementById("typedTitle");
     const themeBtn = document.getElementById("themeBtn");
@@ -912,63 +899,55 @@ would u fuck a shy neighbour like me?`
     let fontsLoaded = false;
     let copyResetTimer = null;
 
-    /* ================= IN-MEMORY SESSION KEYS (never persisted) ================= */
-    let sessionKeys = [];
-
-    function setSessionKeys(k1, k2) {
-      sessionKeys = [k1, k2]
-        .map((k) => (k || "").trim())
-        .filter(Boolean)
-        .map((key) => ({
-          provider: key.startsWith("sk-or-") ? "openrouter" : "mistral",
-          key
-        }));
-    }
-
-    async function verifyPassword(str) {
-      if (window.crypto && window.crypto.subtle) {
-        const bytes = new TextEncoder().encode(str);
-        const buf = await window.crypto.subtle.digest("SHA-256", bytes);
-        const hex = Array.from(new Uint8Array(buf))
-          .map((b) => b.toString(16).padStart(2, "0"))
-          .join("");
-        return hex === PASS_SHA256;
-      }
-      let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
-      for (let i = 0; i < str.length; i++) {
-        const ch = str.charCodeAt(i);
-        h1 = Math.imul(h1 ^ ch, 2654435761);
-        h2 = Math.imul(h2 ^ ch, 1597334677);
-      }
-      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
-      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
-      const hex = (h2 >>> 0).toString(16).padStart(8, "0") + (h1 >>> 0).toString(16).padStart(8, "0");
-      return hex === PASS_FALLBACK;
-    }
-
-    /* Build rotated list of (provider, key, model) slots — interleaving keys & providers */
-    function buildRotatedSlots() {
-      if (sessionKeys.length === 0) return [];
-
-      const mistralSlots = [];
-      const orSlots = [];
-
-      sessionKeys.forEach((entry, idx) => {
-        const models = PROVIDER_MODELS[entry.provider] || [];
-        models.forEach((model) => {
-          const slot = {
-            provider: entry.provider,
-            key: entry.key,
-            model,
-            id: `${entry.provider}:${idx}:${model}`
+    /* ================= API KEYS POOL (KEY 1 OpenRouter + KEY 2 Mistral) ================= */
+    function loadKeyPair() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS_V3);
+        if (raw) {
+          const obj = JSON.parse(raw);
+          return {
+            openrouter: (obj.openrouter || "").trim(),
+            mistral: (obj.mistral || "").trim()
           };
-          if (entry.provider === "mistral") {
-            mistralSlots.push(slot);
-          } else {
-            orSlots.push(slot);
-          }
-        });
-      });
+        }
+      } catch {}
+      return null;
+    }
+
+    function saveKeyPair(openrouterKey, mistralKey) {
+      localStorage.setItem(STORAGE_KEYS_V3, JSON.stringify({
+        openrouter: (openrouterKey || "").trim(),
+        mistral: (mistralKey || "").trim()
+      }));
+    }
+
+    function hasSavedKeys() {
+      const pair = loadKeyPair();
+      return Boolean(pair && (pair.openrouter || pair.mistral));
+    }
+
+    /* Build rotated list of (provider, key, model) slots — interleaving Mistral & OpenRouter */
+    function buildRotatedSlots() {
+      const pair = loadKeyPair();
+      if (!pair) return [];
+
+      const mistralSlots = pair.mistral
+        ? PROVIDER_MODELS.mistral.map((model) => ({
+            provider: "mistral",
+            key: pair.mistral,
+            model,
+            id: `mistral:${model}`
+          }))
+        : [];
+
+      const orSlots = pair.openrouter
+        ? PROVIDER_MODELS.openrouter.map((model) => ({
+            provider: "openrouter",
+            key: pair.openrouter,
+            model,
+            id: `or:${model}`
+          }))
+        : [];
 
       const all = [];
       const maxLen = Math.max(mistralSlots.length, orSlots.length);
@@ -1292,42 +1271,36 @@ would u fuck a shy neighbour like me?`
     function showAuth() {
       appScreen.classList.add("hidden");
       authScreen.classList.remove("hidden");
-      authErr.classList.add("hidden");
-      key1Input.value = "";
-      key2Input.value = "";
-      passInput.value = "";
+      const legacyOr = localStorage.getItem(LEGACY_STORAGE_KEY);
+      if (!key1Input.value && legacyOr && legacyOr.startsWith("sk-or-")) {
+        key1Input.value = legacyOr;
+      }
     }
 
-    authForm.addEventListener("submit", async (e) => {
+    authForm.addEventListener("submit", (e) => {
       e.preventDefault();
       const k1 = key1Input.value.trim();
       const k2 = key2Input.value.trim();
-      const pass = passInput.value.trim();
-
       if (!k1 && !k2) {
         authErr.textContent = "встав хоча б один ключ (KEY 1 або KEY 2)";
         authErr.classList.remove("hidden");
         return;
       }
-      if (!pass) {
-        authErr.textContent = "введи пароль";
+      if (k1 && !k1.startsWith("sk-or-")) {
+        authErr.textContent = "KEY 1 (OpenRouter) має починатися з sk-or-...";
         authErr.classList.remove("hidden");
         return;
       }
-
-      const passOk = await verifyPassword(pass);
-      if (!passOk) {
-        authErr.textContent = "невірний пароль";
+      if (k2 && k2.startsWith("sk-or-")) {
+        authErr.textContent = "у KEY 2 (Mistral) вставлено OpenRouter ключ — встав ключ Mistral";
         authErr.classList.remove("hidden");
         return;
       }
-
       authErr.classList.add("hidden");
-      setSessionKeys(k1, k2);
+      saveKeyPair(k1, k2);
       slotCooldowns.clear();
       key1Input.value = "";
       key2Input.value = "";
-      passInput.value = "";
       showApp();
     });
 
@@ -1443,7 +1416,7 @@ would u fuck a shy neighbour like me?`
         throw new Error("AUTH_REQUIRED");
       }
 
-      let lastError = "усі ключі/моделі тимчасово перевантажені — спробуй за хвилину";
+      let lastError = "усі ключі/моделі тимчасово перевантажені — спробуй за хвилину або додай ключ Mistral AI";
 
       for (const slot of slots) {
         const controller = new AbortController();
@@ -1671,8 +1644,11 @@ would u fuck a shy neighbour like me?`
       btn.classList.add("is-bouncing");
     });
 
-    /* Always show login screen on every page reload */
-    showAuth();
+    if (hasSavedKeys()) {
+      showApp();
+    } else {
+      showAuth();
+    }
   </script>
 </body>
 </html>
