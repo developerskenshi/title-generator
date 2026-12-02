@@ -87,7 +87,8 @@
       margin-bottom: 10px;
     }
     .auth-box h1 { font-size: 24px; font-weight: 600; color: var(--text); }
-    .auth-box p { font-size: 15px; color: var(--text-soft); margin-bottom: 22px; line-height: 1.45; }
+    .auth-box p { font-size: 14px; color: var(--text-soft); margin-bottom: 20px; line-height: 1.45; }
+    .auth-field { margin-bottom: 14px; }
 
     /* Main Layout */
     .container {
@@ -101,6 +102,11 @@
       justify-content: space-between;
       gap: 16px;
       margin-bottom: 28px;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
     .brand {
       display: inline-flex;
@@ -165,14 +171,15 @@
       text-overflow: ellipsis;
       transition:
         flex 0.52s cubic-bezier(0.22, 1, 0.36, 1),
-        opacity 0.35s ease,
+        margin-left 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.32s ease,
         padding 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+        border-width 0.35s ease,
         background-color 0.28s ease,
         color 0.28s ease,
         border-color 0.28s ease,
-        transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+        transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    /* Thinner border & lower visual emphasis for emoji / fonts */
     .mode-pill.mode-secondary {
       border-width: 1px;
       border-color: var(--border-strong);
@@ -197,10 +204,31 @@
       border-width: 1px;
       border-color: var(--btn-bg);
     }
+    .mode-pill.mode-secondary.is-collapsed {
+      flex: 0 0 0%;
+      padding-left: 0;
+      padding-right: 0;
+      border-width: 0;
+      margin-left: -10px;
+      opacity: 0;
+      transform: scale(0.84);
+      text-overflow: clip;
+      pointer-events: none;
+    }
     @media (max-width: 720px) {
       nav.mode-bar { flex-wrap: wrap; }
       .mode-pill, .mode-pill.mode-secondary { flex: 1 1 auto; }
       .mode-pill.active, .mode-pill.mode-secondary.active { flex: 2 1 auto; }
+      .mode-pill.mode-secondary.is-collapsed {
+        flex: 0 0 0%;
+        width: 0;
+        min-height: 0;
+        max-height: 0;
+        padding: 0;
+        margin-left: -10px;
+        border-width: 0;
+        opacity: 0;
+      }
     }
 
     /* Grid */
@@ -228,6 +256,12 @@
       font-weight: 500;
       color: var(--text-muted);
       margin-bottom: 8px;
+    }
+    label.field-label-sm {
+      display: block;
+      font-size: 13px;
+      color: var(--text-soft);
+      margin-bottom: 6px;
     }
     input[type="text"],
     input[type="password"],
@@ -337,7 +371,7 @@
       gap: 8px;
     }
 
-    .btn-theme-t {
+    .btn-circle {
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -346,8 +380,28 @@
       padding: 0;
       border: 1px solid var(--border-strong);
       background: var(--ghost-bg);
+      color: var(--text);
       border-radius: 999px;
       cursor: pointer;
+    }
+    .btn-circle.subtle-circle {
+      border-color: var(--border);
+      opacity: 0.55;
+    }
+    .btn-circle.subtle-circle:hover {
+      opacity: 1;
+      border-color: var(--btn-bg);
+      background: var(--btn-bg);
+      color: var(--btn-text);
+    }
+    .btn-circle svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
     .btn-theme-t img {
       width: 22px;
@@ -401,7 +455,7 @@
       border-radius: 12px;
     }
 
-    /* Output (editable result cards, no per-card copy button) */
+    /* Output */
     .out-header {
       display: flex;
       align-items: center;
@@ -463,31 +517,9 @@
     .tool-bar {
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-end;
       gap: 12px;
-      flex-wrap: wrap;
       margin-bottom: 14px;
-    }
-    .tool-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      flex: 1;
-    }
-    .tool-chip {
-      border: 1.5px solid var(--border-strong);
-      background: var(--ghost-bg);
-      color: var(--text);
-      padding: 6px 14px;
-      font-size: 13px;
-      border-radius: 999px;
-      cursor: pointer;
-    }
-    .tool-chip:hover,
-    .tool-chip.active {
-      border-color: var(--btn-bg);
-      background: var(--btn-bg);
-      color: var(--btn-text);
     }
     .tool-frame-wrap {
       border: 1px solid var(--border);
@@ -506,12 +538,17 @@
     .tool-frame-wrap.dark-frame iframe {
       background: #000000;
     }
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
   </style>
 </head>
 <body>
-  <!-- Access Key Screen -->
+  <!-- Access Screen: KEY 1, KEY 2 & Password -->
   <div id="authScreen" class="auth-wrap">
-    <form id="authForm" class="auth-box">
+    <form id="authForm" class="auth-box" autocomplete="off">
       <div class="auth-brand">
         <img
           class="brand-logo"
@@ -521,8 +558,23 @@
         />
         <h1>title generator</h1>
       </div>
-      <p>встав ключ доступу один раз — він збережеться у цьому браузері</p>
-      <input id="keyInput" type="password" placeholder="sk-or-v1-..." required style="margin-bottom: 14px;" />
+      <p>введи ключі доступу та пароль для входу</p>
+
+      <div class="auth-field">
+        <label class="field-label-sm" for="key1Input">KEY 1</label>
+        <input id="key1Input" type="password" placeholder="встав KEY 1" autocomplete="new-password" />
+      </div>
+
+      <div class="auth-field">
+        <label class="field-label-sm" for="key2Input">KEY 2</label>
+        <input id="key2Input" type="password" placeholder="встав KEY 2" autocomplete="new-password" />
+      </div>
+
+      <div class="auth-field">
+        <label class="field-label-sm" for="passInput">ПАРОЛЬ</label>
+        <input id="passInput" type="password" placeholder="введи пароль" autocomplete="new-password" />
+      </div>
+
       <div id="authErr" class="error-box hidden" style="margin-bottom: 14px;"></div>
       <button type="submit" class="btn-primary">увійти</button>
     </form>
@@ -540,7 +592,7 @@
         <h1><span id="typedTitle"></span><span class="caret" aria-hidden="true"></span></h1>
       </div>
 
-      <button id="themeBtn" type="button" class="btn-theme-t" title="перемкнути тему" aria-label="Перемкнути тему">
+      <button id="themeBtn" type="button" class="btn-circle btn-theme-t" title="перемкнути тему" aria-label="Перемкнути тему">
         <img
           src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAA2CAYAAAB3Ep8CAAAAAXNSR0IArs4c6QAAAERlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAAAAQKADAAQAAAABAAAANgAAAAAww1ffAAAC5ElEQVRoBe2Z14oUQRSG16xgzpiVxQtvvfJRfAWfxjfwHbwVTIgIomBWWBQVc1YMa/4/6IJBZrpqzpnyLEz98NNtdVVXn28qnC1nZpoagUagEWgEGoFGoBFoBBqBRqARmEICixwx71LbVfK3zvO6fpd/dtZl4Wup4xOPqe0h+Zn8Un4lv5bfyO/lBIYrcBKgH7oH0oKQZwRcVARH/omCYD/JAAAGYF505p6yt/IH+YsMlARqENAvlf+Rq8sKgKF/XZ4d8wv59Qn4swwoQGCAfeyuAEqQUhl1uKdNAvdb925Zp8Ba9bze0PsytcFr5O1D2jM1+gABAjhMM+5vy1dls6wACH61udfRDfke3ou3DamWADEKGA0n5BAAW9TxCvl/axDQVnXOaHJpsbH1DrWzrh/GLoc2ezS0dIxC6xRgMbswRj+pKtAOyytTgfPKDuOS9Vfcq15nDT0z4o7L5A+TENvwJc+LrCPgoTrFFl1ToxIAl1Xvvsxas7y7pnv+vUQm+XLJCsDTKfnD0YIXnFUdVvkUfLomCIwm9xSIAHBTH14ikq07JRU9day7gKfPe2pMJpjT/lyFSTyPAPBUH45z2qkK7n0+10kEAH59RkFOZIKkzFUVAYCAStaBDaq3uWr0enkUALbCnFjtyTirKgrAXUU1n4mMJG1Ppo77cRQAkqiSJIaMs6qiAPC3/FxBZNW3wigAnOaULIS7VY+pUE1RAAiIlDgnFkFS4GqKBHBLUeVOhzl4WVcter04EgB/6XEY2ieC5+SnmiIBcEzOoWafGP4H+ip4n0UCYCFkGuRUdSuMBEDgJRnhvhwhz/NoAGyF/C9Qnw72PfQ+iwbAQkhSNEpP9ODGqIeTKI84ERr8btLhB/LGgcKvur8in5LPyyUZo6rZFA2APICzAY7KAXFGPi2zNjyX38m5KaIqdkUD4MtPymyH5+THMtsjo2BqRLKzSY5ej6YGeAu0EWgEGoFGoBHoCPwF6bCR5qAc3jkAAAAASUVORK5CYII="
           alt="theme"
@@ -554,7 +606,7 @@
       <button type="button" class="mode-pill" data-mode="reddit">reddit</button>
       <button type="button" class="mode-pill active" data-mode="fans-bundle">fans bundle</button>
       <button type="button" class="mode-pill mode-secondary" data-mode="emoji">emoji</button>
-      <button type="button" class="mode-pill mode-secondary" data-mode="fonts">fonts</button>
+      <button id="fontsPill" type="button" class="mode-pill mode-secondary" data-mode="fonts">fonts</button>
     </nav>
 
     <div id="generatorGrid" class="grid">
@@ -564,7 +616,6 @@
           <textarea
             id="promptInput"
             rows="7"
-            placeholder="наприклад: ass / foot fetish / pussy / friend / sex in car"
           ></textarea>
         </div>
 
@@ -595,10 +646,9 @@
       </section>
     </div>
 
-    <!-- EmojiDB mini-window (recommendations + redirect + emojidb) -->
+    <!-- EmojiDB mini-window (redirect + emojidb) -->
     <section id="emojiSection" class="tool-section hidden">
       <div class="tool-bar">
-        <div id="emojiChips" class="tool-chips"></div>
         <a id="emojiDbLink" href="https://emojidb.org/" target="_blank" rel="noopener noreferrer" class="btn-ghost">
           emojidb ↗
         </a>
@@ -616,7 +666,6 @@
     <!-- InstaFonts mini-window (redirect + instafonts) -->
     <section id="fontsSection" class="tool-section hidden">
       <div class="tool-bar">
-        <div class="tool-chips"></div>
         <a href="https://instafonts.io/" target="_blank" rel="noopener noreferrer" class="btn-ghost">
           instafonts ↗
         </a>
@@ -633,12 +682,67 @@
   </main>
 
   <script>
-    const STORAGE_KEY = "titles_gen_openrouter_key";
+    const WORKER_URL_KEY = "titles_gen_emojidb_worker";
+    const RECENT_EMOJI_KEY = "titles_gen_recent_emojis";
     const THEME_KEY = "titles_gen_theme";
-    const EMOJI_RECOMMENDATIONS = ["boobs", "horny", "wet", "ass", "pussy", "goth", "foot fetish", "bride", "hotel", "shower", "kaomoji"];
+    const PASS_SHA256 = "7e0c5d2611051865acf63ebd1143eb73f6bd4213c82c82ff2c43258fd4b212b8";
+    const PASS_FALLBACK = "b7fae24ddbb256ef";
+
+    /* Wipe any previously saved keys from browser storage */
+    try {
+      localStorage.removeItem("titles_gen_keys_pair_v3");
+      localStorage.removeItem("titles_gen_keys_v2");
+      localStorage.removeItem("titles_gen_openrouter_key");
+    } catch {}
+
     const POV_PREFIXES = ["POV:", "pov:", "Imagine:"];
 
-    /* Format options per platform (all lowercase) */
+    /* Real emoji & kaomoji sets fetched directly from https://emojidb.org/ (banned 😈🍌🔥🦇 removed) */
+    const EMOJIDB_REAL = {
+      ass: ["🍑", "(‿ˠ‿)", "🫱(‿¤‿)🫲", "( ㅅ )", "(‿∣‿) 🖐️", "（ ͜.人 ͜.）", "( ‿ 人 ‿ )", "🤤", "👀", "💦", "🫦", "🫣"],
+      boobs: ["（ ͜.人 ͜.）", "( ๏ 人 ๏ )", "（ ͜•人 ͜•）", "( ͜.人 ͜.)🥛", "【 ͜.人 ͜.】", "b( • )( • )bies", "( . 人 . )", "🍒", "💦", "🫦", "🥵", "👅"],
+      pussy: ["({})", "({})👅", "(‿({})‿)", "（ ͜.人 ͜.）", "(≬)", "💦", "👄", "🐱", "🐈‍⬛", "🍒", "🩷", "🥵", "🫦", "🤤"],
+      shower: ["🚿", "🛁", "🫧", "🧖🏻‍♀️", "🧼", "🧴", "💦", "🪞", ".˚◦○🫧", "⋆｡˚", "💧", "🥵", "🫣"],
+      horny: ["🥵", "🤭", "🤤", "🫦", "😏", "💦", "😩", "❤️", "🥰", "😳👉👈", "🙈", "(⸝⸝ ♡﹏♡⸝⸝)", "💋", "👀"],
+      wet: ["💦", "💧", "🥵", "😏", "🍑", "👅", "💖", "🤭", "👀", "😘", "🫦", "💋", "🤤", "😋", "🍒", "🌊"],
+      feet: ["👣", "🦶🏻", "🦶", "🦶🏼", "🐾", "😋🦶", "👠", "🧦", "💅🏻", "🎀", "👀", "👅", "🤍"],
+      goth: [".⋆♱", "♱", "🖤", "⛧", "🕸️", "🕷️", "☠︎︎", "🥀", "🕯️", "⛓️", "🩸", "🌙", "🐈‍⬛"],
+      bride: ["💍", "👰🏻‍♀️", "🤍", "🕊️", "💐", "🥂", "♡", "🎀", "✨", "🦢", "💋", "🍾"],
+      hotel: ["🏨", "🛎️", "🛏️", "🏩", "🛌🏻", "🧳", "🍸", "✨", "🚪", "🔑", "🥂", "🤭", "🤫"],
+      car: ["🚗", "🚘", "🏎️💨", "🚗💨", "🌃", "🌙", "🚙", "⚡︎", "🔑", "🤫", "🥵", "💦"],
+      mouth: ["👄", "🫦", "👅", "💋", "🤤", "😋", "💦", "🥵", "🤭", "🫣"],
+      bed: ["🛏️", "🛌🏻", "💤", "🌙", "🧸", "🛋️", "😴", "⋆.˚ ☾⭒.˚", "🫦", "💦", "🥵"],
+      lingerie: ["👙", "🩱", "🎀", "🫦", "🍒", "💋", "🍷", "🍓", "👗", "👠", "🍑", "🥵", "🩲", "（ ͜.人 ͜.）"],
+      gym: ["🏋🏻‍♀️", "💪🏼", "🎧", "⚡︎", "🫀", "🤍", "❤️‍🔥", "💦", "🥵", "🍑", "👀"],
+      office: ["🏢", "💼", "👩🏻‍💻", "💻", "📌", "📝", "👔", "☕︎", "🤫", "🤭", "🫦", "👀"],
+      bikini: ["👙", "🩱", "🍉", "☀️", "🐚", "🫧", "🌴", "🌺", "🍍", "🌸", "（ ͜.人 ͜.）", "💦", "🍑"],
+      maid: ["🧹", "🎀", "🧼", "🫧", "🧺", "🛎️", "☕", "🍰", "୨♡୧", "🤭", "💦", "🫦"],
+      kiss: ["💋", "😘", "♡", "( ˶˘ ³˘)♡", "( ˘ ³˘)", "‹𝟹", "♡(˃͈ ˂͈ )", "🫦", "💗", "🥰"],
+      cute: ["♡", "⋆˙⟡", "❤︎", "🎀", "❀", "🪽", "(˶˃ ᵕ ˂˶)", "୨ᰔ୧", "🍓", "🧁", "🫧", "🩷", "🥰", "😇"],
+      night: ["🌙", "🌃", "✨", "💫", "🌌", "🌒", "⋆.˚ ☾⭒.˚", "⏾", "🤫", "🫦", "💦", "🖤"],
+      neighbour: ["🏠", "🏡", "🚪", "🏢", "🤭", "🤫", "👀", "🫦", "💦", "🥵", "🔑", "🌙"],
+      petite: ["🎀", "🍓", "🧸", "🤏", "🐇", "‹𝟹", "⋆.˚", "✧", "♡", "🤭", "🩷", "🫦"]
+    };
+
+    const EMOJI_SYNONYMS = {
+      tits: "boobs", boobies: "boobs", chest: "boobs", milk: "boobs", bra: "lingerie",
+      butt: "ass", booty: "ass", cheeks: "ass", spank: "ass", doggy: "ass",
+      foot: "feet", toes: "feet", heels: "feet", socks: "feet",
+      bath: "shower", tub: "shower", water: "shower", wet: "wet", squirt: "wet",
+      blowjob: "mouth", bj: "mouth", oral: "mouth", suck: "mouth", tongue: "mouth", throat: "mouth", cum: "wet",
+      wedding: "bride", marry: "bride", dress: "bride",
+      room: "hotel", motel: "hotel", vacation: "hotel",
+      colleague: "office", boss: "office", work: "office", secretary: "office",
+      workout: "gym", fitness: "gym", yoga: "gym",
+      pool: "bikini", beach: "bikini", summer: "bikini",
+      panties: "lingerie", lace: "lingerie", strip: "lingerie",
+      sleep: "bed", morning: "bed", pillow: "bed",
+      friend: "neighbour", roommate: "neighbour", neighbor: "neighbour",
+      small: "petite", tiny: "petite", teen: "petite",
+      dark: "goth", alt: "goth", vampire: "goth", emo: "goth",
+      backseat: "car", drive: "car", seat: "car"
+    };
+
     const FORMAT_OPTIONS = {
       "fans-bundle": [
         { value: "auto", label: "авто" },
@@ -662,16 +766,21 @@
       ]
     };
 
-    /* Fastest uncensored-friendly free models first */
-    const MODELS = [
-      "nvidia/nemotron-3.5-lightning:free",
-      "baidu/ernie-5.5-flash-preview:free",
-      "nvidia/nemotron-3-ultra-550b-a55b:free",
-      "openrouter/free",
-      "google/gemma-4-26b-a4b-it:free"
-    ];
+    /* Models per provider for smooth round-robin rotation */
+    const PROVIDER_MODELS = {
+      mistral: [
+        "mistral-small-latest",
+        "open-mistral-nemo",
+        "ministral-8b-latest"
+      ],
+      openrouter: [
+        "nvidia/nemotron-3.5-lightning:free",
+        "baidu/ernie-5.5-flash-preview:free",
+        "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "openrouter/free"
+      ]
+    };
 
-    /* Shared anti-poetry + strict perspective lock */
     const CORE_VOICE_RULES = `# STRICT PERSPECTIVE (NEVER VIOLATE)
 You are a real 20yo FEMALE adult creator writing directly to a MALE viewer/fan.
 - "I / me / my" = ALWAYS the FEMALE model (my ass, my pussy, my boobs/tits, my feet, my mouth, my curves).
@@ -683,35 +792,30 @@ You are a real 20yo FEMALE adult creator writing directly to a MALE viewer/fan.
 - Mix casual capitalization naturally (mostly lowercase, sometimes a Capital word or ALL CAPS for punch).
 - ZERO poetry, ZERO fancy adjectives, ZERO romance-novel cringe.
 - BANNED WORDS: velvet, whisper, midnight, glow, silhouette, unleash, indulge, ignite, sensual, ecstasy, desire, craving, temptation, sinful, intoxicating, forbidden, surrender, every inch, buried between, tasting every, pleasure awaits, symphony, canvas.
-- NEVER use "—" or "–". NEVER output intros, numbering, labels, or explanations. Output ONLY the finished title.`;
+- NEVER use "—" or "–". NEVER output intros, numbering, labels, or explanations. Output ONLY the finished title.
+- STRICT CHOICE FORMATTING: Whenever you write choice options (A/B/C or 1/2/3), EVERY SINGLE option MUST be on its own NEW LINE (NEVER put A) and B) on the same line!).`;
 
     const SKILLS = {
       "fans-bundle": `${CORE_VOICE_RULES}
 
 # FANS BUNDLE RULES
-- Erotic, punchy, teasing OnlyFans bundle caption — slightly longer and fuller (3–5 short lively lines total, rich with dirty/teasing scenario detail, NOT ultra-short 1-liners, and NEVER poetic).
+- Erotic, punchy, teasing OnlyFans bundle caption — slightly longer and fuller (3–5 short lively lines total, rich with dirty/teasing scenario detail, NEVER poetic).
 - Use natural slang & pauses ("..", u, ur, bcs, ofc, hehe, sooo, honey, babe, rn).
 - ALWAYS spell "fck" / "fcking" instead of "fuck" / "fucking" (OF-safe).
 - MANDATORY: EVERY SINGLE caption — regardless of format (auto, Interactive A/B/C, Question, POV/Imagine) — MUST end with a short CTA on the last line (e.g., "unlock", "watch videos", "see all and unlock", "watch and enjoy", "unlock and see", "enjoy", etc.).
-- Use 1–2 niche emojis/kaomoji (♡ 💍 💦 🫦 🥵 🤭 .⋆♱ 🍑 👅 🖤 🚿 🫣 🦶🏻). NEVER use 😈 🍌 🔥 🦇.
+- MANDATORY EMOJIS: Include EXACTLY 2 to 3 UNIQUE thematic emojis/kaomoji chosen strictly from the provided emojidb.org pool (never repeat an emoji in the same caption, NEVER use 😈 🍌 🔥 🦇).
 - ONLY add **#TagName** if the user wrote a #tag in input.
 
 # EXAMPLES
 Input: bride on knees
 will you marry me?
 i'm already on my knees in this dress.. waiting for your answer ♡
-took everything off under the veil just for u hehe
+took everything off under the veil just for u hehe 👰🏻‍♀️
 see all and unlock 💍
-
-Input: ass + your face
-need a place to sit rn and your face looks super comfy hehe
-my soft ass is already bouncing and waiting for u 🍑
-bet u cant even breathe under me bcs im so wet
-watch videos 🫦
 
 Input: shower knees interactive
 i'm on my knees in the hot shower 🚿
-so fcking wet already and thinking about ur cock..
+so fcking wet already and thinking about ur cock.. 🫧
 choose what u do:
 A) cum in my mouth
 B) pull out all over my boobs
@@ -724,20 +828,16 @@ watch and enjoy 🫣`,
 - ULTRA SHORT & DIRTY (1–2 punchy lines max, like real viral horny US Twitter posts).
 - Heavy casual American slang & dirty talk (fr, tbh, ngl, rn, af, wyd, lmao, lowkey, wanna, gonna, u, ur, dick, cock, pussy, cum, fuck, fucking, horny, wet).
 - Raw, blunt, slightly meme-y, human — NO poetry, NO formal promo, NO hashtags, NO forced "unlock" CTA.
-- 0–2 emojis max (💦 🫦 🥵 🤭 🍑 👅 🫣 👀). NEVER use 😈 🍌 🔥 🦇.
+- MANDATORY EMOJIS: Include 2–3 UNIQUE thematic emojis/kaomoji chosen strictly from the provided emojidb.org pool (never repeat, NEVER use 😈 🍌 🔥 🦇).
 
 # EXAMPLES
 Input: ass + your face
-lowkey need to sit my fat ass on ur face rn ngl 🍑
+lowkey need to sit my fat ass on ur face rn ngl 🍑👀
+who's letting me bounce on em? 🫦
 
 Input: horny at night
-cant sleep so im just playing with my wet pussy again lmao wyd 💦
-
-Input: petite boobs
-small girl big attitude.. wanna cum all over my tits or nah? 🫦
-
-Input: sex in car
-backseat is tinted for a reason.. pull over and fuck me rn 🥵`,
+cant sleep so im just playing with my wet pussy again lmao wyd 🌙💦
+come help me out fr 🥵`,
 
       "reddit": `${CORE_VOICE_RULES}
 
@@ -747,7 +847,7 @@ backseat is tinted for a reason.. pull over and fuck me rn 🥵`,
 - Simple, direct, slightly casual/imperfect real-girl Reddit tone (question, short comparison, or simple scenario).
 - NO hashtags, NO "unlock", NO CTA, NO poetry, NO complex words.
 
-# GOLD STANDARD EXAMPLES (MATCH THIS EXACT SIMPLICITY)
+# GOLD STANDARD EXAMPLES
 petite girl
 yes or not?
 
@@ -755,11 +855,7 @@ big ass + your cock = it's nice?
 
 simple girl with nice boobies uh?
 
-would u fuck a shy neighbour like me?
-
-my soft ass on your face.. yes or no?
-
-rate my wet pussy 1 to 10`
+would u fuck a shy neighbour like me?`
     };
 
     const REPLAY_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36" /><polyline points="21 3 21 9 15 9" /></svg>`;
@@ -769,12 +865,15 @@ rate my wet pussy 1 to 10`
     const authScreen = document.getElementById("authScreen");
     const appScreen = document.getElementById("appScreen");
     const authForm = document.getElementById("authForm");
-    const keyInput = document.getElementById("keyInput");
+    const key1Input = document.getElementById("key1Input");
+    const key2Input = document.getElementById("key2Input");
+    const passInput = document.getElementById("passInput");
     const authErr = document.getElementById("authErr");
     const typedTitle = document.getElementById("typedTitle");
     const themeBtn = document.getElementById("themeBtn");
 
     const modeButtons = document.querySelectorAll(".mode-pill[data-mode]");
+    const fontsPill = document.getElementById("fontsPill");
     const generatorGrid = document.getElementById("generatorGrid");
 
     const genForm = document.getElementById("genForm");
@@ -791,7 +890,6 @@ rate my wet pussy 1 to 10`
     const outList = document.getElementById("outList");
 
     const emojiSection = document.getElementById("emojiSection");
-    const emojiChips = document.getElementById("emojiChips");
     const emojiDbLink = document.getElementById("emojiDbLink");
     const emojiFrame = document.getElementById("emojiFrame");
     const fontsSection = document.getElementById("fontsSection");
@@ -805,14 +903,205 @@ rate my wet pussy 1 to 10`
     };
 
     let activeGenMode = "fans-bundle";
-    let activeToolMode = null; // "emoji" | "fonts" | null
+    let activeToolMode = null;
     let povCounter = 0;
+    let rrCursor = 0;
+    const slotCooldowns = new Map(); // slotId -> timestamp ms until retry
     let isGenerating = false;
     let emojiLoaded = false;
     let fontsLoaded = false;
     let copyResetTimer = null;
 
-    /* Theme handling (white-black & black-white) */
+    /* ================= IN-MEMORY SESSION KEYS (never persisted) ================= */
+    let sessionKeys = [];
+
+    function setSessionKeys(k1, k2) {
+      sessionKeys = [k1, k2]
+        .map((k) => (k || "").trim())
+        .filter(Boolean)
+        .map((key) => ({
+          provider: key.startsWith("sk-or-") ? "openrouter" : "mistral",
+          key
+        }));
+    }
+
+    async function verifyPassword(str) {
+      if (window.crypto && window.crypto.subtle) {
+        const bytes = new TextEncoder().encode(str);
+        const buf = await window.crypto.subtle.digest("SHA-256", bytes);
+        const hex = Array.from(new Uint8Array(buf))
+          .map((b) => b.toString(16).padStart(2, "0"))
+          .join("");
+        return hex === PASS_SHA256;
+      }
+      let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+      for (let i = 0; i < str.length; i++) {
+        const ch = str.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+      }
+      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+      const hex = (h2 >>> 0).toString(16).padStart(8, "0") + (h1 >>> 0).toString(16).padStart(8, "0");
+      return hex === PASS_FALLBACK;
+    }
+
+    /* Build rotated list of (provider, key, model) slots — interleaving keys & providers */
+    function buildRotatedSlots() {
+      if (sessionKeys.length === 0) return [];
+
+      const mistralSlots = [];
+      const orSlots = [];
+
+      sessionKeys.forEach((entry, idx) => {
+        const models = PROVIDER_MODELS[entry.provider] || [];
+        models.forEach((model) => {
+          const slot = {
+            provider: entry.provider,
+            key: entry.key,
+            model,
+            id: `${entry.provider}:${idx}:${model}`
+          };
+          if (entry.provider === "mistral") {
+            mistralSlots.push(slot);
+          } else {
+            orSlots.push(slot);
+          }
+        });
+      });
+
+      const all = [];
+      const maxLen = Math.max(mistralSlots.length, orSlots.length);
+      for (let i = 0; i < maxLen; i++) {
+        if (mistralSlots[i]) all.push(mistralSlots[i]);
+        if (orSlots[i]) all.push(orSlots[i]);
+      }
+      if (all.length === 0) return [];
+
+      const offset = rrCursor % all.length;
+      rrCursor++;
+      const rotated = [...all.slice(offset), ...all.slice(0, offset)];
+
+      const now = Date.now();
+      const ready = rotated.filter((s) => (slotCooldowns.get(s.id) || 0) <= now);
+      const cooling = rotated.filter((s) => (slotCooldowns.get(s.id) || 0) > now);
+      return [...ready, ...cooling];
+    }
+
+    /* ================= EMOJIDB POOL + 4-ITERATION ANTI-REPEAT ================= */
+    function loadRecentEmojiBatches() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(RECENT_EMOJI_KEY) || "[]");
+        return Array.isArray(arr) ? arr.slice(-4) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function getRecentEmojisSet() {
+      const set = new Set(["😈", "🍌", "🔥", "🦇"]);
+      loadRecentEmojiBatches().forEach((batch) => {
+        if (Array.isArray(batch)) batch.forEach((e) => set.add(e));
+      });
+      return set;
+    }
+
+    function extractEmojisFromText(text) {
+      const found = [];
+      const picto = text.match(/[\p{Extended_Pictographic}](?:\uFE0F|\u200D[\p{Extended_Pictographic}]\uFE0F?)*/gu) || [];
+      found.push(...picto);
+      // Also detect known kaomoji/symbols
+      const allKnownKaomoji = Object.values(EMOJIDB_REAL).flat().filter((s) => !/^[\p{Extended_Pictographic}\uFE0F\u200D]+$/u.test(s));
+      for (const k of allKnownKaomoji) {
+        if (k.length >= 1 && text.includes(k)) found.push(k);
+      }
+      return [...new Set(found)];
+    }
+
+    function recordUsedEmojis(text) {
+      const used = extractEmojisFromText(text);
+      if (used.length === 0) return;
+      const batches = loadRecentEmojiBatches();
+      batches.push(used);
+      localStorage.setItem(RECENT_EMOJI_KEY, JSON.stringify(batches.slice(-4)));
+    }
+
+    async function getEmojiDbCandidates(promptText) {
+      const recentSet = getRecentEmojisSet();
+      const words = promptText
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]/g, " ")
+        .split(/\s+/)
+        .filter((w) => w.length >= 2);
+
+      const candidates = [];
+
+      // 1. Live fetch from emojidb.org via user's Cloudflare Worker if configured
+      const workerUrl = (localStorage.getItem(WORKER_URL_KEY) || "").trim().replace(/\/+$/, "");
+      if (workerUrl && words.length > 0) {
+        try {
+          const queryTerm = words.slice(0, 2).join(" ");
+          const ctrl = new AbortController();
+          const t = setTimeout(() => ctrl.abort(), 2000);
+          const resp = await fetch(`${workerUrl}/?q=${encodeURIComponent(queryTerm)}`, { signal: ctrl.signal });
+          clearTimeout(t);
+          if (resp.ok) {
+            const data = await resp.json();
+            if (Array.isArray(data.emojis)) {
+              candidates.push(...data.emojis);
+            }
+          }
+        } catch {
+          // fall back silently to built-in real emojidb.org index
+        }
+      }
+
+      // 2. Built-in real emojidb.org index matched by prompt keywords + synonyms
+      const matchedKeys = new Set();
+      for (const w of words) {
+        if (EMOJIDB_REAL[w]) matchedKeys.add(w);
+        if (EMOJI_SYNONYMS[w]) matchedKeys.add(EMOJI_SYNONYMS[w]);
+        for (const key of Object.keys(EMOJIDB_REAL)) {
+          if (w.length >= 3 && (key.includes(w) || w.includes(key))) {
+            matchedKeys.add(key);
+          }
+        }
+      }
+
+      if (matchedKeys.size === 0) {
+        matchedKeys.add("horny");
+        matchedKeys.add("wet");
+        matchedKeys.add("cute");
+      }
+
+      for (const k of matchedKeys) {
+        candidates.push(...(EMOJIDB_REAL[k] || []));
+      }
+      // Add backup variety from emojidb.org horny/wet/kiss/cute pools if filtered pool gets tight
+      candidates.push(...EMOJIDB_REAL.horny, ...EMOJIDB_REAL.wet, ...EMOJIDB_REAL.kiss, ...EMOJIDB_REAL.cute);
+
+      // Filter out banned & recently used (last 4 iterations!)
+      const fresh = [...new Set(candidates)].filter((e) => {
+        if (!e || recentSet.has(e)) return false;
+        // Also ensure no single pictogram inside multi-char emoji was used recently
+        const parts = e.match(/[\p{Extended_Pictographic}]/gu) || [];
+        return !parts.some((p) => recentSet.has(p));
+      });
+
+      // Shuffle slightly within the top slice so iterations feel super varied
+      const top = fresh.slice(0, 18);
+      for (let i = top.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [top[i], top[j]] = [top[j], top[i]];
+      }
+
+      return {
+        pool: top.slice(0, 14),
+        recentList: [...recentSet].slice(0, 24)
+      };
+    }
+
+    /* ================= THEME & UI ================= */
     function applyTheme(theme) {
       if (theme === "dark") {
         document.documentElement.setAttribute("data-theme", "dark");
@@ -831,7 +1120,7 @@ rate my wet pussy 1 to 10`
       applyTheme(current === "dark" ? "light" : "dark");
     });
 
-    /* Populate format dropdown per platform */
+    /* Format dropdown per platform */
     function renderFormatOptions(mode) {
       const opts = FORMAT_OPTIONS[mode] || FORMAT_OPTIONS["fans-bundle"];
       const saved = modeState[mode].format;
@@ -856,7 +1145,6 @@ rate my wet pussy 1 to 10`
       }
     });
 
-    /* Update primary button: "згенерувати" on first try, Replay icon after first generation */
     function updateGenButtonUI() {
       if (isGenerating) {
         genBtn.disabled = true;
@@ -885,33 +1173,15 @@ rate my wet pussy 1 to 10`
 
     function updateModePillsUI() {
       const highlighted = activeToolMode || activeGenMode;
+      const showFonts = activeGenMode === "fans-bundle";
       modeButtons.forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.mode === highlighted);
       });
-    }
-
-    /* Emoji recommendations */
-    function buildEmojiUrl(word) {
-      const slug = word.trim().toLowerCase().replace(/\s+/g, "-");
-      return `https://emojidb.org/${encodeURIComponent(slug)}-emojis`;
-    }
-
-    function initEmojiChips() {
-      if (emojiChips.childElementCount > 0) return;
-      EMOJI_RECOMMENDATIONS.forEach((word) => {
-        const chip = document.createElement("button");
-        chip.type = "button";
-        chip.className = "tool-chip";
-        chip.textContent = word;
-        chip.addEventListener("click", () => {
-          emojiChips.querySelectorAll(".tool-chip").forEach((c) => c.classList.remove("active"));
-          chip.classList.add("active");
-          const url = buildEmojiUrl(word);
-          emojiDbLink.href = url;
-          emojiFrame.src = url;
-        });
-        emojiChips.appendChild(chip);
-      });
+      if (fontsPill) {
+        fontsPill.classList.toggle("is-collapsed", !showFonts);
+        fontsPill.setAttribute("aria-hidden", showFonts ? "false" : "true");
+        fontsPill.tabIndex = showFonts ? 0 : -1;
+      }
     }
 
     function applyGeneratorMode(mode) {
@@ -928,7 +1198,8 @@ rate my wet pussy 1 to 10`
     }
 
     function setActiveMode(mode) {
-      // Clicking already-open emoji or fonts toggles it OFF and returns selection to generator
+      if (mode === "fonts" && activeGenMode !== "fans-bundle") return;
+
       if (mode === "emoji" || mode === "fonts") {
         if (activeToolMode === mode) {
           activeToolMode = null;
@@ -943,7 +1214,6 @@ rate my wet pussy 1 to 10`
         updateModePillsUI();
 
         if (mode === "emoji") {
-          initEmojiChips();
           fontsSection.classList.add("hidden");
           emojiSection.classList.remove("hidden");
           if (!emojiLoaded) {
@@ -968,7 +1238,6 @@ rate my wet pussy 1 to 10`
         return;
       }
 
-      // Main generator tabs (twitter / reddit / fans-bundle)
       activeToolMode = null;
       emojiSection.classList.add("hidden");
       fontsSection.classList.add("hidden");
@@ -981,12 +1250,19 @@ rate my wet pussy 1 to 10`
       btn.addEventListener("click", () => setActiveMode(btn.dataset.mode));
     });
 
-    /* Reset button back to "згенерувати" when the user types a new topic */
     promptInput.addEventListener("input", () => {
       const st = modeState[activeGenMode];
       if (st.hasGenerated && promptInput.value.trim() !== st.lastPrompt) {
         st.hasGenerated = false;
         updateGenButtonUI();
+      }
+    });
+
+    /* Generate on Enter (Shift + Enter inserts newline) */
+    promptInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+        e.preventDefault();
+        runGeneration();
       }
     });
 
@@ -1016,27 +1292,57 @@ rate my wet pussy 1 to 10`
     function showAuth() {
       appScreen.classList.add("hidden");
       authScreen.classList.remove("hidden");
+      authErr.classList.add("hidden");
+      key1Input.value = "";
+      key2Input.value = "";
+      passInput.value = "";
     }
 
-    authForm.addEventListener("submit", (e) => {
+    authForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const val = keyInput.value.trim();
-      if (!val.startsWith("sk-or-")) {
-        authErr.textContent = "ключ має починатися з sk-or-...";
+      const k1 = key1Input.value.trim();
+      const k2 = key2Input.value.trim();
+      const pass = passInput.value.trim();
+
+      if (!k1 && !k2) {
+        authErr.textContent = "встав хоча б один ключ (KEY 1 або KEY 2)";
         authErr.classList.remove("hidden");
         return;
       }
+      if (!pass) {
+        authErr.textContent = "введи пароль";
+        authErr.classList.remove("hidden");
+        return;
+      }
+
+      const passOk = await verifyPassword(pass);
+      if (!passOk) {
+        authErr.textContent = "невірний пароль";
+        authErr.classList.remove("hidden");
+        return;
+      }
+
       authErr.classList.add("hidden");
-      localStorage.setItem(STORAGE_KEY, val);
-      keyInput.value = "";
+      setSessionKeys(k1, k2);
+      slotCooldowns.clear();
+      key1Input.value = "";
+      key2Input.value = "";
+      passInput.value = "";
       showApp();
     });
 
+    /* Sanitize + HARD-ENFORCE choice options on new lines */
     function sanitize(text, mode) {
       let out = text
         .replace(/\s*[—–]\s*/g, ".. ")
         .replace(/[😈🍌🔥🦇]/gu, "")
         .replace(/\uFFFD/g, "");
+
+      // Enforce every choice variant (A) B) C) / A. B. C. / 1) 2) 3)) starts on a NEW line
+      out = out
+        .replace(/([^\n])\s+(?=[A-D]\)\s)/g, "$1\n")
+        .replace(/([^\n])\s+(?=[A-D]\.\s)/g, "$1\n")
+        .replace(/([^\n])\s+(?=[1-4]\)\s)/g, "$1\n");
 
       if (mode === "fans-bundle") {
         out = out
@@ -1066,10 +1372,10 @@ rate my wet pussy 1 to 10`
         .join("\n\n");
     }
 
-    function renderStreaming(text, model) {
+    function renderStreaming(text, modelLabel) {
       outEmpty.classList.add("hidden");
       outList.classList.remove("hidden");
-      outModel.textContent = model || "";
+      outModel.textContent = modelLabel || "";
       outList.innerHTML = "";
 
       const card = document.createElement("div");
@@ -1083,15 +1389,15 @@ rate my wet pussy 1 to 10`
       autoResizeEditor(ta);
     }
 
-    function renderFinalResult(text, model, saveToState = true) {
+    function renderFinalResult(text, modelLabel, saveToState = true) {
       if (saveToState) {
         modeState[activeGenMode].lastText = text;
-        modeState[activeGenMode].lastModel = model;
+        modeState[activeGenMode].lastModel = modelLabel;
       }
 
       const blocks = text ? text.split(/\n\s*\n+/).map((b) => b.trim()).filter(Boolean) : [];
       outCount.textContent = blocks.length > 1 ? `результат (${blocks.length})` : "результат";
-      outModel.textContent = model || "";
+      outModel.textContent = modelLabel || "";
 
       if (blocks.length === 0) {
         outEmpty.classList.remove("hidden");
@@ -1129,54 +1435,70 @@ rate my wet pussy 1 to 10`
       });
     }
 
-    /* Ultra-fast streaming OpenRouter call */
-    async function streamOpenRouter(systemPrompt, userMessage, mode) {
-      const apiKey = localStorage.getItem(STORAGE_KEY);
-      if (!apiKey) {
+    /* Ultra-fast streaming across rotated Mistral + OpenRouter multi-key pool */
+    async function streamWithRotation(systemPrompt, userMessage, mode) {
+      const slots = buildRotatedSlots();
+      if (slots.length === 0) {
         showAuth();
         throw new Error("AUTH_REQUIRED");
       }
 
-      let lastError = "не вдалося отримати відповідь від openrouter";
+      let lastError = "усі ключі/моделі тимчасово перевантажені — спробуй за хвилину";
 
-      for (const model of MODELS) {
+      for (const slot of slots) {
         const controller = new AbortController();
         const firstByteTimer = setTimeout(() => controller.abort(), 11000);
 
+        const endpoint = slot.provider === "mistral"
+          ? "https://api.mistral.ai/v1/chat/completions"
+          : "https://openrouter.ai/api/v1/chat/completions";
+
+        const headers = {
+          "Authorization": `Bearer ${slot.key}`,
+          "Content-Type": "application/json"
+        };
+        if (slot.provider === "openrouter") {
+          headers["HTTP-Referer"] = window.location.href;
+          headers["X-Title"] = "TITLES GEN";
+        }
+
+        const bodyObj = {
+          model: slot.model,
+          stream: true,
+          max_tokens: 320,
+          temperature: 0.95,
+          messages: [
+            { role: "system", content: systemPrompt },
+            { role: "user", content: userMessage }
+          ]
+        };
+        if (slot.provider === "openrouter") {
+          bodyObj.reasoning = { enabled: false };
+        }
+
         try {
-          const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+          const res = await fetch(endpoint, {
             method: "POST",
             signal: controller.signal,
-            headers: {
-              "Authorization": `Bearer ${apiKey}`,
-              "Content-Type": "application/json",
-              "HTTP-Referer": window.location.href,
-              "X-Title": "TITLES GEN"
-            },
-            body: JSON.stringify({
-              model,
-              stream: true,
-              max_tokens: 320,
-              temperature: 0.95,
-              reasoning: { enabled: false },
-              messages: [
-                { role: "system", content: systemPrompt },
-                { role: "user", content: userMessage }
-              ]
-            })
+            headers,
+            body: JSON.stringify(bodyObj)
           });
 
           clearTimeout(firstByteTimer);
 
           if (res.status === 401) {
-            localStorage.removeItem(STORAGE_KEY);
-            showAuth();
-            authErr.textContent = "невірний ключ openrouter — встав правильний";
-            authErr.classList.remove("hidden");
-            throw new Error("AUTH_REQUIRED");
+            slotCooldowns.set(slot.id, Date.now() + 10 * 60 * 1000);
+            lastError = `невірний ключ (${slot.provider})`;
+            continue;
           }
-          if (res.status === 429 || res.status === 503 || !res.ok) {
-            lastError = `модель ${model} недоступна (${res.status})`;
+          if (res.status === 429 || res.status === 503) {
+            // Put this slot on 65s cooldown and immediately try next key/model
+            slotCooldowns.set(slot.id, Date.now() + 65000);
+            lastError = `ліміт (${slot.provider} / ${slot.model}) — додай ще ключ або зачекай хвилину`;
+            continue;
+          }
+          if (!res.ok) {
+            lastError = `помилка ${slot.provider} (${res.status})`;
             continue;
           }
 
@@ -1184,6 +1506,7 @@ rate my wet pussy 1 to 10`
           const decoder = new TextDecoder();
           let buffer = "";
           let fullText = "";
+          const modelLabel = `${slot.provider} · ${slot.model}`;
 
           while (true) {
             const { value, done } = await reader.read();
@@ -1203,30 +1526,28 @@ rate my wet pussy 1 to 10`
                 const delta = json?.choices?.[0]?.delta?.content;
                 if (delta) {
                   fullText += delta;
-                  renderStreaming(sanitize(fullText, mode), model);
+                  renderStreaming(sanitize(fullText, mode), modelLabel);
                 }
-              } catch {
-                // ignore partial JSON chunks
-              }
+              } catch {}
             }
           }
 
           const cleaned = sanitize(fullText, mode);
           if (!cleaned) {
-            lastError = `порожня відповідь від ${model}`;
+            lastError = `порожня відповідь від ${slot.model}`;
             continue;
           }
           if (/i cannot (fulfill|assist|generate|create)|i'm sorry, i can't|as an ai/i.test(cleaned)) {
-            lastError = `модель ${model} відмовила`;
+            lastError = `модель ${slot.model} відмовила`;
             continue;
           }
 
-          return { text: cleaned, model };
+          return { text: cleaned, modelLabel };
         } catch (err) {
           clearTimeout(firstByteTimer);
           if (err.message === "AUTH_REQUIRED") throw err;
           lastError = err.name === "AbortError"
-            ? `модель ${model} відповідала занадто довго`
+            ? `${slot.model} відповідала занадто довго`
             : (err.message || "помилка мережі");
         }
       }
@@ -1248,7 +1569,8 @@ rate my wet pussy 1 to 10`
       updateGenButtonUI();
 
       const extra = [
-        "Write ONLY 1 single human, non-poetic title per requested theme."
+        "Write ONLY 1 single human, non-poetic title per requested theme.",
+        "If using choice options (A/B/C or 1/2/3), put EVERY option strictly on its own NEW line."
       ];
 
       if (selectedFormat === "pov") {
@@ -1257,6 +1579,18 @@ rate my wet pussy 1 to 10`
         extra.push(`STRICT FORMAT: Start the title directly with "${prefix} " (alternating between POV:, pov:, and Imagine:).`);
       } else if (selectedFormat !== "auto") {
         extra.push(`Format: ${selectedFormat}`);
+      }
+
+      if (mode === "fans-bundle" || mode === "twitter") {
+        const { pool, recentList } = await getEmojiDbCandidates(prompt);
+        if (pool.length > 0) {
+          extra.push(`MANDATORY EMOJIS FROM emojidb.org: Include EXACTLY 2 to 3 UNIQUE emojis/kaomoji chosen from this emojidb.org pool: ${pool.join("  ")}`);
+        } else {
+          extra.push("MANDATORY EMOJIS: Include EXACTLY 2 to 3 unique thematic emojis matching the theme.");
+        }
+        if (recentList.length > 0) {
+          extra.push(`STRICTLY DO NOT REUSE any of these banned or recently used emojis (last 4 generations): ${recentList.join(" ")}`);
+        }
       }
 
       if (mode === "fans-bundle") {
@@ -1270,17 +1604,20 @@ rate my wet pussy 1 to 10`
       }
 
       if (isReplay && st.lastText) {
-        extra.push(`Write a COMPLETELY DIFFERENT wording/angle than this previous version:\n${st.lastText}`);
+        extra.push(`Write a COMPLETELY DIFFERENT wording, angle, and emojis than this previous version:\n${st.lastText}`);
       }
 
       const userMessage = `Theme:\n${prompt}\n\nNotes:\n- ${extra.join("\n- ")}`;
       const systemPrompt = SKILLS[mode] || SKILLS["fans-bundle"];
 
       try {
-        const { text, model } = await streamOpenRouter(systemPrompt, userMessage, mode);
+        const { text, modelLabel } = await streamWithRotation(systemPrompt, userMessage, mode);
+        if (mode !== "reddit") {
+          recordUsedEmojis(text);
+        }
         st.hasGenerated = true;
         st.lastPrompt = prompt;
-        renderFinalResult(text, model, true);
+        renderFinalResult(text, modelLabel, true);
       } catch (err) {
         if (err.message !== "AUTH_REQUIRED") {
           genErr.textContent = err.message;
@@ -1297,7 +1634,6 @@ rate my wet pussy 1 to 10`
       runGeneration();
     });
 
-    /* Copy button -> "скопіювати" with crisp animated "done" state */
     copyAllBtn.addEventListener("click", async () => {
       syncEditedText();
       const currentText = modeState[activeGenMode].lastText;
@@ -1335,11 +1671,8 @@ rate my wet pussy 1 to 10`
       btn.classList.add("is-bouncing");
     });
 
-    if (localStorage.getItem(STORAGE_KEY)) {
-      showApp();
-    } else {
-      showAuth();
-    }
+    /* Always show login screen on every page reload */
+    showAuth();
   </script>
 </body>
 </html>
