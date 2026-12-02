@@ -136,7 +136,7 @@
       50.01%, 100% { opacity: 0; }
     }
 
-    /* Expanding Pill Mode Bar */
+    /* Ultra-Smooth Expanding Pill Mode Bar */
     nav.mode-bar {
       display: flex;
       align-items: center;
@@ -154,7 +154,7 @@
       background: transparent;
       color: var(--text);
       opacity: 0.38;
-      padding: 10px 12px;
+      padding: 10px 14px;
       min-height: 46px;
       font-size: 14px;
       font-weight: 500;
@@ -164,28 +164,43 @@
       overflow: hidden;
       text-overflow: ellipsis;
       transition:
-        flex 0.38s cubic-bezier(0.34, 1.56, 0.64, 1),
-        opacity 0.25s ease,
-        background-color 0.2s ease,
-        color 0.2s ease,
+        flex 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.35s ease,
+        padding 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+        background-color 0.28s ease,
+        color 0.28s ease,
+        border-color 0.28s ease,
         transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
+    /* Thinner border & lower visual emphasis for emoji / fonts */
+    .mode-pill.mode-secondary {
+      border-width: 1px;
+      border-color: var(--border-strong);
+      font-weight: 400;
+      opacity: 0.42;
+      flex: 0.72 1 0%;
+    }
     .mode-pill:hover:not(.active) {
-      opacity: 0.72;
+      opacity: 0.76;
     }
     .mode-pill.active {
-      flex: 2.2 1 0%;
+      flex: 2.15 1 0%;
       opacity: 1;
       background: var(--btn-bg);
       color: var(--btn-text);
       border-color: var(--btn-bg);
       font-weight: 600;
-      padding: 10px 24px;
+      padding: 10px 26px;
+    }
+    .mode-pill.mode-secondary.active {
+      flex: 1.75 1 0%;
+      border-width: 1px;
+      border-color: var(--btn-bg);
     }
     @media (max-width: 720px) {
       nav.mode-bar { flex-wrap: wrap; }
-      .mode-pill { flex: 1 1 auto; }
-      .mode-pill.active { flex: 2 1 auto; }
+      .mode-pill, .mode-pill.mode-secondary { flex: 1 1 auto; }
+      .mode-pill.active, .mode-pill.mode-secondary.active { flex: 2 1 auto; }
     }
 
     /* Grid */
@@ -214,12 +229,6 @@
       color: var(--text-muted);
       margin-bottom: 8px;
     }
-    label.field-label-sm {
-      display: block;
-      font-size: 13px;
-      color: var(--text-soft);
-      margin-bottom: 6px;
-    }
     input[type="text"],
     input[type="password"],
     textarea,
@@ -233,10 +242,6 @@
       font-family: inherit;
       border-radius: 12px;
       outline: none;
-    }
-    input.input-sm {
-      padding: 9px 13px;
-      font-size: 14px;
     }
     textarea { resize: none; line-height: 1.5; }
     input:focus, textarea:focus, select:focus {
@@ -305,6 +310,27 @@
       background: var(--btn-bg);
       color: var(--btn-text);
     }
+    .btn-ghost.is-done {
+      border-color: var(--btn-bg);
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      animation: donePop 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .btn-ghost svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    @keyframes donePop {
+      0% { transform: scale(0.9); }
+      55% { transform: scale(1.07); }
+      100% { transform: scale(1); }
+    }
+
     .out-actions {
       display: flex;
       align-items: center;
@@ -342,7 +368,7 @@
     }
 
     /* Tactile spring bounce on all active buttons */
-    button:not(:disabled),
+    button:not(:disabled):not(.mode-pill),
     a.btn-ghost {
       transition:
         transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1),
@@ -354,7 +380,7 @@
     }
     button:not(:disabled):active,
     a.btn-ghost:active {
-      transform: scale(0.91);
+      transform: scale(0.92);
     }
     @keyframes btnBounce {
       0% { transform: scale(1); }
@@ -375,7 +401,7 @@
       border-radius: 12px;
     }
 
-    /* Output */
+    /* Output (editable result cards, no per-card copy button) */
     .out-header {
       display: flex;
       align-items: center;
@@ -405,36 +431,29 @@
       overflow-y: auto;
     }
     .card {
-      position: relative;
       border: 1px solid var(--border-strong);
       background: var(--surface-alt);
-      padding: 18px;
+      padding: 14px 16px;
       border-radius: 12px;
+      transition: border-color 0.15s ease;
     }
-    .card pre {
-      white-space: pre-wrap;
+    .card:focus-within {
+      border-color: var(--border-focus);
+    }
+    .card-editor {
+      width: 100%;
+      border: 0 !important;
+      background: transparent !important;
+      padding: 0 !important;
+      border-radius: 0 !important;
       font-family: inherit;
       font-size: 16px;
       line-height: 1.55;
-      padding-right: 76px;
       color: var(--text);
-    }
-    .card .copy-btn {
-      position: absolute;
-      top: 12px;
-      right: 12px;
-      border: 1px solid var(--border-strong);
-      background: var(--ghost-bg);
-      color: var(--text);
-      padding: 6px 12px;
-      font-size: 13px;
-      border-radius: 999px;
-      cursor: pointer;
-    }
-    .card .copy-btn:hover {
-      border-color: var(--btn-bg);
-      background: var(--btn-bg);
-      color: var(--btn-text);
+      resize: none;
+      overflow: hidden;
+      display: block;
+      outline: none;
     }
 
     /* Mini-Site Tool Drawers (emoji / fonts) */
@@ -534,8 +553,8 @@
       <button type="button" class="mode-pill" data-mode="twitter">twitter</button>
       <button type="button" class="mode-pill" data-mode="reddit">reddit</button>
       <button type="button" class="mode-pill active" data-mode="fans-bundle">fans bundle</button>
-      <button type="button" class="mode-pill" data-mode="emoji">emoji</button>
-      <button type="button" class="mode-pill" data-mode="fonts">fonts</button>
+      <button type="button" class="mode-pill mode-secondary" data-mode="emoji">emoji</button>
+      <button type="button" class="mode-pill mode-secondary" data-mode="fonts">fonts</button>
     </nav>
 
     <div id="generatorGrid" class="grid">
@@ -551,18 +570,7 @@
 
         <div id="formatGroup">
           <label class="field-label" for="formatSelect">формат</label>
-          <select id="formatSelect">
-            <option value="auto">АВТО</option>
-            <option value="Classic Short Tease (2-3 lines)">КОРОТКИЙ</option>
-            <option value="Interactive Choice / Poll (A/B/C)">ІНТЕРАКТИВ</option>
-            <option value="Question Hook">ІНТЕРАКТИВ 2</option>
-            <option value="POV Storyline">POV:</option>
-          </select>
-        </div>
-
-        <div id="eventGroup">
-          <label class="field-label-sm" for="eventInput">івент / акція (опціонально)</label>
-          <input id="eventInput" type="text" class="input-sm" placeholder="black friday discount, valentine's day..." />
+          <select id="formatSelect"></select>
         </div>
 
         <div id="genErr" class="error-box hidden"></div>
@@ -578,7 +586,7 @@
           </div>
           <div class="out-actions">
             <button id="translateBtn" type="button" class="btn-ghost hidden">переклад</button>
-            <button id="copyAllBtn" type="button" class="btn-ghost hidden">копіювати все</button>
+            <button id="copyAllBtn" type="button" class="btn-ghost hidden">скопіювати</button>
           </div>
         </div>
 
@@ -587,7 +595,7 @@
       </section>
     </div>
 
-    <!-- EmojiDB mini-window (only recommendations + redirect button + emojidb) -->
+    <!-- EmojiDB mini-window (recommendations + redirect + emojidb) -->
     <section id="emojiSection" class="tool-section hidden">
       <div class="tool-bar">
         <div id="emojiChips" class="tool-chips"></div>
@@ -605,7 +613,7 @@
       </div>
     </section>
 
-    <!-- InstaFonts mini-window (only redirect button + instafonts) -->
+    <!-- InstaFonts mini-window (redirect + instafonts) -->
     <section id="fontsSection" class="tool-section hidden">
       <div class="tool-bar">
         <div class="tool-chips"></div>
@@ -628,6 +636,31 @@
     const STORAGE_KEY = "titles_gen_openrouter_key";
     const THEME_KEY = "titles_gen_theme";
     const EMOJI_RECOMMENDATIONS = ["boobs", "horny", "wet", "ass", "pussy", "goth", "foot fetish", "bride", "hotel", "shower", "kaomoji"];
+    const POV_PREFIXES = ["POV:", "pov:", "Imagine:"];
+
+    /* Format options per platform (all lowercase) */
+    const FORMAT_OPTIONS = {
+      "fans-bundle": [
+        { value: "auto", label: "авто" },
+        { value: "Interactive Choice / Poll (A/B/C)", label: "інтерактив" },
+        { value: "Question Hook", label: "інтерактив 2" },
+        { value: "pov", label: "pov:" }
+      ],
+      "twitter": [
+        { value: "auto", label: "авто" },
+        { value: "Short punchy 1-2 lines", label: "короткий" },
+        { value: "Interactive Choice / Poll (A/B/C or this/that)", label: "інтерактив" },
+        { value: "Question Hook", label: "інтерактив 2" },
+        { value: "pov", label: "pov:" }
+      ],
+      "reddit": [
+        { value: "auto", label: "авто" },
+        { value: "Ultra-short 1-2 lines", label: "короткий" },
+        { value: "Interactive simple choice (A/B or yes/no)", label: "інтерактив" },
+        { value: "Simple direct question", label: "інтерактив 2" },
+        { value: "pov", label: "pov:" }
+      ]
+    };
 
     /* Fastest uncensored-friendly free models first */
     const MODELS = [
@@ -656,35 +689,33 @@ You are a real 20yo FEMALE adult creator writing directly to a MALE viewer/fan.
       "fans-bundle": `${CORE_VOICE_RULES}
 
 # FANS BUNDLE RULES
-- Short, punchy, erotic OnlyFans bundle caption (2–3 short lines max, unless Interactive A/B/C).
+- Erotic, punchy, teasing OnlyFans bundle caption — slightly longer and fuller (3–5 short lively lines total, rich with dirty/teasing scenario detail, NOT ultra-short 1-liners, and NEVER poetic).
 - Use natural slang & pauses ("..", u, ur, bcs, ofc, hehe, sooo, honey, babe, rn).
 - ALWAYS spell "fck" / "fcking" instead of "fuck" / "fucking" (OF-safe).
-- MANDATORY: EVERY SINGLE caption — regardless of format (Short, POV, Interactive A/B/C, Question) — MUST end with a short CTA on the last line (e.g., "unlock", "watch videos", "see all and unlock", "watch and enjoy", "unlock and see", "enjoy", etc.).
+- MANDATORY: EVERY SINGLE caption — regardless of format (auto, Interactive A/B/C, Question, POV/Imagine) — MUST end with a short CTA on the last line (e.g., "unlock", "watch videos", "see all and unlock", "watch and enjoy", "unlock and see", "enjoy", etc.).
 - Use 1–2 niche emojis/kaomoji (♡ 💍 💦 🫦 🥵 🤭 .⋆♱ 🍑 👅 🖤 🚿 🫣 🦶🏻). NEVER use 😈 🍌 🔥 🦇.
 - ONLY add **#TagName** if the user wrote a #tag in input.
 
 # EXAMPLES
 Input: bride on knees
 will you marry me?
-i'm already on my knees.. waiting for your answer ♡
-unlock 💍
+i'm already on my knees in this dress.. waiting for your answer ♡
+took everything off under the veil just for u hehe
+see all and unlock 💍
 
 Input: ass + your face
-need a place to sit and your face looks comfy hehe
-my soft ass is waiting for u 🍑
-see all and unlock 🫦
-
-Input: horny neighbour
-i'm your horny neighbour can't sleep again
-clothes off.. fingers busy rn 💦
-watch videos 🤭
+need a place to sit rn and your face looks super comfy hehe
+my soft ass is already bouncing and waiting for u 🍑
+bet u cant even breathe under me bcs im so wet
+watch videos 🫦
 
 Input: shower knees interactive
-i'm on my knees in the shower 🚿
+i'm on my knees in the hot shower 🚿
+so fcking wet already and thinking about ur cock..
 choose what u do:
 A) cum in my mouth
-B) pull out on my boobs
-C) make me cum
+B) pull out all over my boobs
+C) make me cum first
 watch and enjoy 🫣`,
 
       "twitter": `${CORE_VOICE_RULES}
@@ -713,7 +744,7 @@ backseat is tinted for a reason.. pull over and fuck me rn 🥵`,
 # REDDIT NSFW TITLE RULES (STRICT)
 - ULTRA SHORT, SIMPLE, BLUNT (1–2 very short lines, max 10–12 words total).
 - ZERO EMOJIS! NEVER put ANY emoji or kaomoji in Reddit titles.
-- Simple, direct, slightly casual/imperfect real-girl Reddit tone (question or short comparison).
+- Simple, direct, slightly casual/imperfect real-girl Reddit tone (question, short comparison, or simple scenario).
 - NO hashtags, NO "unlock", NO CTA, NO poetry, NO complex words.
 
 # GOLD STANDARD EXAMPLES (MATCH THIS EXACT SIMPLICITY)
@@ -732,6 +763,7 @@ rate my wet pussy 1 to 10`
     };
 
     const REPLAY_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36" /><polyline points="21 3 21 9 15 9" /></svg>`;
+    const CHECK_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>`;
 
     /* DOM refs */
     const authScreen = document.getElementById("authScreen");
@@ -744,12 +776,9 @@ rate my wet pussy 1 to 10`
 
     const modeButtons = document.querySelectorAll(".mode-pill[data-mode]");
     const generatorGrid = document.getElementById("generatorGrid");
-    const formatGroup = document.getElementById("formatGroup");
-    const eventGroup = document.getElementById("eventGroup");
 
     const genForm = document.getElementById("genForm");
     const promptInput = document.getElementById("promptInput");
-    const eventInput = document.getElementById("eventInput");
     const formatSelect = document.getElementById("formatSelect");
     const genErr = document.getElementById("genErr");
     const genBtn = document.getElementById("genBtn");
@@ -768,17 +797,20 @@ rate my wet pussy 1 to 10`
     const fontsSection = document.getElementById("fontsSection");
     const fontsFrame = document.getElementById("fontsFrame");
 
-    /* Per-section state (each generator tab tracks its own first-attempt -> replay state) */
+    /* Per-section state */
     const modeState = {
-      "twitter": { hasGenerated: false, lastPrompt: "", lastText: "", lastModel: "" },
-      "reddit": { hasGenerated: false, lastPrompt: "", lastText: "", lastModel: "" },
-      "fans-bundle": { hasGenerated: false, lastPrompt: "", lastText: "", lastModel: "" }
+      "twitter": { hasGenerated: false, lastPrompt: "", lastText: "", lastModel: "", format: "auto" },
+      "reddit": { hasGenerated: false, lastPrompt: "", lastText: "", lastModel: "", format: "auto" },
+      "fans-bundle": { hasGenerated: false, lastPrompt: "", lastText: "", lastModel: "", format: "auto" }
     };
 
     let activeGenMode = "fans-bundle";
+    let activeToolMode = null; // "emoji" | "fonts" | null
+    let povCounter = 0;
     let isGenerating = false;
     let emojiLoaded = false;
     let fontsLoaded = false;
+    let copyResetTimer = null;
 
     /* Theme handling (white-black & black-white) */
     function applyTheme(theme) {
@@ -797,6 +829,31 @@ rate my wet pussy 1 to 10`
     themeBtn.addEventListener("click", () => {
       const current = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
       applyTheme(current === "dark" ? "light" : "dark");
+    });
+
+    /* Populate format dropdown per platform */
+    function renderFormatOptions(mode) {
+      const opts = FORMAT_OPTIONS[mode] || FORMAT_OPTIONS["fans-bundle"];
+      const saved = modeState[mode].format;
+      formatSelect.innerHTML = "";
+      opts.forEach((opt) => {
+        const el = document.createElement("option");
+        el.value = opt.value;
+        el.textContent = opt.label;
+        formatSelect.appendChild(el);
+      });
+      const exists = opts.some((o) => o.value === saved);
+      formatSelect.value = exists ? saved : opts[0].value;
+      modeState[mode].format = formatSelect.value;
+    }
+
+    formatSelect.addEventListener("change", () => {
+      const st = modeState[activeGenMode];
+      st.format = formatSelect.value;
+      if (st.hasGenerated) {
+        st.hasGenerated = false;
+        updateGenButtonUI();
+      }
     });
 
     /* Update primary button: "згенерувати" on first try, Replay icon after first generation */
@@ -826,7 +883,14 @@ rate my wet pussy 1 to 10`
       }
     }
 
-    /* Mode Switcher: twitter / reddit / fans bundle / emoji / fonts */
+    function updateModePillsUI() {
+      const highlighted = activeToolMode || activeGenMode;
+      modeButtons.forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.mode === highlighted);
+      });
+    }
+
+    /* Emoji recommendations */
     function buildEmojiUrl(word) {
       const slug = word.trim().toLowerCase().replace(/\s+/g, "-");
       return `https://emojidb.org/${encodeURIComponent(slug)}-emojis`;
@@ -852,10 +916,7 @@ rate my wet pussy 1 to 10`
 
     function applyGeneratorMode(mode) {
       activeGenMode = mode;
-      const isBundle = mode === "fans-bundle";
-      formatGroup.classList.toggle("hidden", !isBundle);
-      eventGroup.classList.toggle("hidden", !isBundle);
-
+      renderFormatOptions(mode);
       const st = modeState[mode];
       genErr.classList.add("hidden");
       if (st.lastText) {
@@ -867,38 +928,53 @@ rate my wet pussy 1 to 10`
     }
 
     function setActiveMode(mode) {
-      modeButtons.forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.mode === mode);
-      });
+      // Clicking already-open emoji or fonts toggles it OFF and returns selection to generator
+      if (mode === "emoji" || mode === "fonts") {
+        if (activeToolMode === mode) {
+          activeToolMode = null;
+          emojiSection.classList.add("hidden");
+          fontsSection.classList.add("hidden");
+          updateModePillsUI();
+          generatorGrid.scrollIntoView({ behavior: "smooth", block: "start" });
+          return;
+        }
 
-      if (mode === "emoji") {
-        initEmojiChips();
-        fontsSection.classList.add("hidden");
-        emojiSection.classList.remove("hidden");
-        if (!emojiLoaded) {
-          emojiLoaded = true;
-          emojiFrame.src = "https://emojidb.org/";
-          emojiDbLink.href = "https://emojidb.org/";
+        activeToolMode = mode;
+        updateModePillsUI();
+
+        if (mode === "emoji") {
+          initEmojiChips();
+          fontsSection.classList.add("hidden");
+          emojiSection.classList.remove("hidden");
+          if (!emojiLoaded) {
+            emojiLoaded = true;
+            emojiFrame.src = "https://emojidb.org/";
+            emojiDbLink.href = "https://emojidb.org/";
+          }
+          setTimeout(() => {
+            emojiSection.scrollIntoView({ behavior: "smooth", block: "start" });
+          }, 70);
+        } else {
+          emojiSection.classList.add("hidden");
+          fontsSection.classList.remove("hidden");
+          if (!fontsLoaded) {
+            fontsLoaded = true;
+            fontsFrame.src = "https://instafonts.io/";
+          }
+          setTimeout(() => {
+            fontsSection.scrollIntoView({ behavior: "smooth", block: "start" });
+          }, 70);
         }
-        setTimeout(() => {
-          emojiSection.scrollIntoView({ behavior: "smooth", block: "start" });
-        }, 60);
-      } else if (mode === "fonts") {
-        emojiSection.classList.add("hidden");
-        fontsSection.classList.remove("hidden");
-        if (!fontsLoaded) {
-          fontsLoaded = true;
-          fontsFrame.src = "https://instafonts.io/";
-        }
-        setTimeout(() => {
-          fontsSection.scrollIntoView({ behavior: "smooth", block: "start" });
-        }, 60);
-      } else {
-        emojiSection.classList.add("hidden");
-        fontsSection.classList.add("hidden");
-        applyGeneratorMode(mode);
-        generatorGrid.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
       }
+
+      // Main generator tabs (twitter / reddit / fans-bundle)
+      activeToolMode = null;
+      emojiSection.classList.add("hidden");
+      fontsSection.classList.add("hidden");
+      applyGeneratorMode(mode);
+      updateModePillsUI();
+      generatorGrid.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
     modeButtons.forEach((btn) => {
@@ -934,6 +1010,7 @@ rate my wet pussy 1 to 10`
       appScreen.classList.remove("hidden");
       runTypewriter();
       applyGeneratorMode(activeGenMode);
+      updateModePillsUI();
     }
 
     function showAuth() {
@@ -968,13 +1045,25 @@ rate my wet pussy 1 to 10`
       }
 
       if (mode === "reddit") {
-        // Strictly strip ALL emojis for Reddit
         out = out
           .replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, "")
           .replace(/[ \t]{2,}/g, " ");
       }
 
       return out.trim();
+    }
+
+    function autoResizeEditor(el) {
+      el.style.height = "auto";
+      el.style.height = el.scrollHeight + "px";
+    }
+
+    function syncEditedText() {
+      const editors = Array.from(outList.querySelectorAll(".card-editor"));
+      modeState[activeGenMode].lastText = editors
+        .map((ed) => ed.value.trim())
+        .filter(Boolean)
+        .join("\n\n");
     }
 
     function renderStreaming(text, model) {
@@ -985,10 +1074,13 @@ rate my wet pussy 1 to 10`
 
       const card = document.createElement("div");
       card.className = "card";
-      const pre = document.createElement("pre");
-      pre.textContent = text;
-      card.appendChild(pre);
+      const ta = document.createElement("textarea");
+      ta.className = "card-editor";
+      ta.readOnly = true;
+      ta.value = text;
+      card.appendChild(ta);
       outList.appendChild(card);
+      autoResizeEditor(ta);
     }
 
     function renderFinalResult(text, model, saveToState = true) {
@@ -1019,22 +1111,21 @@ rate my wet pussy 1 to 10`
         const card = document.createElement("div");
         card.className = "card";
 
-        const pre = document.createElement("pre");
-        pre.textContent = block;
+        const editor = document.createElement("textarea");
+        editor.className = "card-editor";
+        editor.rows = 1;
+        editor.value = block;
+        editor.spellcheck = false;
+        editor.setAttribute("aria-label", "Редагувати результат");
 
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "copy-btn";
-        btn.textContent = "copy";
-        btn.addEventListener("click", async () => {
-          await navigator.clipboard.writeText(block);
-          btn.textContent = "ok";
-          setTimeout(() => (btn.textContent = "copy"), 1200);
+        editor.addEventListener("input", () => {
+          autoResizeEditor(editor);
+          syncEditedText();
         });
 
-        card.appendChild(pre);
-        card.appendChild(btn);
+        card.appendChild(editor);
         outList.appendChild(card);
+        autoResizeEditor(editor);
       });
     }
 
@@ -1065,7 +1156,7 @@ rate my wet pussy 1 to 10`
             body: JSON.stringify({
               model,
               stream: true,
-              max_tokens: 220,
+              max_tokens: 320,
               temperature: 0.95,
               reasoning: { enabled: false },
               messages: [
@@ -1150,24 +1241,28 @@ rate my wet pussy 1 to 10`
       const mode = activeGenMode;
       const st = modeState[mode];
       const isReplay = st.hasGenerated && st.lastPrompt === prompt;
+      const selectedFormat = formatSelect.value;
 
       isGenerating = true;
       genErr.classList.add("hidden");
       updateGenButtonUI();
 
       const extra = [
-        "Write ONLY 1 single short, human, non-poetic title per requested theme."
+        "Write ONLY 1 single human, non-poetic title per requested theme."
       ];
 
+      if (selectedFormat === "pov") {
+        const prefix = POV_PREFIXES[povCounter % POV_PREFIXES.length];
+        povCounter++;
+        extra.push(`STRICT FORMAT: Start the title directly with "${prefix} " (alternating between POV:, pov:, and Imagine:).`);
+      } else if (selectedFormat !== "auto") {
+        extra.push(`Format: ${selectedFormat}`);
+      }
+
       if (mode === "fans-bundle") {
+        extra.push("Write slightly longer, fuller erotic bundle captions (3–5 short lively lines, never poetic).");
         extra.push("STRICT: End the caption with a short CTA line (unlock, watch videos, see all and unlock, watch and enjoy, enjoy, etc.) no matter what format is used.");
         extra.push('Always use "fck" / "fcking" instead of "fuck" / "fucking".');
-        if (formatSelect.value !== "auto") {
-          extra.push(`Format: ${formatSelect.value}`);
-        }
-        if (eventInput.value.trim()) {
-          extra.push(`Weave in event/promo: ${eventInput.value.trim()}`);
-        }
       } else if (mode === "twitter") {
         extra.push("Use raw, dirty American Twitter slang. Keep it super short (1–2 lines max).");
       } else if (mode === "reddit") {
@@ -1202,15 +1297,27 @@ rate my wet pussy 1 to 10`
       runGeneration();
     });
 
+    /* Copy button -> "скопіювати" with crisp animated "done" state */
     copyAllBtn.addEventListener("click", async () => {
+      syncEditedText();
       const currentText = modeState[activeGenMode].lastText;
       if (!currentText) return;
       await navigator.clipboard.writeText(currentText);
-      copyAllBtn.textContent = "скопійовано";
-      setTimeout(() => (copyAllBtn.textContent = "копіювати все"), 1200);
+
+      clearTimeout(copyResetTimer);
+      copyAllBtn.classList.remove("is-done");
+      void copyAllBtn.offsetWidth;
+      copyAllBtn.classList.add("is-done");
+      copyAllBtn.innerHTML = `${CHECK_SVG}<span>done</span>`;
+
+      copyResetTimer = setTimeout(() => {
+        copyAllBtn.classList.remove("is-done");
+        copyAllBtn.textContent = "скопіювати";
+      }, 1300);
     });
 
     translateBtn.addEventListener("click", () => {
+      syncEditedText();
       const currentText = modeState[activeGenMode].lastText;
       if (!currentText) return;
       navigator.clipboard.writeText(currentText).catch(() => {});
