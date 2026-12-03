@@ -993,10 +993,20 @@
       'direct "would you fck / would u..." bait question (e.g., "would u fck me right here or wait till we get home?", "would u hit from the back or make me ride?")',
       'teasing "what would you do if..." scenario bait (e.g., "what would u do if i walked out the shower like this?", "wyd if i bent over right in front of u?")',
       'cocky stamina / challenge bait (e.g., "be honest how many minutes u lasting inside me?", "u think u could actually handle all this?")',
-      'blunt pull-out / finish bait (e.g., "be honest.. u pulling out or finishing inside?", "quick question where u cumming first?")',
+      'blunt pull-out / finish bait (e.g., "be honest u pulling out or finishing inside?", "quick question where u cumming first?")',
       'late-night temptation hook (e.g., "if i sent u this at 2am what u texting back?", "u coming over rn or leaving me wet by myself?")',
       'yes-or-no permission bait (e.g., "u letting me sit on ur face rn or nah?", "be honest u keeping me or passing?")',
       'first-move bait (e.g., "what is the very first thing u grabbing if i walked in like this?", "hands or mouth first, be honest?")'
+    ];
+
+    const INTERACTIVE_BRIDGES = [
+      '"what would you do with me?" OR "what would you do with my wet pussy / my ass / my boobs?" (pick whichever target fits the scene best)',
+      '"how would you do it?" OR "how would u fck me rn?"',
+      '"what would u do to me first?" OR "what are u doing to my pussy / my boobs / my ass first?"',
+      '"how would u take me?" OR "what would u do with my body rn?"',
+      '"tell me what u\'d do with me:" OR "tell me what u\'d do with my ass / my pussy / my boobs:"',
+      '"pick what u wanna do with me:" OR "choose what u\'d do to my wet pussy / my boobs / my ass:"',
+      '"if u walked in rn, what would u do with me?" (or with my pussy / my ass / my boobs)'
     ];
 
     /* Single dedicated uncensored model */
@@ -1026,16 +1036,17 @@ The user often types ONLY 1–2 words (in English, Russian, or Ukrainian — e.g
 - ZERO ANIMALS: NEVER mention, reference, or compare anyone to ANY animal or pet (NO dog, puppy, cat, kitty, pet, animal, beast, horse, wolf, bunny, cow, pig, bird, etc. — NEVER write "like a starving dog", "good puppy", "bad kitty", etc.!).
 - FAMILY = STEP ONLY: NEVER write biological/blood family members (mom, mommy, mother, dad, father, sister, sis, brother, bro, daughter, son, aunt, uncle, cousin). Whenever any family role is mentioned, ALWAYS strictly use the "step-" prefix (stepmom, stepdad, stepsis, stepsister, stepbro, stepbrother, stepdaughter, etc.)!
 
-# SIMPLE EVERYDAY ENGLISH & REAL HUMAN STYLE (CRITICAL)
-- Write like a REAL girl texting fast on Twitter, Reddit, or OnlyFans — super simple everyday words, blunt, raw, erotic, punchy, sometimes funny.
-- ZERO poetry, ZERO fancy adjectives, ZERO bookish/dramatic idioms or weird expressions!
+# SIMPLE EVERYDAY ENGLISH & SLANG ONLY — NO WEIRD/NICHE WORDS (CRITICAL)
+- Write like a REAL 20yo American girl texting fast on Twitter, Reddit, or OnlyFans — 100% common, basic everyday English words + normal US texting slang (u, ur, rn, ngl, tbh, fr, af, wyd, lowkey, wanna, gonna, hehe, ofc, bcs, babe).
+- STRICTLY NO weird, rare, niche, technical, or non-English/foreign words (NEVER write German/foreign words like "ockeyspieler", random gibberish like "nguy)~", or awkward unnatural phrases like "shower waters", "high boobs", "pussy hole" — say "hot shower", "big/nice/perky boobs", "wet/tight pussy")!
+- ZERO poetry, ZERO fancy adjectives, ZERO bookish/dramatic idioms!
 - BANNED WORDS & IDIOMS: "on the line", "cave to", "give in to", "at stake", "cross the line", "take the plunge", "seal the deal", "at your mercy", "resist the urge", "lose control", "test your limits", "starving", "feast", "devour", "succumb", velvet, whisper, midnight, glow, silhouette, unleash, indulge, ignite, sensual, ecstasy, desire, craving, temptation, sinful, intoxicating, forbidden, surrender, every inch, buried between, tasting every, pleasure awaits, symphony, canvas.
 - NEVER repeat the exact same body-part word 3–4 times in one caption or in every option — keep wording varied and natural.
 - Mix casual capitalization naturally unless lowercase-only is requested.
-- STRICT EMOJI PUNCTUATION: NEVER put a dot/period (".", "..", "...") directly before OR directly after ANY emoji!
+- STRICT EMOJI PUNCTUATION: NEVER put a dot/period (".", "..", "...") directly before OR directly after ANY emoji! Keep total emojis strictly to 2–3 across the whole caption (never 4–5).
 - NEVER use "—" or "–". NEVER output intros, labels, or explanations. Output ONLY the finished title.
 - NEVER combine "POV" and "Imagine" in the same caption — they are synonyms!
-- NEVER add A)/B)/C) or 1)/2)/3) choice lists unless explicitly requested by an Interactive format. When requested, EVERY option MUST be on its own NEW LINE.`;
+- NEVER add A)/B)/C) or 1)/2)/3) choice lists unless explicitly requested by an Interactive format. When requested, ALWAYS put a direct bridge question right before the options (e.g., "what would u do with me?" / "what would u do with my pussy?" / "how would u do it?"), and put EVERY option on its own NEW LINE.`;
 
     const SKILLS = {
       "fans-bundle": `${CORE_VOICE_RULES}
@@ -1145,6 +1156,8 @@ would u fuck a shy neighbour like me?`
     let activeToolMode = null;
     let povCounter = 0;
     let baitCounter = 0;
+    let interactiveBridgeCounter = 0;
+    let genCounter = 0;
     let allLowercase = localStorage.getItem(CAPS_KEY) === "1";
     let isGenerating = false;
     let emojiLoaded = false;
@@ -1580,6 +1593,8 @@ would u fuck a shy neighbour like me?`
       let out = text
         .replace(/<think>[\s\S]*?<\/think>/gi, "")
         .replace(/<think>[\s\S]*$/gi, "")
+        .replace(/\s*\bnguy\)~?/gi, "")
+        .replace(/([a-zA-Z])\)~+/g, "$1")
         .replace(/\s*[—–]\s*/g, " ")
         .replace(/[😈🍌🔥🦇🐱🐈🐾🕷🕊🦢🐇]/gu, "")
         .replace(/\uFFFD/g, "");
@@ -1729,9 +1744,10 @@ would u fuck a shy neighbour like me?`
             model: MODEL_ID,
             stream: true,
             max_tokens: maxTokens,
-            temperature: 0.92,
-            presence_penalty: 0.25,
-            frequency_penalty: 0.25,
+            temperature: 0.78,
+            top_p: 0.9,
+            presence_penalty: 0.1,
+            frequency_penalty: 0.12,
             messages: [
               { role: "system", content: systemPrompt },
               { role: "user", content: userMessage }
@@ -1815,11 +1831,20 @@ would u fuck a shy neighbour like me?`
       genErr.classList.add("hidden");
       updateGenButtonUI();
 
+      genCounter++;
+      const useTwoDots = mode !== "reddit" && ((genCounter % 10 === 4) || Math.random() < 0.04);
+
       const extra = [
-        "Write ONLY 1 single human, super simple everyday-English title per requested theme (NO literary/complex idioms like 'on the line' or 'cave to', and never repeat the same body word in every line).",
+        "Write ONLY 1 single human, super simple everyday-English title per requested theme — keep normal US slang (u, ur, rn, ngl, tbh, fr, wyd, hehe), NEVER use weird/niche/foreign words (like 'ockeyspieler') or literary idioms ('on the line', 'cave to'), and never repeat the same body word in every line.",
         "ONE-WORD / TOPIC -> DIRTY ADULT MINI-STORY: Turn the input (even if it is just 1 word in Russian/Ukrainian/English) into a vivid, creative, dirty adult fantasy between an adult 20yo female model and a male fan — ALWAYS weave the word's vibe/props together with explicit sexual action & sexy body parts (sex, fck/fuck, my pussy, my boobs/boobies, my ass, my mouth, ur cock/dick, cum, wet). Always strictly 18+ adults (if input mentions school/школа, frame it as adult college/uni class or dorm).",
         "STRICT: ZERO animal mentions or comparisons. If any family role appears, ALWAYS use 'step-' (stepmom, stepsis, stepbro, stepdad). NEVER put dots/periods before or after ANY emoji."
       ];
+
+      if (useTwoDots) {
+        extra.push('RARE PAUSE (".."): Include EXACTLY ONE casual two-dot pause ".." between words mid-sentence (e.g., "so wet rn.. wish u were here"), NEVER right before or after an emoji!');
+      } else {
+        extra.push('PUNCTUATION: Do NOT use ".." or "..." in this caption.');
+      }
 
       if (selectedFormat === "auto") {
         extra.push("STRICT: DO NOT use any A)/B)/C) or 1)/2)/3) choice lists or numbered/lettered options!");
@@ -1832,16 +1857,22 @@ would u fuck a shy neighbour like me?`
       } else if (selectedFormat === "short") {
         extra.push("STRICT: Punchy and direct. DO NOT use A)/B)/C) or 1)/2)/3) choice lists!");
       } else if (selectedFormat === "interactive-ab") {
+        const rawBridge = INTERACTIVE_BRIDGES[interactiveBridgeCounter % INTERACTIVE_BRIDGES.length];
+        interactiveBridgeCounter++;
+        const bridge = mode === "twitter" || mode === "reddit" ? rawBridge.replace(/\bfck\b/g, "fuck") : rawBridge;
         if (mode === "reddit") {
-          extra.push("STRICT FORMAT — INTERACTIVE a/b (LETTERS ONLY): Write a short sexy hook + 2 concrete dirty sexual choices labeled ONLY A) and B), each on its own NEW line (NEVER use 1)/2)/3) numbers or weak filler choices!).");
+          extra.push(`STRICT FORMAT — INTERACTIVE a/b (LETTERS ONLY): Write a short sexy setup, then IMMEDIATELY BEFORE A) put a bridge question like ${bridge}, followed by 2 concrete dirty sexual actions he does to me labeled ONLY A) and B), each on its own NEW line (NEVER use 1)/2)/3) numbers!).`);
         } else {
-          extra.push("STRICT FORMAT — INTERACTIVE a/b (LETTERS ONLY): Write a dirty sexy scenario hook + 2 to 3 concrete sexual action choices involving body parts (e.g. fck my pussy / between my boobs / cum in my mouth) labeled ONLY A), B), C), with EVERY option strictly on its own NEW line (NEVER use 1)/2)/3) numbers or boring filler!).");
+          extra.push(`STRICT FORMAT — INTERACTIVE a/b (LETTERS ONLY): Write a short dirty sexy setup, then IMMEDIATELY BEFORE A) put a bridge question like ${bridge}, followed by 2 to 3 concrete sexual actions he does to me/my body labeled ONLY A), B), C), with EVERY option strictly on its own NEW line (NEVER use 1)/2)/3) numbers!).`);
         }
       } else if (selectedFormat === "interactive-12") {
+        const rawBridge = INTERACTIVE_BRIDGES[interactiveBridgeCounter % INTERACTIVE_BRIDGES.length];
+        interactiveBridgeCounter++;
+        const bridge = mode === "twitter" || mode === "reddit" ? rawBridge.replace(/\bfck\b/g, "fuck") : rawBridge;
         if (mode === "reddit") {
-          extra.push("STRICT FORMAT — INTERACTIVE 1/2 (NUMBERS ONLY): Write a short sexy hook + 2 concrete dirty sexual choices labeled ONLY 1) and 2), each on its own NEW line (NEVER use A)/B)/C) letters or weak filler choices!).");
+          extra.push(`STRICT FORMAT — INTERACTIVE 1/2 (NUMBERS ONLY): Write a short sexy setup, then IMMEDIATELY BEFORE 1) put a bridge question like ${bridge}, followed by 2 concrete dirty sexual actions he does to me labeled ONLY 1) and 2), each on its own NEW line (NEVER use A)/B)/C) letters!).`);
         } else {
-          extra.push("STRICT FORMAT — INTERACTIVE 1/2 (NUMBERS ONLY): Write a dirty sexy scenario hook + 2 to 3 concrete sexual action choices involving body parts (e.g. fck my pussy / between my boobs / cum in my mouth) labeled ONLY 1), 2), 3), with EVERY option strictly on its own NEW line (NEVER use A)/B)/C) letters or boring filler!).");
+          extra.push(`STRICT FORMAT — INTERACTIVE 1/2 (NUMBERS ONLY): Write a short dirty sexy setup, then IMMEDIATELY BEFORE 1) put a bridge question like ${bridge}, followed by 2 to 3 concrete sexual actions he does to me/my body labeled ONLY 1), 2), 3), with EVERY option strictly on its own NEW line (NEVER use A)/B)/C) letters!).`);
         }
       } else if (selectedFormat === "pov") {
         const prefix = POV_PREFIXES[povCounter % POV_PREFIXES.length];
