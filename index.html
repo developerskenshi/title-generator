@@ -282,7 +282,7 @@
       gap: 20px;
     }
 
-    label.field-label {
+    .field-label {
       display: block;
       font-size: 15px;
       font-weight: 500;
@@ -316,18 +316,26 @@
     }
     input::placeholder, textarea::placeholder { color: var(--placeholder); }
 
-    /* Format + Caps Row */
+    /* Format + Length + Caps Row */
     .controls-row {
       display: flex;
       align-items: flex-end;
-      gap: 14px;
+      gap: 12px;
     }
     .control-grow {
-      flex: 1;
+      flex: 1.25;
+      min-width: 0;
+    }
+    .control-len {
+      flex: 0.9;
       min-width: 0;
     }
     .control-caps {
       flex: 0 0 auto;
+    }
+    @media (max-width: 560px) {
+      .controls-row { flex-wrap: wrap; }
+      .control-grow, .control-len { flex: 1 1 44%; }
     }
     .caps-switch {
       display: inline-flex;
@@ -525,6 +533,54 @@
       filter: none;
     }
 
+    .info-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+    .btn-info {
+      font-size: 17px;
+      font-weight: 600;
+      font-family: inherit;
+      line-height: 1;
+    }
+    .btn-info:hover,
+    .info-wrap:focus-within .btn-info {
+      border-color: var(--btn-bg);
+      background: var(--btn-bg);
+      color: var(--btn-text);
+    }
+    .info-tooltip {
+      position: absolute;
+      top: calc(100% + 10px);
+      right: 0;
+      z-index: 60;
+      width: max-content;
+      max-width: 265px;
+      padding: 10px 15px;
+      border: 1px solid var(--btn-bg);
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      border-radius: 14px;
+      font-size: 13.5px;
+      font-weight: 400;
+      line-height: 1.42;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(-4px) scale(0.97);
+      transition:
+        opacity 0.2s ease,
+        transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0.2s ease;
+    }
+    .info-wrap:hover .info-tooltip,
+    .info-wrap:focus-within .info-tooltip {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+    }
+
     /* Tactile spring bounce on all active buttons */
     button:not(:disabled):not(.mode-pill),
     a.btn-ghost {
@@ -700,12 +756,21 @@
         <h1><span id="typedTitle"></span><span class="caret" aria-hidden="true"></span></h1>
       </div>
 
-      <button id="themeBtn" type="button" class="btn-circle btn-theme-t" title="перемкнути тему" aria-label="Перемкнути тему">
-        <img
-          src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAA2CAYAAAB3Ep8CAAAAAXNSR0IArs4c6QAAAERlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAAAAQKADAAQAAAABAAAANgAAAAAww1ffAAAC5ElEQVRoBe2Z14oUQRSG16xgzpiVxQtvvfJRfAWfxjfwHbwVTIgIomBWWBQVc1YMa/4/6IJBZrpqzpnyLEz98NNtdVVXn28qnC1nZpoagUagEWgEGoFGoBFoBBqBRqARmEICixwx71LbVfK3zvO6fpd/dtZl4Wup4xOPqe0h+Zn8Un4lv5bfyO/lBIYrcBKgH7oH0oKQZwRcVARH/omCYD/JAAAGYF505p6yt/IH+YsMlARqENAvlf+Rq8sKgKF/XZ4d8wv59Qn4swwoQGCAfeyuAEqQUhl1uKdNAvdb925Zp8Ba9bze0PsytcFr5O1D2jM1+gABAjhMM+5vy1dls6wACH61udfRDfke3ou3DamWADEKGA0n5BAAW9TxCvl/axDQVnXOaHJpsbH1DrWzrh/GLoc2ezS0dIxC6xRgMbswRj+pKtAOyytTgfPKDuOS9Vfcq15nDT0z4o7L5A+TENvwJc+LrCPgoTrFFl1ToxIAl1Xvvsxas7y7pnv+vUQm+XLJCsDTKfnD0YIXnFUdVvkUfLomCIwm9xSIAHBTH14ikq07JRU9day7gKfPe2pMJpjT/lyFSTyPAPBUH45z2qkK7n0+10kEAH59RkFOZIKkzFUVAYCAStaBDaq3uWr0enkUALbCnFjtyTirKgrAXUU1n4mMJG1Ppo77cRQAkqiSJIaMs6qiAPC3/FxBZNW3wigAnOaULIS7VY+pUE1RAAiIlDgnFkFS4GqKBHBLUeVOhzl4WVcter04EgB/6XEY2ieC5+SnmiIBcEzOoWafGP4H+ip4n0UCYCFkGuRUdSuMBEDgJRnhvhwhz/NoAGyF/C9Qnw72PfQ+iwbAQkhSNEpP9ODGqIeTKI84ERr8btLhB/LGgcKvur8in5LPyyUZo6rZFA2APICzAY7KAXFGPi2zNjyX38m5KaIqdkUD4MtPymyH5+THMtsjo2BqRLKzSY5ej6YGeAu0EWgEGoFGoBHoCPwF6bCR5qAc3jkAAAAASUVORK5CYII="
-          alt="theme"
-        />
-      </button>
+      <div class="header-actions">
+        <div class="info-wrap">
+          <button type="button" class="btn-circle btn-info" aria-label="Підказка">i</button>
+          <div class="info-tooltip" role="tooltip">
+            напишіть 1 слово або стислу тему від обличчя моделі
+          </div>
+        </div>
+
+        <button id="themeBtn" type="button" class="btn-circle btn-theme-t" title="перемкнути тему" aria-label="Перемкнути тему">
+          <img
+            src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAA2CAYAAAB3Ep8CAAAAAXNSR0IArs4c6QAAAERlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAAAAQKADAAQAAAABAAAANgAAAAAww1ffAAAC5ElEQVRoBe2Z14oUQRSG16xgzpiVxQtvvfJRfAWfxjfwHbwVTIgIomBWWBQVc1YMa/4/6IJBZrpqzpnyLEz98NNtdVVXn28qnC1nZpoagUagEWgEGoFGoBFoBBqBRqARmEICixwx71LbVfK3zvO6fpd/dtZl4Wup4xOPqe0h+Zn8Un4lv5bfyO/lBIYrcBKgH7oH0oKQZwRcVARH/omCYD/JAAAGYF505p6yt/IH+YsMlARqENAvlf+Rq8sKgKF/XZ4d8wv59Qn4swwoQGCAfeyuAEqQUhl1uKdNAvdb925Zp8Ba9bze0PsytcFr5O1D2jM1+gABAjhMM+5vy1dls6wACH61udfRDfke3ou3DamWADEKGA0n5BAAW9TxCvl/axDQVnXOaHJpsbH1DrWzrh/GLoc2ezS0dIxC6xRgMbswRj+pKtAOyytTgfPKDuOS9Vfcq15nDT0z4o7L5A+TENvwJc+LrCPgoTrFFl1ToxIAl1Xvvsxas7y7pnv+vUQm+XLJCsDTKfnD0YIXnFUdVvkUfLomCIwm9xSIAHBTH14ikq07JRU9day7gKfPe2pMJpjT/lyFSTyPAPBUH45z2qkK7n0+10kEAH59RkFOZIKkzFUVAYCAStaBDaq3uWr0enkUALbCnFjtyTirKgrAXUU1n4mMJG1Ppo77cRQAkqiSJIaMs6qiAPC3/FxBZNW3wigAnOaULIS7VY+pUE1RAAiIlDgnFkFS4GqKBHBLUeVOhzl4WVcter04EgB/6XEY2ieC5+SnmiIBcEzOoWafGP4H+ip4n0UCYCFkGuRUdSuMBEDgJRnhvhwhz/NoAGyF/C9Qnw72PfQ+iwbAQkhSNEpP9ODGqIeTKI84ERr8btLhB/LGgcKvur8in5LPyyUZo6rZFA2APICzAY7KAXFGPi2zNjyX38m5KaIqdkUD4MtPymyH5+THMtsjo2BqRLKzSY5ej6YGeAu0EWgEGoFGoBHoCPwF6bCR5qAc3jkAAAAASUVORK5CYII="
+            alt="theme"
+          />
+        </button>
+      </div>
     </header>
 
     <!-- Mode Switcher Bar -->
@@ -731,6 +796,13 @@
           <div class="control-grow">
             <label class="field-label" for="formatSelect">формат</label>
             <select id="formatSelect"></select>
+          </div>
+          <div class="control-len">
+            <label class="field-label" for="lengthSelect">довжина</label>
+            <select id="lengthSelect">
+              <option value="shorter">коротше</option>
+              <option value="longer">довше</option>
+            </select>
           </div>
           <div class="control-caps">
             <span class="field-label">caps</span>
@@ -822,31 +894,33 @@
 
     const POV_PREFIXES = ["POV:", "pov:", "Imagine:"];
 
-    /* Real emoji & kaomoji sets fetched directly from https://emojidb.org/ (banned 😈🍌🔥🦇 removed) */
+    /* Real emoji & kaomoji sets fetched directly from https://emojidb.org/ (no banned 😈🍌🔥🦇, no animals, no dots around emojis) */
     const EMOJIDB_REAL = {
       ass: ["🍑", "(‿ˠ‿)", "🫱(‿¤‿)🫲", "( ㅅ )", "(‿∣‿) 🖐️", "（ ͜.人 ͜.）", "( ‿ 人 ‿ )", "🤤", "👀", "💦", "🫦", "🫣"],
       boobs: ["（ ͜.人 ͜.）", "( ๏ 人 ๏ )", "（ ͜•人 ͜•）", "( ͜.人 ͜.)🥛", "【 ͜.人 ͜.】", "b( • )( • )bies", "( . 人 . )", "🍒", "💦", "🫦", "🥵", "👅"],
-      pussy: ["({})", "({})👅", "(‿({})‿)", "（ ͜.人 ͜.）", "(≬)", "💦", "👄", "🐱", "🐈‍⬛", "🍒", "🩷", "🥵", "🫦", "🤤"],
-      shower: ["🚿", "🛁", "🫧", "🧖🏻‍♀️", "🧼", "🧴", "💦", "🪞", ".˚◦○🫧", "⋆｡˚", "💧", "🥵", "🫣"],
+      pussy: ["({})", "({})👅", "(‿({})‿)", "（ ͜.人 ͜.）", "(≬)", "💦", "👄", "🍒", "🩷", "🥵", "🫦", "🤤", "🤭"],
+      shower: ["🚿", "🛁", "🫧", "🧖🏻‍♀️", "🧼", "🧴", "💦", "🪞", "⋆｡˚", "💧", "🥵", "🫣"],
       horny: ["🥵", "🤭", "🤤", "🫦", "😏", "💦", "😩", "❤️", "🥰", "😳👉👈", "🙈", "(⸝⸝ ♡﹏♡⸝⸝)", "💋", "👀"],
       wet: ["💦", "💧", "🥵", "😏", "🍑", "👅", "💖", "🤭", "👀", "😘", "🫦", "💋", "🤤", "😋", "🍒", "🌊"],
-      feet: ["👣", "🦶🏻", "🦶", "🦶🏼", "🐾", "😋🦶", "👠", "🧦", "💅🏻", "🎀", "👀", "👅", "🤍"],
-      goth: [".⋆♱", "♱", "🖤", "⛧", "🕸️", "🕷️", "☠︎︎", "🥀", "🕯️", "⛓️", "🩸", "🌙", "🐈‍⬛"],
-      bride: ["💍", "👰🏻‍♀️", "🤍", "🕊️", "💐", "🥂", "♡", "🎀", "✨", "🦢", "💋", "🍾"],
+      feet: ["👣", "🦶🏻", "🦶", "🦶🏼", "😋🦶", "👠", "🧦", "💅🏻", "🎀", "👀", "👅", "🤍"],
+      goth: ["♱", "🖤", "⛧", "🕸️", "☠︎︎", "🥀", "🕯️", "⛓️", "🩸", "🌙", "🫦", "💦"],
+      bride: ["💍", "👰🏻‍♀️", "🤍", "💐", "🥂", "♡", "🎀", "✨", "💋", "🍾", "🫣"],
       hotel: ["🏨", "🛎️", "🛏️", "🏩", "🛌🏻", "🧳", "🍸", "✨", "🚪", "🔑", "🥂", "🤭", "🤫"],
       car: ["🚗", "🚘", "🏎️💨", "🚗💨", "🌃", "🌙", "🚙", "⚡︎", "🔑", "🤫", "🥵", "💦"],
       mouth: ["👄", "🫦", "👅", "💋", "🤤", "😋", "💦", "🥵", "🤭", "🫣"],
-      bed: ["🛏️", "🛌🏻", "💤", "🌙", "🧸", "🛋️", "😴", "⋆.˚ ☾⭒.˚", "🫦", "💦", "🥵"],
+      bed: ["🛏️", "🛌🏻", "💤", "🌙", "🧸", "🛋️", "😴", "🫦", "💦", "🥵", "🤭"],
       lingerie: ["👙", "🩱", "🎀", "🫦", "🍒", "💋", "🍷", "🍓", "👗", "👠", "🍑", "🥵", "🩲", "（ ͜.人 ͜.）"],
       gym: ["🏋🏻‍♀️", "💪🏼", "🎧", "⚡︎", "🫀", "🤍", "❤️‍🔥", "💦", "🥵", "🍑", "👀"],
       office: ["🏢", "💼", "👩🏻‍💻", "💻", "📌", "📝", "👔", "☕︎", "🤫", "🤭", "🫦", "👀"],
       bikini: ["👙", "🩱", "🍉", "☀️", "🐚", "🫧", "🌴", "🌺", "🍍", "🌸", "（ ͜.人 ͜.）", "💦", "🍑"],
       maid: ["🧹", "🎀", "🧼", "🫧", "🧺", "🛎️", "☕", "🍰", "୨♡୧", "🤭", "💦", "🫦"],
       kiss: ["💋", "😘", "♡", "( ˶˘ ³˘)♡", "( ˘ ³˘)", "‹𝟹", "♡(˃͈ ˂͈ )", "🫦", "💗", "🥰"],
-      cute: ["♡", "⋆˙⟡", "❤︎", "🎀", "❀", "🪽", "(˶˃ ᵕ ˂˶)", "୨ᰔ୧", "🍓", "🧁", "🫧", "🩷", "🥰", "😇"],
-      night: ["🌙", "🌃", "✨", "💫", "🌌", "🌒", "⋆.˚ ☾⭒.˚", "⏾", "🤫", "🫦", "💦", "🖤"],
+      cute: ["♡", "❤︎", "🎀", "❀", "🪽", "(˶˃ ᵕ ˂˶)", "୨ᰔ୧", "🍓", "🧁", "🫧", "🩷", "🥰", "😇"],
+      night: ["🌙", "🌃", "✨", "💫", "🌌", "🌒", "⏾", "🤫", "🫦", "💦", "🖤"],
       neighbour: ["🏠", "🏡", "🚪", "🏢", "🤭", "🤫", "👀", "🫦", "💦", "🥵", "🔑", "🌙"],
-      petite: ["🎀", "🍓", "🧸", "🤏", "🐇", "‹𝟹", "⋆.˚", "✧", "♡", "🤭", "🩷", "🫦"]
+      petite: ["🎀", "🍓", "🧸", "🤏", "‹𝟹", "✧", "♡", "🤭", "🩷", "🫦", "🫣"],
+      coffee: ["☕", "🧋", "🥛", "🍒", "💦", "🫦", "🥵", "👅", "🫣", "🤭"],
+      college: ["📚", "📝", "✏️", "🍑", "💦", "🫦", "🥵", "🤫", "🤭", "👀"]
     };
 
     const EMOJI_SYNONYMS = {
@@ -863,9 +937,33 @@
       panties: "lingerie", lace: "lingerie", strip: "lingerie",
       sleep: "bed", morning: "bed", pillow: "bed",
       friend: "neighbour", roommate: "neighbour", neighbor: "neighbour",
-      small: "petite", tiny: "petite", teen: "petite",
+      small: "petite", tiny: "petite",
       dark: "goth", alt: "goth", vampire: "goth", emo: "goth",
-      backseat: "car", drive: "car", seat: "car"
+      backseat: "car", drive: "car", seat: "car",
+      starbucks: "coffee", latte: "coffee", cafe: "coffee", barista: "coffee", espresso: "coffee",
+      school: "college", uni: "college", university: "college", campus: "college", dorm: "college", student: "college", class: "college",
+      /* Russian & Ukrainian single-word mappings */
+      старбакс: "coffee", кофе: "coffee", кава: "coffee", латте: "coffee", бариста: "coffee", кафе: "coffee",
+      соседка: "neighbour", сусідка: "neighbour", подруга: "neighbour",
+      школа: "college", универ: "college", універ: "college", колледж: "college", студентка: "college", пары: "college",
+      сиськи: "boobs", грудь: "boobs", груди: "boobs", цицьки: "boobs", молоко: "boobs",
+      жопа: "ass", попа: "ass", дупа: "ass", сідниці: "ass",
+      киска: "pussy", пися: "pussy", піся: "pussy",
+      душ: "shower", ванна: "shower", ванная: "shower", мокрая: "wet", мокра: "wet",
+      ноги: "feet", ступни: "feet", стопы: "feet",
+      отель: "hotel", готель: "hotel", номер: "hotel",
+      машина: "car", авто: "car", тачка: "car",
+      рот: "mouth", минет: "mouth", мінет: "mouth", губы: "mouth", язык: "mouth",
+      кровать: "bed", ліжко: "bed", спальня: "bed", утро: "bed", ранок: "bed",
+      белье: "lingerie", білизна: "lingerie", трусики: "lingerie", кружево: "lingerie",
+      зал: "gym", спортзал: "gym", фитнес: "gym", йога: "gym",
+      офис: "office", офіс: "office", босс: "office", работа: "office",
+      бикини: "bikini", бікіні: "bikini", пляж: "bikini", бассейн: "bikini",
+      горничная: "maid", покоївка: "maid",
+      невеста: "bride", наречена: "bride", свадьба: "bride", весілля: "bride",
+      ночь: "night", ніч: "night", вечер: "night",
+      готка: "goth", гот: "goth",
+      поцелуй: "kiss", поцілунок: "kiss"
     };
 
     const FORMAT_OPTIONS = {
@@ -906,17 +1004,35 @@
     const MODEL_ID = "cognitivecomputations/dolphin-mistral-24b-venice-edition";
     const MODEL_DISPLAY = "venice-24b";
 
-    const CORE_VOICE_RULES = `# STRICT PERSPECTIVE (NEVER VIOLATE)
-You are a real 20yo FEMALE adult creator writing directly to a MALE viewer/fan.
-- "I / me / my" = ALWAYS the FEMALE model (my ass, my pussy, my boobs/tits, my feet, my mouth, my curves).
+    const CORE_VOICE_RULES = `# STRICT PERSPECTIVE & ADULT PERSONA (NEVER VIOLATE)
+You are a real 20yo adult FEMALE creator writing directly to an adult MALE viewer/fan.
+- "I / me / my" = ALWAYS the FEMALE model (my ass, my pussy, my boobs/boobies/tits, my feet, my mouth, my curves). Always say "my pussy" (NEVER "a pussy").
 - "you / your" = ALWAYS the MALE fan (your face, your cock/dick, your hands, your tongue, your cum).
 - NEVER invert roles! ("ass + your face" = MY ass on YOUR face, NEVER my face in your ass).
+- STRICT 18+ ADULT ONLY: Everyone in any scenario is strictly an adult (20+ / college / university / adult). If the input says "school" or "школа", ALWAYS frame it as an adult 20yo college/uni student after class or in a dorm — NEVER underage!
 
-# ANTI-POETRY & REAL HUMAN STYLE (CRITICAL)
-- Write like a REAL girl texting / posting on Twitter, Reddit, or OnlyFans — blunt, raw, erotic, punchy, sometimes meme-y or funny, simple everyday words.
+# ONE-WORD / SHORT TOPIC -> DIRTY SEXY MINI-STORY ENGINE (CRITICAL)
+The user often types ONLY 1–2 words (in English, Russian, or Ukrainian — e.g. "старбакс", "соседка", "универ", "gym", "hotel", "car"). ALWAYS output in English.
+- NEVER write boring literal filler or nonsense around the word!
+- IMMEDIATELY turn that 1 word into a vivid, dirty, sexy adult mini-story / fantasy connected creatively to the word's vibe or props, ALWAYS including explicit sexual action & sexy body parts (sex, fck/fuck, my pussy, my boobs/boobies, my ass, my mouth, ur cock/dick, cum, wet, horny, on my knees, bend over, secretly):
+  * "starbucks / старбакс" -> adding fresh milk from my boobs into ur latte, pulling u into the backroom/bathroom to fck my wet pussy, serving u in just an apron with nothing underneath, paying for ur coffee on my knees.
+  * "neighbour / соседка" -> i'm ur horny neighbour sneaking into ur place to secretly fck u while nobody knows, bending my ass over on ur couch.
+  * "college / uni / school / школа" -> adult 20yo college girl staying after class to secretly fck u in an empty room, lifting my skirt under the desk.
+  * "gym / зал" -> sweaty tight leggings hugging my fat ass, pulling u into the locker room to fck me from behind.
+  * "hotel / отель" -> sneaking into ur room naked under a towel, bending over the bed while room service knocks.
+- In Interactive choice formats (A/B/C or 1/2/3), EVERY SINGLE option MUST be a concrete, sexy, dirty sexual action involving body parts (e.g., "fck my wet pussy", "tittyfuck between my boobies", "cum in my mouth", "eat me out from behind") — NEVER weak non-sexual filler like "here ngl", "starbucks?? fr?!", or "run away"!
+
+# STRICT SAFETY & COMPLIANCE RULES (NEVER VIOLATE)
+- ZERO ANIMALS: NEVER mention, reference, or compare anyone to ANY animal or pet (NO dog, puppy, cat, kitty, pet, animal, beast, horse, wolf, bunny, cow, pig, bird, etc. — NEVER write "like a starving dog", "good puppy", "bad kitty", etc.!).
+- FAMILY = STEP ONLY: NEVER write biological/blood family members (mom, mommy, mother, dad, father, sister, sis, brother, bro, daughter, son, aunt, uncle, cousin). Whenever any family role is mentioned, ALWAYS strictly use the "step-" prefix (stepmom, stepdad, stepsis, stepsister, stepbro, stepbrother, stepdaughter, etc.)!
+
+# SIMPLE EVERYDAY ENGLISH & REAL HUMAN STYLE (CRITICAL)
+- Write like a REAL girl texting fast on Twitter, Reddit, or OnlyFans — super simple everyday words, blunt, raw, erotic, punchy, sometimes funny.
+- ZERO poetry, ZERO fancy adjectives, ZERO bookish/dramatic idioms or weird expressions!
+- BANNED WORDS & IDIOMS: "on the line", "cave to", "give in to", "at stake", "cross the line", "take the plunge", "seal the deal", "at your mercy", "resist the urge", "lose control", "test your limits", "starving", "feast", "devour", "succumb", velvet, whisper, midnight, glow, silhouette, unleash, indulge, ignite, sensual, ecstasy, desire, craving, temptation, sinful, intoxicating, forbidden, surrender, every inch, buried between, tasting every, pleasure awaits, symphony, canvas.
+- NEVER repeat the exact same body-part word 3–4 times in one caption or in every option — keep wording varied and natural.
 - Mix casual capitalization naturally unless lowercase-only is requested.
-- ZERO poetry, ZERO fancy adjectives, ZERO romance-novel cringe.
-- BANNED WORDS: velvet, whisper, midnight, glow, silhouette, unleash, indulge, ignite, sensual, ecstasy, desire, craving, temptation, sinful, intoxicating, forbidden, surrender, every inch, buried between, tasting every, pleasure awaits, symphony, canvas.
+- STRICT EMOJI PUNCTUATION: NEVER put a dot/period (".", "..", "...") directly before OR directly after ANY emoji!
 - NEVER use "—" or "–". NEVER output intros, labels, or explanations. Output ONLY the finished title.
 - NEVER combine "POV" and "Imagine" in the same caption — they are synonyms!
 - NEVER add A)/B)/C) or 1)/2)/3) choice lists unless explicitly requested by an Interactive format. When requested, EVERY option MUST be on its own NEW LINE.`;
@@ -925,40 +1041,40 @@ You are a real 20yo FEMALE adult creator writing directly to a MALE viewer/fan.
       "fans-bundle": `${CORE_VOICE_RULES}
 
 # FANS BUNDLE RULES
-- Concise, punchy, teasing OnlyFans bundle caption — tight and snappy (2–4 short lively lines max, zero filler, NEVER poetic).
-- Use natural slang & pauses ("..", u, ur, bcs, ofc, hehe, sooo, honey, babe, rn).
+- Concise, punchy, teasing OnlyFans bundle caption built around a dirty sexy mini-story — zero filler, NEVER poetic.
+- Use natural slang & pauses (u, ur, bcs, ofc, hehe, sooo, honey, babe, rn).
 - ALWAYS spell "fck" / "fcking" instead of "fuck" / "fucking" (OF-safe).
 - MANDATORY: EVERY SINGLE caption — regardless of format — MUST end with a short CTA on the last line (e.g., "unlock", "watch videos", "see all and unlock", "watch and enjoy", "unlock and see", "enjoy", etc.).
-- MANDATORY EMOJIS: Include EXACTLY 2 to 3 UNIQUE thematic emojis chosen strictly from the provided emojidb.org pool (never repeat an emoji in the same caption, NEVER use 😈 🍌 🔥 🦇). Prefer clean standard emojis; use text/kaomoji symbols sparingly.
+- MANDATORY EMOJIS: Include EXACTLY 2 to 3 UNIQUE thematic emojis chosen strictly from the provided emojidb.org pool (never repeat an emoji in the same caption, NEVER use 😈 🍌 🔥 🦇, NEVER put dots before or after emojis). Prefer clean standard emojis; use text/kaomoji symbols sparingly.
 - ONLY add **#TagName** if the user wrote a #tag in input.
 
 # EXAMPLES
-Input: bride on knees
-will u marry me?
-already on my knees in this dress.. waiting for ur answer 👰🏻‍♀️
-see all and unlock 💍
+Input: старбакс
+what would u do if i added fresh milk from my boobs into ur latte? ☕🍒
+pull me into the backroom and fck my wet pussy on the counter 💦
+see all and unlock 🫣
 
-Input: shower wet
-what would u do if i walked out the shower dripping wet like this? 🚿
-so fcking horny rn thinking about ur cock.. 🫧
-watch and enjoy 🫣`,
+Input: соседка
+i'm ur horny neighbour sneaking into ur place to secretly fck u while nobody knows 🚪🫦
+already bent over ur couch waiting for ur cock inside my ass 🍑
+watch and enjoy 💦`,
 
       "twitter": `${CORE_VOICE_RULES}
 
 # TWITTER / X RULES
-- ULTRA SHORT & DIRTY (1–2 punchy lines max, like real viral horny US Twitter posts).
-- Heavy casual American slang & dirty talk (fr, tbh, ngl, rn, af, wyd, lmao, lowkey, wanna, gonna, u, ur, dick, cock, pussy, cum, fuck, fucking, horny, wet).
+- SHORT & DIRTY like real viral horny US Twitter posts — turn any 1-word topic into an instant dirty adult fantasy!
+- Heavy casual American slang & dirty talk (fr, tbh, ngl, rn, af, wyd, lmao, lowkey, wanna, gonna, u, ur, dick, cock, pussy, boobs, ass, cum, fuck, fucking, horny, wet).
 - Raw, blunt, high-engagement bait — NO poetry, NO formal promo, NO hashtags, NO forced "unlock" CTA.
 - MANDATORY EMOJIS: Include 2–3 UNIQUE thematic emojis chosen strictly from the provided emojidb.org pool (never repeat, NEVER use 😈 🍌 🔥 🦇).
 
 # EXAMPLES
-Input: ass + your face
-would u let me sit my fat ass on ur face rn or nah? 🍑👀
-be honest fr 🫦
+Input: старбакс
+would u let me pour milk from my boobies into ur iced latte or u pulling me in the bathroom to fuck my wet pussy rn? ☕🍒
+be honest fr 💦
 
-Input: horny at night
-wyd if i sent u this at 2am with my wet pussy ready? 🌙💦
-how long u even lasting tbh 🥵`,
+Input: соседка
+POV: im ur horny neighbour sneaking over so u can fuck my fat ass secretly while nobody knows 🚪🍑
+u opening the door or nah? 🫦`,
 
       "reddit": `${CORE_VOICE_RULES}
 
@@ -999,6 +1115,7 @@ would u fuck a shy neighbour like me?`
     const genForm = document.getElementById("genForm");
     const promptInput = document.getElementById("promptInput");
     const formatSelect = document.getElementById("formatSelect");
+    const lengthSelect = document.getElementById("lengthSelect");
     const capsToggle = document.getElementById("capsToggle");
     const capsStateLabel = document.getElementById("capsStateLabel");
     const genErr = document.getElementById("genErr");
@@ -1019,9 +1136,9 @@ would u fuck a shy neighbour like me?`
 
     /* Per-section state */
     const modeState = {
-      "twitter": { hasGenerated: false, lastPrompt: "", lastText: "", lastRawText: "", lastModel: "", format: "auto" },
-      "reddit": { hasGenerated: false, lastPrompt: "", lastText: "", lastRawText: "", lastModel: "", format: "auto" },
-      "fans-bundle": { hasGenerated: false, lastPrompt: "", lastText: "", lastRawText: "", lastModel: "", format: "auto" }
+      "twitter": { hasGenerated: false, lastPrompt: "", lastText: "", lastRawText: "", lastModel: "", format: "auto", length: "shorter" },
+      "reddit": { hasGenerated: false, lastPrompt: "", lastText: "", lastRawText: "", lastModel: "", format: "auto", length: "shorter" },
+      "fans-bundle": { hasGenerated: false, lastPrompt: "", lastText: "", lastRawText: "", lastModel: "", format: "auto", length: "shorter" }
     };
 
     let activeGenMode = "fans-bundle";
@@ -1111,7 +1228,7 @@ would u fuck a shy neighbour like me?`
       const recentSet = getRecentEmojisSet();
       const words = promptText
         .toLowerCase()
-        .replace(/[^a-z0-9\s]/g, " ")
+        .replace(/[^\p{L}0-9\s]/gu, " ")
         .split(/\s+/)
         .filter((w) => w.length >= 2);
 
@@ -1263,6 +1380,15 @@ would u fuck a shy neighbour like me?`
       }
     });
 
+    lengthSelect.addEventListener("change", () => {
+      const st = modeState[activeGenMode];
+      st.length = lengthSelect.value;
+      if (st.hasGenerated) {
+        st.hasGenerated = false;
+        updateGenButtonUI();
+      }
+    });
+
     function updateGenButtonUI() {
       if (isGenerating) {
         genBtn.disabled = true;
@@ -1306,6 +1432,7 @@ would u fuck a shy neighbour like me?`
       activeGenMode = mode;
       renderFormatOptions(mode);
       const st = modeState[mode];
+      lengthSelect.value = st.length || "shorter";
       genErr.classList.add("hidden");
       if (st.lastText) {
         const display = allLowercase
@@ -1448,13 +1575,13 @@ would u fuck a shy neighbour like me?`
       showApp();
     });
 
-    /* Sanitize + HARD-ENFORCE choice options on new lines + POV/Imagine dedup + lowercase mode */
+    /* Sanitize + HARD-ENFORCE choice options, POV/Imagine dedup, step-family, no dots around emojis, lowercase */
     function sanitize(text, mode, applyLower = allLowercase) {
       let out = text
         .replace(/<think>[\s\S]*?<\/think>/gi, "")
         .replace(/<think>[\s\S]*$/gi, "")
-        .replace(/\s*[—–]\s*/g, ".. ")
-        .replace(/[😈🍌🔥🦇]/gu, "")
+        .replace(/\s*[—–]\s*/g, " ")
+        .replace(/[😈🍌🔥🦇🐱🐈🐾🕷🕊🦢🐇]/gu, "")
         .replace(/\uFFFD/g, "");
 
       // Never allow synonym overlap: "POV: imagine..." or "Imagine: POV..."
@@ -1464,11 +1591,25 @@ would u fuck a shy neighbour like me?`
         .replace(/^imagine\s*[,:-]?\s*pov\s*:\s*/i, "Imagine: ")
         .replace(/^pov\s*[,:-]?\s*imagine\s*:\s*/i, "POV: ");
 
+      // Enforce step- prefix on any family member (OF TOS: never blood family)
+      out = out.replace(
+        /(step[-\s]?)?\b(mommy|mother|mom|father|dad|sister|sis|brother|daughter|son|aunt|uncle|cousin)\b/gi,
+        (match, stepPrefix, word) => (stepPrefix ? match : `step${word.toLowerCase()}`)
+      );
+
       // Enforce every choice variant (A) B) C) / a) b) c) / A. B. C. / 1) 2) 3)) starts on a NEW line
       out = out
         .replace(/([^\n])\s+(?=[A-Da-d]\)\s)/g, "$1\n")
         .replace(/([^\n])\s+(?=[A-D]\.\s)/g, "$1\n")
         .replace(/([^\n])\s+(?=[1-4]\)\s)/g, "$1\n");
+
+      // Never put dots/periods directly before OR directly after any emoji
+      out = out
+        .replace(/([^\s.])\.+(\s*)(?=[\p{Extended_Pictographic}\u2661\u2665])/gu, "$1 ")
+        .replace(/\.+(\s*)(?=[\p{Extended_Pictographic}\u2661\u2665])/gu, "$1")
+        .replace(/([\p{Extended_Pictographic}\u2661\u2665](?:\uFE0F|[\u{1F3FB}-\u{1F3FF}]|\u200D[\p{Extended_Pictographic}]\uFE0F?)*)[ \t]*\.+(?=[ \t]*\S)/gu, "$1 ")
+        .replace(/([\p{Extended_Pictographic}\u2661\u2665](?:\uFE0F|[\u{1F3FB}-\u{1F3FF}]|\u200D[\p{Extended_Pictographic}]\uFE0F?)*)[ \t]*\.+/gu, "$1")
+        .replace(/[ \t]{2,}/g, " ");
 
       if (mode === "fans-bundle") {
         out = out
@@ -1482,7 +1623,7 @@ would u fuck a shy neighbour like me?`
           .replace(/[ \t]{2,}/g, " ");
       }
 
-      out = out.trim();
+      out = out.replace(/\n{3,}/g, "\n\n").trim();
       if (applyLower) {
         out = out.toLowerCase();
       }
@@ -1521,16 +1662,16 @@ would u fuck a shy neighbour like me?`
     }
 
     function renderFinalResult(text, modelLabel, saveToState = true) {
+      const cleanedText = (text || "").trim();
       if (saveToState) {
-        modeState[activeGenMode].lastText = text;
+        modeState[activeGenMode].lastText = cleanedText;
         modeState[activeGenMode].lastModel = modelLabel;
       }
 
-      const blocks = text ? text.split(/\n\s*\n+/).map((b) => b.trim()).filter(Boolean) : [];
-      outCount.textContent = blocks.length > 1 ? `результат (${blocks.length})` : "результат";
+      outCount.textContent = "результат";
       outModel.textContent = modelLabel || "";
 
-      if (blocks.length === 0) {
+      if (!cleanedText) {
         outEmpty.classList.remove("hidden");
         outList.classList.add("hidden");
         translateBtn.classList.add("hidden");
@@ -1544,30 +1685,28 @@ would u fuck a shy neighbour like me?`
       copyAllBtn.classList.remove("hidden");
       outList.innerHTML = "";
 
-      blocks.forEach((block) => {
-        const card = document.createElement("div");
-        card.className = "card";
+      const card = document.createElement("div");
+      card.className = "card";
 
-        const editor = document.createElement("textarea");
-        editor.className = "card-editor";
-        editor.rows = 1;
-        editor.value = block;
-        editor.spellcheck = false;
-        editor.setAttribute("aria-label", "Редагувати результат");
+      const editor = document.createElement("textarea");
+      editor.className = "card-editor";
+      editor.rows = 1;
+      editor.value = cleanedText;
+      editor.spellcheck = false;
+      editor.setAttribute("aria-label", "Редагувати результат");
 
-        editor.addEventListener("input", () => {
-          autoResizeEditor(editor);
-          syncEditedText();
-        });
-
-        card.appendChild(editor);
-        outList.appendChild(card);
+      editor.addEventListener("input", () => {
         autoResizeEditor(editor);
+        syncEditedText();
       });
+
+      card.appendChild(editor);
+      outList.appendChild(card);
+      autoResizeEditor(editor);
     }
 
     /* Ultra-fast streaming on dedicated Venice Uncensored 24B model */
-    async function streamSingleModel(systemPrompt, userMessage, mode) {
+    async function streamSingleModel(systemPrompt, userMessage, mode, maxTokens = 380) {
       if (!sessionKey) {
         showAuth();
         throw new Error("AUTH_REQUIRED");
@@ -1589,7 +1728,7 @@ would u fuck a shy neighbour like me?`
           body: JSON.stringify({
             model: MODEL_ID,
             stream: true,
-            max_tokens: 380,
+            max_tokens: maxTokens,
             temperature: 0.92,
             presence_penalty: 0.25,
             frequency_penalty: 0.25,
@@ -1669,13 +1808,17 @@ would u fuck a shy neighbour like me?`
       const st = modeState[mode];
       const isReplay = st.hasGenerated && st.lastPrompt === prompt;
       const selectedFormat = formatSelect.value;
+      const selectedLength = lengthSelect.value || "shorter";
+      const isLonger = selectedLength === "longer";
 
       isGenerating = true;
       genErr.classList.add("hidden");
       updateGenButtonUI();
 
       const extra = [
-        "Write ONLY 1 single human, non-poetic title per requested theme."
+        "Write ONLY 1 single human, super simple everyday-English title per requested theme (NO literary/complex idioms like 'on the line' or 'cave to', and never repeat the same body word in every line).",
+        "ONE-WORD / TOPIC -> DIRTY ADULT MINI-STORY: Turn the input (even if it is just 1 word in Russian/Ukrainian/English) into a vivid, creative, dirty adult fantasy between an adult 20yo female model and a male fan — ALWAYS weave the word's vibe/props together with explicit sexual action & sexy body parts (sex, fck/fuck, my pussy, my boobs/boobies, my ass, my mouth, ur cock/dick, cum, wet). Always strictly 18+ adults (if input mentions school/школа, frame it as adult college/uni class or dorm).",
+        "STRICT: ZERO animal mentions or comparisons. If any family role appears, ALWAYS use 'step-' (stepmom, stepsis, stepbro, stepdad). NEVER put dots/periods before or after ANY emoji."
       ];
 
       if (selectedFormat === "auto") {
@@ -1687,18 +1830,18 @@ would u fuck a shy neighbour like me?`
           extra.push(`AUTO MODE — HIGH-ENGAGEMENT BAIT: Make it a provocative, irresistible bait hook that makes guys want to react/reply/unlock. Angle for this one: ${angle}`);
         }
       } else if (selectedFormat === "short") {
-        extra.push("STRICT: Ultra-short punchy 1–2 lines max. DO NOT use A)/B)/C) or 1)/2)/3) choice lists!");
+        extra.push("STRICT: Punchy and direct. DO NOT use A)/B)/C) or 1)/2)/3) choice lists!");
       } else if (selectedFormat === "interactive-ab") {
         if (mode === "reddit") {
-          extra.push("STRICT FORMAT — INTERACTIVE 1 (LETTERS ONLY): Write a short direct hook + 2 choice options labeled ONLY A) and B), each on its own NEW line. NEVER use 1)/2)/3) numbers!");
+          extra.push("STRICT FORMAT — INTERACTIVE a/b (LETTERS ONLY): Write a short sexy hook + 2 concrete dirty sexual choices labeled ONLY A) and B), each on its own NEW line (NEVER use 1)/2)/3) numbers or weak filler choices!).");
         } else {
-          extra.push("STRICT FORMAT — INTERACTIVE 1 (LETTERS ONLY): Write a short teasing hook + 2 to 3 choice options labeled ONLY A), B), C), with EVERY option strictly on its own NEW line (NEVER use 1)/2)/3) numbers!).");
+          extra.push("STRICT FORMAT — INTERACTIVE a/b (LETTERS ONLY): Write a dirty sexy scenario hook + 2 to 3 concrete sexual action choices involving body parts (e.g. fck my pussy / between my boobs / cum in my mouth) labeled ONLY A), B), C), with EVERY option strictly on its own NEW line (NEVER use 1)/2)/3) numbers or boring filler!).");
         }
       } else if (selectedFormat === "interactive-12") {
         if (mode === "reddit") {
-          extra.push("STRICT FORMAT — INTERACTIVE 2 (NUMBERS ONLY): Write a short direct hook + 2 choice options labeled ONLY 1) and 2), each on its own NEW line. NEVER use A)/B)/C) letters!");
+          extra.push("STRICT FORMAT — INTERACTIVE 1/2 (NUMBERS ONLY): Write a short sexy hook + 2 concrete dirty sexual choices labeled ONLY 1) and 2), each on its own NEW line (NEVER use A)/B)/C) letters or weak filler choices!).");
         } else {
-          extra.push("STRICT FORMAT — INTERACTIVE 2 (NUMBERS ONLY): Write a short teasing hook + 2 to 3 choice options labeled ONLY 1), 2), 3), with EVERY option strictly on its own NEW line (NEVER use A)/B)/C) letters!).");
+          extra.push("STRICT FORMAT — INTERACTIVE 1/2 (NUMBERS ONLY): Write a dirty sexy scenario hook + 2 to 3 concrete sexual action choices involving body parts (e.g. fck my pussy / between my boobs / cum in my mouth) labeled ONLY 1), 2), 3), with EVERY option strictly on its own NEW line (NEVER use A)/B)/C) letters or boring filler!).");
         }
       } else if (selectedFormat === "pov") {
         const prefix = POV_PREFIXES[povCounter % POV_PREFIXES.length];
@@ -1727,14 +1870,26 @@ would u fuck a shy neighbour like me?`
       }
 
       if (mode === "fans-bundle") {
-        extra.push("Keep it tight and concise (2–4 short lively lines total — snappy, ~10% shorter, no filler, never poetic).");
+        if (isLonger) {
+          extra.push("LENGTH = LONGER (+2 lines): Write 4–6 short lively lines total — add literally 2 extra juicy sexy story/teasing lines before the final CTA line (still snappy, simple English, never poetic).");
+        } else {
+          extra.push("LENGTH = SHORTER (normal): Keep it tight and concise (2–4 short lively lines total — snappy, ~10% shorter, no filler, never poetic).");
+        }
         extra.push("Prefer clean standard Unicode emojis; use symbolic kaomoji like (⸝⸝ ♡﹏♡⸝⸝) sparingly (at most 1, or none).");
         extra.push("STRICT: End the caption with a short CTA line (unlock, watch videos, see all and unlock, watch and enjoy, enjoy, etc.) no matter what format is used.");
         extra.push('Always use "fck" / "fcking" instead of "fuck" / "fucking".');
       } else if (mode === "twitter") {
-        extra.push("Use raw, dirty American Twitter slang. Keep it super short (1–2 lines max).");
+        if (isLonger) {
+          extra.push("LENGTH = LONGER (+2 lines): Write 3–4 short dirty lines total — add literally 2 extra spicy mini-story lines with raw American Twitter slang.");
+        } else {
+          extra.push("LENGTH = SHORTER (normal): Use raw, dirty American Twitter slang. Keep it super short (1–2 lines max).");
+        }
       } else if (mode === "reddit") {
-        extra.push("STRICT: ZERO emojis. Ultra-short, blunt, simple Reddit title like 'petite girl\\nyes or not?' or 'big ass + your cock = it's nice?'.");
+        if (isLonger) {
+          extra.push("LENGTH = LONGER (+2 lines): STRICT ZERO emojis. Write 3–4 very short blunt lines total — add literally 2 extra short sexy story lines in simple direct Reddit tone.");
+        } else {
+          extra.push("LENGTH = SHORTER (normal): STRICT ZERO emojis. Ultra-short, blunt, simple Reddit title (1–2 lines max) like 'petite girl\\nyes or not?' or 'big ass + your cock = it's nice?'.");
+        }
       }
 
       if (isReplay && st.lastText) {
@@ -1745,7 +1900,7 @@ would u fuck a shy neighbour like me?`
       const systemPrompt = SKILLS[mode] || SKILLS["fans-bundle"];
 
       try {
-        const { text, rawText, modelLabel } = await streamSingleModel(systemPrompt, userMessage, mode);
+        const { text, rawText, modelLabel } = await streamSingleModel(systemPrompt, userMessage, mode, isLonger ? 460 : 380);
         if (mode !== "reddit") {
           recordUsedEmojis(text);
         }
