@@ -2055,8 +2055,8 @@ The user often types ONLY 1–2 words (in English, Russian, or Ukrainian — e.g
 - Keep EVERY sexual action strictly consensual, playful, teasing, eager, and smooth (e.g., slide in, ride, bend over, bounce, lick, taste, fck me slow/deep, make me cum, pull me close, wrap my legs around u).`;
 
     const FANS_CREO_NO_DIGITS_RULE = `# STRICT FANS CREO NO-DIGITS RULE (EXCLUSIVE TO FANS CREO — ALL OPERATIONS)
-- NEVER write ANY numeric digits (0, 1, 2, 3, 4, 5, 6, 7, 8, 9) anywhere in a Fans Creo title!
-- ALWAYS spell EVERY number out in English words (e.g., "one", "two", "three", "five", "ten", "one to ten", "two am", "first", "second", "one hundred percent", "one) ... / two) ...").`;
+- NEVER write numeric digits (0-9) in prose/text (e.g., write "one to ten", "two am", "five minutes", "first", "second", "one hundred percent" instead of "1-10", "2am", "5 minutes", "1st", "100%").
+- ONLY EXCEPTION: When Interactive 1/2 choice list format is used, ALWAYS label options with DIGITS "1)", "2)", "3)" (NEVER write "one)", "two)", "three)")!`;
 
     const SKILLS = {
       "fans-creo": `${CORE_VOICE_RULES}
@@ -2339,6 +2339,16 @@ would u fuck a shy neighbour like me?`
 
     function replaceDigitsWithWords(text) {
       let out = String(text || "");
+      /* Normalize any accidental word-numbered interactive labels ("one)", "two)", "three)", "four)") back to digits 1)/2)/3)/4) */
+      const wordLabelMap = { one: "1", two: "2", three: "3", four: "4" };
+      out = out.replace(/(^|\n)([ \t]*)(one|two|three|four)\)(?=\s)/gi, (_, br, sp, w) => `${br}${sp}${wordLabelMap[w.toLowerCase()]})`);
+      /* Protect interactive 1)/2)/3)/4) choice markers so they ALWAYS stay digits */
+      const savedMarkers = [];
+      out = out.replace(/(^|\n)([ \t]*)([1-4])\)(?=\s)/g, (_, br, sp, d) => {
+        const idx = savedMarkers.length;
+        savedMarkers.push(`${br}${sp}${d})`);
+        return `__FCLIST_${idx}__`;
+      });
       /* 24/7 special phrase */
       out = out.replace(/\b24\/7\b/g, "twenty four seven");
       /* Scores like 10/10 */
@@ -2358,9 +2368,14 @@ would u fuck a shy neighbour like me?`
       out = out.replace(/\b(\d{1,4})\s*%/g, (_, n) => `${intToWords(Number(n))} percent`);
       /* Ordinals like 1st, 2nd, 3rd, 4th */
       out = out.replace(/\b(\d{1,4})(st|nd|rd|th)\b/gi, (_, n) => ordinalToWords(Number(n)));
-      /* Any remaining numeric digits (including 1) / 2) / standalone numbers / digit+word) */
-      out = out.replace(/(\d+)([a-zA-Z]+)/g, (_, n, w) => `${intToWords(Number(n))} ${w}`);
-      out = out.replace(/\d+/g, (d) => intToWords(Number(d)));
+      /* Any remaining prose digits (except protected __FCLIST_N__ tokens) */
+      out = out.replace(/(__FCLIST_\d+__)|(\d+)([a-zA-Z]+)|(\d+)/g, (match, marker, nWord, word, nSolo) => {
+        if (marker) return marker;
+        if (nWord) return `${intToWords(Number(nWord))} ${word}`;
+        return intToWords(Number(nSolo));
+      });
+      /* Restore protected interactive choice markers 1), 2), 3), 4) */
+      out = out.replace(/__FCLIST_(\d+)__/g, (_, idx) => savedMarkers[Number(idx)] || "");
       return out.replace(/[ \t]{2,}/g, " ");
     }
 
@@ -3463,11 +3478,9 @@ would u fuck a shy neighbour like me?`
         interactiveBridgeCounter++;
         const bridge = mode === "twitter" || mode === "reddit" ? rawBridge.replace(/\bfck\b/g, "fuck") : rawBridge;
         if (mode === "reddit") {
-          extra.push(`STRICT FORMAT — INTERACTIVE 1/2 (MIDDLE): Write a short sexy setup, then IMMEDIATELY BEFORE 1) put a bridge question like ${bridge}, followed by 2 concrete dirty sexual actions he does to me labeled ONLY 1) and 2), each on its own NEW line (NEVER use A)/B)/C)!).`);
-        } else if (mode === "fans-creo") {
-          extra.push(`STRICT FORMAT — INTERACTIVE one/two (MIDDLE, NO DIGITS): Write a short dirty sexy setup, then IMMEDIATELY BEFORE one) put a bridge question like ${bridge}, followed by 2 to 3 concrete sexual actions he does to me/my body labeled ONLY with WORDS "one)", "two)", "three)" (ZERO numeric digits 1/2/3!), with EVERY option strictly on its own NEW line.`);
+          extra.push(`STRICT FORMAT — INTERACTIVE 1/2 (MIDDLE): Write a short sexy setup, then IMMEDIATELY BEFORE 1) put a bridge question like ${bridge}, followed by 2 concrete dirty sexual actions he does to me labeled ONLY with digits 1) and 2), each on its own NEW line (NEVER use A)/B)/C) or one)/two)!).`);
         } else {
-          extra.push(`STRICT FORMAT — INTERACTIVE 1/2 (MIDDLE): Write a short dirty sexy setup, then IMMEDIATELY BEFORE 1) put a bridge question like ${bridge}, followed by 2 to 3 concrete sexual actions he does to me/my body labeled ONLY 1), 2), 3), with EVERY option strictly on its own NEW line (NEVER use A)/B)/C)!).`);
+          extra.push(`STRICT FORMAT — INTERACTIVE 1/2 (MIDDLE): Write a short dirty sexy setup, then IMMEDIATELY BEFORE 1) put a bridge question like ${bridge}, followed by 2 to 3 concrete sexual actions he does to me/my body labeled ONLY with digits 1), 2), 3), with EVERY option strictly on its own NEW line (NEVER use A)/B)/C) and NEVER spell list numbers as one)/two)/three)!).`);
         }
       } else if (selectedFormat === "pov") {
         const prefix = POV_PREFIXES[povCounter % POV_PREFIXES.length];
@@ -3550,7 +3563,7 @@ would u fuck a shy neighbour like me?`
         extra.push("Prefer clean standard Unicode emojis; use symbolic kaomoji sparingly (at most 1, or none).");
         extra.push('Always use "fck" / "fcking" instead of "fuck" / "fucking".');
         extra.push("STRICT FANS CREO ZERO-VIOLENCE RULE: NEVER include ANY violent, forceful, or aggressive physical words (NO push, fight, slap, spank, smack, choke, hit, beat, punch, hurt, force, rough, gag, punish, pin down, destroy). If remixing a title that contains any such words, replace them with smooth consensual sexy wording.");
-        extra.push("STRICT FANS CREO ZERO-DIGITS RULE: NEVER write ANY numeric digits (0-9) anywhere in this caption! Always spell EVERY number out as English words (one, two, three, five, ten, one to ten, two am, first, second). If remixing a caption that has digits, replace ALL digits with English words.");
+        extra.push("STRICT FANS CREO ZERO-DIGITS IN PROSE RULE: Spell ALL numbers in prose out as English words (one, two, three, five, ten, one to ten, two am, first, second) — ONLY exception: interactive choice list labels MUST ALWAYS be digits 1), 2), 3) (NEVER one)/two)/three)).");
       } else if (mode === "twitter") {
         if (isLonger) {
           extra.push("LENGTH = LONGER (+2 lines): Write 3–4 short dirty lines total — add literally 2 extra spicy mini-story lines matching the active SLANG MODE.");
@@ -4844,7 +4857,7 @@ The user enters keywords (in English, Russian, or Ukrainian) describing the mode
 
       const platformSkill = SKILLS[mode] || SKILLS["fans-creo"];
       const fansCreoExtraCheck = mode === "fans-creo"
-        ? `\n- FANS CREO EXCLUSIVE VIOLENCE CHECK: Scan carefully for ANY violent/forceful words (push, fight, slap, spank, smack, choke, hit, beat, punch, hurt, force, rough, gag, punish, pin down, destroy). If found, ALWAYS flag it under "story" (or whichever section contains it) and provide a clean local replace_from -> replace_to swapping ONLY that violent phrase for smooth consensual sexy phrasing!\n- FANS CREO EXCLUSIVE NO-DIGITS CHECK: Scan carefully for ANY numeric digits (0-9, e.g. "1", "2", "3", "10", "1-10", "2am", "1st") anywhere in the title! On Fans Creo, ALL numbers MUST be written as English words ("one", "two", "ten", "one to ten", "two am", "first"). If any numeric digit appears, ALWAYS flag it and provide a clean local replace_from -> replace_to converting ONLY those digits into English words!`
+        ? `\n- FANS CREO EXCLUSIVE VIOLENCE CHECK: Scan carefully for ANY violent/forceful words (push, fight, slap, spank, smack, choke, hit, beat, punch, hurt, force, rough, gag, punish, pin down, destroy). If found, ALWAYS flag it under "story" (or whichever section contains it) and provide a clean local replace_from -> replace_to swapping ONLY that violent phrase for smooth consensual sexy phrasing!\n- FANS CREO EXCLUSIVE NO-DIGITS CHECK: Scan carefully for numeric digits (0-9) in prose (e.g. "1-10", "2am", "5 minutes", "1st", "100%"). On Fans Creo, prose numbers MUST be spelled as English words ("one to ten", "two am", "five minutes", "first", "one hundred percent") — EXCEPT interactive list labels 1), 2), 3) which MUST stay digits (do NOT flag 1)/2)/3) choice markers!). If any prose digit appears, flag it and provide a clean local replace_from -> replace_to converting ONLY those prose digits into English words!`
         : "";
 
       const analysisSystemPrompt = `You are a sharp, surgical adult-caption analyst for ${PLATFORM_LABELS[mode]}, strictly grounded in these platform caption rules:
