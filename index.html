@@ -3158,6 +3158,7 @@ would u fuck a shy neighbour like me?`
     let baitCounter = 0;
     let interactiveBridgeCounter = 0;
     let metaVarCounter = 0;
+    let promoBlueprintCounter = 0;
     let genCounter = 0;
     let fypTitleReqId = 0;
     let allLowercase = localStorage.getItem(CAPS_KEY) === "1";
@@ -3986,7 +3987,8 @@ would u fuck a shy neighbour like me?`
           out = `Cute NAME\n${out}`;
         }
       }
-      /* Ensure standalone placeholder "link" is present at the end */
+      /* Normalize uppercase standalone LINK -> lowercase link and ensure placeholder "link" is present */
+      out = out.replace(/(^|[^/\.\w@-])LINK(?![/\w-])/g, "$1link");
       if (!/(^|[^/\.\w@-])link(?![/\w-])\s*$/i.test(out) && !/(^|[^/\.\w@-])link(?![/\w-])/i.test(out)) {
         out = `${out}\nlink`;
       }
@@ -4789,7 +4791,7 @@ Do NOT repeat any of these previous wordings: ${avoidList.map((v) => `"${v}"`).j
             model: MODEL_ID,
             stream: true,
             max_tokens: maxTokens,
-            temperature: 0.78,
+            temperature: (opts && typeof opts.temperature === "number") ? opts.temperature : 0.78,
             top_p: 0.9,
             presence_penalty: 0.1,
             frequency_penalty: 0.12,
@@ -4936,22 +4938,22 @@ Do NOT repeat any of these previous wordings: ${avoidList.map((v) => `"${v}"`).j
           const prem1 = PREMIUM_SYNONYMS[metaVarCounter % PREMIUM_SYNONYMS.length];
           const prem2 = PREMIUM_SYNONYMS[(metaVarCounter + 3) % PREMIUM_SYNONYMS.length];
           const subWord = SUBSCRIBE_SYNONYMS[metaVarCounter % SUBSCRIBE_SYNONYMS.length];
-          positionRule = 'STRICT ENDING: ALWAYS end the caption with the exact lowercase placeholder word "link" (e.g., "→ link", "You can see there: link", or on its own final line "link").';
-          actionSpec = `TARGET MODE (внутрішній free -> paid short): Write a SHORT, catchy, situational promo (2–3 concise lively lines + "link" at the end) inviting him to "${subWord}" to my "${prem1}" (rotate synonyms like "${prem1}" / "${prem2}" / "main" / "super premium" / "exclusive" / "page for true fans" / "page only for true lovers" / "my main profile" and action verbs "subscribe" / "join" / "follow"). Highlight exclusive content, hotter pics & videos, spicy stories, sweeter offers, or deeper closeness for true favorites! Inspiration vibe (invent fresh wording): "👀 heeey secretly, i have my ${prem1} with the hottest content and a lot more → link" OR "👇 if you want to see me in a full lingerie set, head over to my ${prem1} 🫦\\nlink". NEVER use "babe"/"baby", NEVER use "unlock that", NEVER use markdown asterisks!`;
+          positionRule = 'STRICT ENDING: ALWAYS end with the exact lowercase placeholder word "link" (e.g., "→ link", "You can see there: link", or on its own final line "link").';
+          actionSpec = `TARGET MODE (внутрішній free -> paid short — STRICT ZERO-PLOT PROMO): NEVER invent a story, roleplay, or POV plot! Write ONLY a crisp 1–2 line direct promo inviting him to "${subWord}" to my "${prem1}" (rotate "${prem1}" / "${prem2}" / "main" / "super premium" / "exclusive" / "page for true fans" / "page only for true lovers" / "my main profile" and verbs "subscribe" / "join" / "follow") with ONE fresh motivational hook (exclusive hotter pics & videos, full lingerie sets, spicy DMs, horny vibes, closer connection). NEVER use "babe"/"baby", NEVER use "unlock that", NEVER use markdown asterisks!`;
         } else if (selectedMeta === "free-to-paid-long") {
           const prem1 = PREMIUM_SYNONYMS[metaVarCounter % PREMIUM_SYNONYMS.length];
           const prem2 = PREMIUM_SYNONYMS[(metaVarCounter + 2) % PREMIUM_SYNONYMS.length];
           const subWord = SUBSCRIBE_SYNONYMS[metaVarCounter % SUBSCRIBE_SYNONYMS.length];
-          positionRule = 'STRICT ENDING: ALWAYS end the caption on its very last line with the exact lowercase placeholder word "link".';
-          actionSpec = `TARGET MODE (внутрішній free -> paid long): Write a LONGER, engaging, structured promo listing concrete benefits of my "${prem1}" (rotate synonyms like "${prem1}" / "${prem2}" / "main" / "super premium" / "exclusive" / "page for true fans" / "page only for true lovers" / "my main profile" and verbs "${subWord}" / "join" / "follow"). Format: catchy opening line + short teaser like "You can get there:" / "What's waiting for you:" + 2 to 4 crisp bullet benefit lines each starting with a clean fitting emoji (e.g., hundreds of private hot pics & videos, spicy stories, sweet DM chats & secrets, special gifts/lingerie sets for true lovers) + playful CTA line + final line "link". NEVER use "babe"/"baby", NEVER use "unlock that", NEVER use markdown asterisks!`;
+          positionRule = 'STRICT ENDING: ALWAYS end on the very last line with the exact lowercase placeholder word "link".';
+          actionSpec = `TARGET MODE (внутрішній free -> paid long — STRICT ZERO-PLOT PERK LIST): NEVER invent a story, roleplay, or POV plot! Write ONLY a structured promo perk list for my "${prem1}" (rotate "${prem1}" / "${prem2}" / "main" / "super premium" / "exclusive" / "page for true fans" / "page only for true lovers" / "my main profile" and verbs "${subWord}" / "join" / "follow"): catchy 1–2 line opener + optional "You can get there:" / "YOU WILL GET THERE:" + 2 to 3 emoji-prefixed bullet benefits (hundreds of private hot pics & videos, special DM gifts/lingerie sets, sweet chats & secrets) + optional short CTA line + final line "link". NEVER use "babe"/"baby", NEVER use "unlock that", NEVER use markdown asterisks!`;
         } else if (selectedMeta === "gg-swap-free") {
           const subWord = SUBSCRIBE_SYNONYMS[metaVarCounter % SUBSCRIBE_SYNONYMS.length];
           positionRule = 'STRICT PLACEHOLDERS: MUST include the exact uppercase placeholder word "NAME" 1–2 times for the other girl, MUST mention her "FREE" page, and MUST end on the very last line with the exact lowercase placeholder word "link".';
-          actionSpec = `TARGET MODE (gg swap free — PROMO FOR ANOTHER MODEL): Write a short, lively situational shoutout (3–4 lines + "link" on the last line) inviting him to ${subWord} to ANOTHER female model's FREE page! OVERRIDE 1st-person rule: talk about HER in 3rd-person ("she" / "her") using the exact placeholder "NAME" (NEVER invent a real name instead of NAME!). Describe how cute, sweet, fun to chat with in DMs, and irresistibly sexy NAME is (e.g., "👅 if you saw NAME in a pose like that, what would you do with her? 💦\\nher ass is waiting, go get her wet on her FREE page 🍑\\nlink" OR "cute NAME 💛\\n🍒 check out her cute face and natural boobs in her DMs, she'll make you cum more than once 💦\\n${subWord} to her FREE page\\nlink"). NEVER use "babe"/"baby", NEVER use violence words, NEVER use markdown asterisks!`;
+          actionSpec = `TARGET MODE (gg swap free — STRICT ZERO-PLOT MODEL SHOUTOUT): NEVER invent a story, roleplay, or plot! Write ONLY a short 2–3 line shoutout inviting him to ${subWord} to ANOTHER female model's FREE page! OVERRIDE 1st-person rule: talk about HER in 3rd-person ("she" / "her") using the exact placeholder "NAME" (NEVER invent a real name instead of NAME!). Focus purely on describing NAME's charm, cute face, sweet/shy-with-dirty-thoughts vibe, natural sexy body, and how fun she is in DM + her FREE page + final line "link". NEVER use "babe"/"baby", NEVER use violence words, NEVER use markdown asterisks!`;
         } else if (selectedMeta === "gg-swap-paid") {
           const subWord = SUBSCRIBE_SYNONYMS[metaVarCounter % SUBSCRIBE_SYNONYMS.length];
           positionRule = 'STRICT PLACEHOLDERS & ZERO-"FREE" RULE: MUST include the exact uppercase placeholder word "NAME" 1–2 times for the other girl, MUST end on the very last line with the exact lowercase placeholder word "link", and ABSOLUTELY NEVER write the word "free" or "FREE" ANYWHERE in this caption!';
-          actionSpec = `TARGET MODE (gg swap paid — PROMO FOR ANOTHER MODEL'S PAID PAGE): Identical style to gg swap — write a short, lively situational shoutout (3–4 lines + "link" on the last line) inviting him to ${subWord} to ANOTHER female model's page! OVERRIDE 1st-person rule: talk about HER in 3rd-person ("she" / "her") using the exact placeholder "NAME" (NEVER invent a real name instead of NAME!). Describe how cute, sweet, fun to chat with in DMs, and irresistibly sexy NAME is (call it "her page" / "her main page" / "her profile" / "her VIP page" — STRICTLY FORBIDDEN WORD: "free" / "FREE"!). NEVER use "babe"/"baby", NEVER use violence words, NEVER use markdown asterisks!`;
+          actionSpec = `TARGET MODE (gg swap paid — STRICT ZERO-PLOT MODEL SHOUTOUT): 100% identical to gg swap free, EXCEPT STRICTLY FORBIDDEN WORD: NEVER write "free" or "FREE"! NEVER invent a story, roleplay, or plot! Write ONLY a short 2–3 line shoutout in 3rd-person ("she" / "her") using exact placeholder "NAME" describing her cute face, sweet/dirty vibe, sexy body, and fun DM chats + inviting him to ${subWord} to her page + final line "link". NEVER use "babe"/"baby", NEVER use violence words, NEVER use markdown asterisks!`;
         } else {
           positionRule = "STRICT POSITION: ALWAYS place this CTA at the VERY END (last line) of the caption.";
           const bank = FANS_CREO_META_PHRASES[selectedMeta] || FANS_CREO_AUTO_CTA_PHRASES;
@@ -4992,12 +4994,223 @@ Do NOT repeat any of these previous wordings: ${avoidList.map((v) => `"${v}"`).j
       return `${actionSpec} STRONGLY RESHAPE phrasing & energy to match ТОН ЗАКЛИКА: ${toneDesc}. Keep the caption's plot and style, weaving ONE unified organic CTA (never stack two separate CTAs). ${positionRule}`;
     }
 
+    /* ================= UPD 11.12 DEBCHIK: DEDICATED ZERO-PLOT PROMO BLUEPRINTS ================= */
+    const PROMO_FALLBACK_EMOJIS = ["👀", "👇", "💌", "✨", "💗", "🍑", "💦", "💛", "🍒", "🤭", "🎀", "🌸", "⭐️"];
+
+    const PROMO_BLUEPRINTS = {
+      "free-to-paid-short": [
+        {
+          name: "Secret 1-line whisper + arrow link",
+          structure: '1 single punchy line starting with 1 emoji + playful "secretly / psst / hey" teaser introducing {MY_PREM} and ONE fresh motivation (hottest exclusive content, sweeter closeness, private spicy videos, special surprises) + "→ link" at the end.',
+          example: "👀 heeey secretly, I have {MY_OWN_PREM} with the hottest content and a lot more → link"
+        },
+        {
+          name: "Desire conditional + blank line + link",
+          structure: '1 concise inviting line starting with 1 emoji ("If you want to see/get [fresh visual or intimacy tease], [head over to / {SUB}] {MY_PREM} [2–3 clean emojis]") followed by a blank line and standalone "link".',
+          example: "👇 If you want to see me in a full lingerie set, head over to {MY_PREM} 🫠🤌🏻💗\n\nlink"
+        },
+        {
+          name: "2-line playful hook + inline You can see there: link",
+          structure: 'Line 1: ultra-short playful personal hook (4–7 words + 1 emoji, NO plot/story!).\nLine 2: direct invite ("{SUB_MY_PREM_CAP}") + fresh motivational promise + 1 emoji + "You can see there: link".',
+          example: "How you know i like yoga.. 🧘🏻‍♀️\n{SUB_MY_PREM_CAP} and I'll show you what my body is capable of! ✨ You can see there: link"
+        },
+        {
+          name: "Direct DM / horny vibes invite + newline link",
+          structure: '1–2 short energetic lines inviting him to message me or {SUB} on {MY_PREM} with 2 clean emojis highlighting hot/horny vibes, closer connection, or exclusive pics & videos + standalone "link" on the final line.',
+          example: "Send me a message on {MY_PREM} 💌 there's SO MUCH hot and horny vibes waiting 🥵\nlink"
+        }
+      ],
+      "free-to-paid-long": [
+        {
+          name: "Intro + You can get there: + 3 emoji bullets + link",
+          structure: 'Line 1: short catchy intro about {MY_PREM} and hotter exclusive content.\nLine 2: "You can get there:" (or "What you get there:").\nLines 3–5: 3 short bullet perks each starting with 1 fitting emoji (hundreds of hot pics & videos, sweet exclusive perks/bonuses, extra spicy videos/closer DM chats).\nFinal line: standalone "link".',
+          example: "I have {MY_OWN_PREM} with the hottest content and a lot more\nYou can get there:\n✏️ Access to hundreds of my hot pics & videos.\n🍓 Sweet exclusive plans packed with extra bonuses and special treats.\n😄 OMG! Even more spicy videos waiting on my page!!! Hehe\nlink"
+        },
+        {
+          name: "Gift/special header + YOU WILL GET THERE: + 3 emoji bullets + CTA + link",
+          structure: 'Lines 1–2: playful short gift/exclusive opener + {MY_PREM} + 1 emoji.\nLine 3: "YOU WILL GET THERE:" (or "WHAT IS WAITING FOR YOU:").\nLines 4–6: 3 concise perk bullets each starting with 1 emoji (special DM gift/private lingerie pics, hundreds of hot pics & videos, close personal chatting & soulmate vibe).\nLine 7: punchy short CTA line (e.g., "⬇️ {SUB_UPPER}, SWEETIE 🎀").\nFinal line: standalone "link".',
+          example: "oops gifts only for you\n{MY_PREM_CAP} ⭐️\nYOU WILL GET THERE:\n😲 SPECIAL PICS: send me a secret message in DM on my OF and get private lingerie photos!\n✏️ Access to hundreds of my hot pics & videos.\n🌸 You can be my soulmate and we can chat all day and night, I hope… 🫠\n⬇️ {SUB_UPPER}, SWEETIE 🎀\nlink"
+        },
+        {
+          name: "Curious opener question + 2–3 emoji bullets + link",
+          structure: 'Line 1: short curious opener question (e.g., "Did you know that I have another page?" or "Ready to see my secret side?").\nLines 2–3 (or 2–4 if longer): crisp inviting benefit bullets each starting with 1 emoji (hundreds of private spicy pics & videos, close DM chats & secrets).\nFinal line: standalone "link".',
+          example: "Did you know that I have another page?\n🙂‍↔️ Dive right into hundreds of my private, spicy pics & videos.\n🍑 Come chat with me in DMs… I might spill some secrets just for you.\nlink"
+        }
+      ],
+      "gg-swap": [
+        {
+          name: "Spicy rhetorical question about NAME + teasing line + link",
+          structure: 'Line 1: starting with 1 emoji, a cheeky 1-line question about NAME in 3rd-person ("she"/"her") + 1 emoji.\nLine 2: 1 short sexy line praising her body/vibe and inviting him to {PAGE_LABEL} + 1 emoji.\nFinal line: standalone "link".',
+          example: "👅 If you saw NAME in a pose like that, what would you do with her? 💦\nHer ass is waiting, so you can get her wet on {PAGE_LABEL} 🍑\nlink"
+        },
+        {
+          name: "Cute NAME header + her looks/DM charm + punchy CTA + link",
+          structure: 'Line 1: ultra-short header praising NAME (e.g., "Cute NAME 💛" or "Sweet NAME 💗").\nLine 2: 1 lively sentence starting with 1 emoji describing NAME\'s cute face, sexy natural body, and how hot/fun she is to text in DM (she\'ll make him cum!) + 2 emojis.\nLine 3: short punchy CTA line ("{SUB_PAGE_UPPER}").\nFinal line: standalone "link".',
+          example: "Cute NAME 💛\n🍒 You can check out her cute face and natural tits by texting her in DM 💌 she will make you cum more than once 💦 hehe\n{SUB_PAGE_UPPER}\nlink"
+        },
+        {
+          name: "Cute-and-shy with dirty thoughts + NAME contrast + warm CTA + link",
+          structure: 'Line 1: short playful compliment/question about a cute sweet girl with dirty thoughts + 1 emoji.\nLine 2: 1 short contrast line about NAME looking shy/sweet on the outside while being super naughty inside.\nLine 3: warm inviting CTA ("{SUB_PAGE_CAP}") to get to know her better + 1 emoji.\nFinal line: standalone "link".',
+          example: "Cute girl with dirty thoughts… what do you think she does after college? 📚\nNAME looks so shy and sweet, but her mind is somewhere else entirely\n{SUB_PAGE_CAP} if you want to get to know this shy one better 🤭\nlink"
+        }
+      ]
+    };
+
+    function buildPromoSystemPrompt(selectedMeta) {
+      const isGgSwap = selectedMeta === "gg-swap-free" || selectedMeta === "gg-swap-paid";
+      const isPaidSwap = selectedMeta === "gg-swap-paid";
+      const isLong = selectedMeta === "free-to-paid-long";
+
+      const commonRules = `STRICT COMPLIANCE & OUTPUT RULES:
+- Output ONLY the final promo text — NO intro, NO commentary, NO quotes around the text, NO Markdown asterisks (**text** or *text*), NO em-dashes (—).
+- CRITICAL ZERO-PLOT RULE: NEVER invent a fictional story, roleplay scene, POV scenario, dialogue, or multi-event plot! Do NOT invent neighbors, bosses, cars, showers, step-family, or dramatic stories!
+- Use simple, lively, natural everyday American English. NEVER put a comma before "or". NEVER put dots directly before or after an emoji.
+- Fans Creo safety: ALWAYS spell "fck"/"fcking" (never "fuck"/"fucking"), ZERO violence/force words, ZERO "babe"/"baby", ZERO "stalker"/"stalking"/"spying", ZERO age numbers or age labels (no 18/19/20/21/teen), ZERO animals, ZERO banned emojis (😈🍌🔥🦇🐱🐈🐾🕷🕊🦢🐇). Spell numbers in prose out as English words.
+- ALWAYS end with the exact lowercase placeholder word "link" (NEVER replace "link" with a URL!).`;
+
+      if (isGgSwap) {
+        return `You write short, lively OnlyFans/Fansly shoutout promos ("gg swap") promoting ANOTHER female model's page.
+Your ONLY job is to closely mirror the EXACT structure, brevity, and rhythm of the given blueprint while inventing fresh, lively compliments describing another girl (NAME) — how cute, sweet, charming, fun to chat with in DMs, and irresistibly sexy her face/body/vibe is!
+
+${commonRules}
+- STRICT 3RD-PERSON + "NAME" PLACEHOLDER: Talk about the other girl ONLY in 3rd-person ("she" / "her") and ALWAYS insert the exact uppercase placeholder "NAME" 1–2 times (NEVER invent a real girl's name like Chloe, Mia, or Emily instead of NAME!).
+- Rotate subscription verbs naturally between: subscribe / join / follow.
+${isPaidSwap
+  ? '- ABSOLUTE ZERO-"FREE" RULE: NEVER write the word "free" or "FREE" ANYWHERE in the caption! Refer only to "her page" / "her main page" / "her exclusive page" / "her profile".'
+  : '- FREE PAGE RULE: Naturally highlight that it is her "FREE page" (include the word "FREE").'}`;
+      }
+
+      if (isLong) {
+        return `You write structured OnlyFans/Fansly free-to-paid promotional perk posts inviting fans from a model's free page to her paid/main page.
+Your ONLY job is to closely mirror the EXACT structured bullet-list format and rhythm of the given blueprint while generating fresh, tempting motivational perks & reasons to subscribe (hundreds of private hot pics & videos, exclusive lingerie sets, close personal DM chats, spicy secrets, sweet offers/bonuses for true favorites) — ZERO fictional stories or roleplay plots!
+
+${commonRules}
+- STRICT 1ST-PERSON: Speak as the model ("I" / "my" / "me"), NEVER "unlock that".
+- SYNONYM ROTATION:
+  - Instead of repeating "premium", rotate naturally from: main page / premium page / super premium page / exclusive page / page for true fans / page only for true lovers / my main profile.
+  - Rotate subscription verbs naturally from: subscribe / join / follow.`;
+      }
+
+      return `You write ultra-short, catchy OnlyFans/Fansly free-to-paid promo hooks inviting fans from a model's free page to her paid/main page.
+Your ONLY job is to closely mirror the EXACT 1–2 line structure and rhythm of the given blueprint while generating a fresh, tempting motivational thesis or catchy invitation to subscribe (exclusive hotter pics & videos, full lingerie sets, spicy secrets, hot & horny DM vibes, deeper closeness for true favorites) — ZERO fictional stories or roleplay plots!
+
+${commonRules}
+- STRICT 1ST-PERSON: Speak as the model ("I" / "my" / "me"), NEVER "unlock that".
+- SYNONYM ROTATION:
+  - Instead of repeating "premium", rotate naturally from: main page / premium page / super premium page / exclusive page / page for true fans / page only for true lovers / my main profile.
+  - Rotate subscription verbs naturally from: subscribe / join / follow.`;
+    }
+
+    function buildPromoUserPrompt({ selectedMeta, prompt, isRemix, isLonger, selectedCta, slangMode, allLowercase, isReplay, previousText }) {
+      const idx = promoBlueprintCounter++;
+      const isGgSwap = selectedMeta === "gg-swap-free" || selectedMeta === "gg-swap-paid";
+      const isPaidSwap = selectedMeta === "gg-swap-paid";
+      const isLong = selectedMeta === "free-to-paid-long";
+
+      const prem = PREMIUM_SYNONYMS[idx % PREMIUM_SYNONYMS.length];
+      const premAlt = PREMIUM_SYNONYMS[(idx + 3) % PREMIUM_SYNONYMS.length];
+      const sub = SUBSCRIBE_SYNONYMS[idx % SUBSCRIBE_SYNONYMS.length];
+      const subCap = sub.charAt(0).toUpperCase() + sub.slice(1);
+      const subUpper = sub.toUpperCase();
+
+      const paidPageLabels = ["her page", "her main page", "her exclusive page", "her VIP page"];
+      const pageLabel = isPaidSwap ? paidPageLabels[idx % paidPageLabels.length] : "her FREE page";
+      const pageLabelUpper = pageLabel.toUpperCase();
+      const premPhrase = /^my\b/i.test(prem) ? prem : `my ${prem}`;
+      const premPhraseCap = premPhrase.charAt(0).toUpperCase() + premPhrase.slice(1);
+      const premOwnPhrase = /^my\b/i.test(prem) ? prem : `my own ${prem}`;
+      const subMyPrem = sub === "subscribe" ? `subscribe to ${premPhrase}` : `${sub} ${premPhrase}`;
+      const subMyPremCap = subMyPrem.charAt(0).toUpperCase() + subMyPrem.slice(1);
+      const subPage = sub === "subscribe" ? `subscribe to ${pageLabel}` : `${sub} ${pageLabel}`;
+      const subPageCap = subPage.charAt(0).toUpperCase() + subPage.slice(1);
+      const subPageUpper = subPage.toUpperCase();
+
+      const bank = isGgSwap ? PROMO_BLUEPRINTS["gg-swap"] : PROMO_BLUEPRINTS[selectedMeta];
+      const bp = bank[idx % bank.length];
+      const fillTokens = (str) => str
+        .replace(/\{MY_OWN_PREM\}/g, premOwnPhrase)
+        .replace(/\{MY_PREM_CAP\}/g, premPhraseCap)
+        .replace(/\{MY_PREM\}/g, premPhrase)
+        .replace(/\{PREM\}/g, prem)
+        .replace(/\{SUB\}/g, sub)
+        .replace(/\{SUB_CAP\}/g, subCap)
+        .replace(/\{SUB_UPPER\}/g, subUpper)
+        .replace(/\{SUB_MY_PREM_CAP\}/g, subMyPremCap)
+        .replace(/\{PAGE_LABEL\}/g, pageLabel)
+        .replace(/\{PAGE_LABEL_UPPER\}/g, pageLabelUpper)
+        .replace(/\{SUB_PAGE_CAP\}/g, subPageCap)
+        .replace(/\{SUB_PAGE_UPPER\}/g, subPageUpper);
+
+      const notes = [
+        `BLUEPRINT TO MIRROR EXACTLY (${bp.name}):\nStructure: ${fillTokens(bp.structure)}\nReference example (mirror THIS EXACT structure, line count, and vibe, but invent FRESH wording & motivational angle — do NOT copy word-for-word!):\n"""\n${fillTokens(bp.example)}\n"""`,
+        "STRICT ZERO-STORY CHECK: Do NOT invent any fictional scene, storyline, roleplay, or plot! Keep it purely promotional just like the reference example above."
+      ];
+
+      if (isGgSwap) {
+        notes.push(`Use exact uppercase placeholder "NAME" (1–2 times) + 3rd-person "she"/"her" + action verb "${sub}" (or synonym from subscribe/join/follow) + end on the last line with "link".`);
+        if (isPaidSwap) {
+          notes.push('STRICTLY FORBIDDEN WORD: NEVER write "free" or "FREE" anywhere in this promo!');
+        } else {
+          notes.push('MUST mention her "FREE" page (e.g., "her FREE page").');
+        }
+      } else {
+        notes.push(`Use "${prem}" (or another fresh synonym like "${premAlt}") and action verb "${sub}" (or subscribe/join/follow), and ALWAYS end with lowercase "link".`);
+      }
+
+      if (isLonger) {
+        notes.push(isLong
+          ? "LENGTH = LONGER: Add literally 1 extra short emoji-prefixed benefit bullet (3–4 bullets total) — still ZERO story/plot!"
+          : "LENGTH = LONGER: Add literally 1 extra short motivational/compliment line — still concise and ZERO story/plot!");
+      } else {
+        notes.push("LENGTH = STANDARD: Match the EXACT short line count of the reference example above (do NOT bloat or add extra paragraphs!).");
+      }
+
+      const promoToneMap = {
+        aggressive: 'TONE = AGGRESSIVE ATTENTION-GRABBER: Start LINE 1 with a short punchy ALL-CAPS hook (2–5 words, kept UPPERCASE even if lowercase mode is ON!), ZERO violence words, still ZERO story/plot.',
+        light: "TONE = LIGHT: Extra warm, sweet, cozy, friendly welcoming vibe (e.g. sweetie, darling).",
+        teasing: "TONE = TEASING: Playful, flirty, cheeky coquettish vibe (e.g. hehe, oops, secrets).",
+        reverse: 'TONE = REVERSE PSYCHOLOGY: Cheeky reverse-psychology hook (e.g. "don\'t click unless you want...") while keeping the exact short promo structure and ZERO plot.'
+      };
+      if (promoToneMap[selectedCta]) notes.push(promoToneMap[selectedCta]);
+
+      notes.push(slangMode === "slang"
+        ? 'SLANG MODE = ON (100% consistent casual texting slang: "u", "ur", "rn", "wanna", "gonna" — never mix with formal "you"/"your").'
+        : 'SLANG MODE = OFF (100% clean full English words: "you", "your", "want to", "going to" — zero "u"/"ur"/"rn"/"fr"/"ngl").');
+
+      if (allLowercase) {
+        notes.push(selectedCta === "aggressive"
+          ? `CASE: Keep LINE 1 uppercase, write lines 2+ in lowercase ONLY${isGgSwap ? ' (EXCEPT keep placeholder "NAME" in UPPERCASE!)' : ""}.`
+          : `CASE: Write in lowercase ONLY${isGgSwap ? ' (EXCEPT keep placeholder "NAME" in UPPERCASE!)' : ""}.`);
+      }
+
+      if (isRemix && prompt) {
+        notes.push("REMIX MODE: Rewrite and tighten the user's promo text below to fit the EXACT blueprint structure above (strip any extra plot/story, enforce exact placeholders and rules).");
+      } else if (prompt) {
+        notes.push(isGgSwap
+          ? `OPTIONAL TRAIT KEYWORDS PROVIDED: Weave the user's keywords naturally as a quick look/personality detail about NAME (e.g., hair/body/vibe) — DO NOT turn it into a story or roleplay!`
+          : `OPTIONAL KEYWORDS PROVIDED: Weave the user's keywords lightly as a 1-phrase motivational hook or perk (like "yoga" or "lingerie" in the examples) — DO NOT turn it into a story or roleplay!`);
+      } else {
+        notes.push(isGgSwap
+          ? "NO KEYWORDS PROVIDED: Pick fresh appealing traits for NAME (cute face, sweet smile, natural curves, shy-but-dirty vibe, fun DM chats)."
+          : "NO KEYWORDS PROVIDED: Pick fresh enticing benefits/motivations (exclusive hotter pics & videos, full lingerie sets, private DM chats, sweet gifts/offers, closer connection for true lovers).");
+      }
+
+      if (isReplay && previousText) {
+        notes.push(`Write a FRESH variation with different motivational angle & wording than this previous version:\n${previousText}`);
+      }
+
+      const header = isRemix ? "Original promo to remix:" : "Optional focus / keywords:";
+      const bodyPrompt = prompt || "(none — generate purely from the blueprint above)";
+      return `${header}\n${bodyPrompt}\n\nInstructions:\n- ${notes.join("\n- ")}`;
+    }
+
     async function runGeneration() {
       const mode = activeGenMode;
       const isRemix = activeTopMode === "remix";
       const selectedMeta = mode === "reddit" ? "off" : (metaSelect.value || "off");
       const prompt = promptInput.value.trim();
-      const allowEmptyTopic = mode === "fans-creo" && !isRemix && NO_TOPIC_OK_METAS.has(selectedMeta);
+      const isPromoMeta = mode === "fans-creo" && NO_TOPIC_OK_METAS.has(selectedMeta);
+      const allowEmptyTopic = isPromoMeta && !isRemix;
       if ((!prompt && !allowEmptyTopic) || isGenerating) return;
 
       const st = getCurrentState();
@@ -5018,15 +5231,43 @@ Do NOT repeat any of these previous wordings: ${avoidList.map((v) => `"${v}"`).j
       updateGenButtonUI();
 
       genCounter++;
+      const slangMode = getNextSlangMode();
+
+      let systemPrompt = "";
+      let userMessage = "";
+      let useEmotionBurst = false;
+      let fallbackEmojiPool = [];
+      let maxEmojiCap = 3;
+      let reqMaxTokens = isLonger ? 460 : 380;
+      let reqTemp = 0.78;
+
+      if (isPromoMeta) {
+        /* Dedicated zero-plot promo pipeline (UPD 11.12 DEBCHIK): mirrors user's exact promo blueprints without story bloat */
+        systemPrompt = buildPromoSystemPrompt(selectedMeta);
+        userMessage = buildPromoUserPrompt({
+          selectedMeta,
+          prompt,
+          isRemix,
+          isLonger,
+          selectedCta,
+          slangMode,
+          allLowercase,
+          isReplay,
+          previousText: isReplay && st.history.length > 0 ? st.history[0].text : ""
+        });
+        fallbackEmojiPool = PROMO_FALLBACK_EMOJIS;
+        maxEmojiCap = isFreeToPaidLong ? 7 : 4;
+        reqMaxTokens = isFreeToPaidLong ? (isLonger ? 400 : 340) : (isGgSwapMeta ? (isLonger ? 260 : 210) : (isLonger ? 230 : 180));
+        reqTemp = 0.72;
+      } else {
       /* 15-20% (~18.75%, every 4-5 texts) line-ending ".." or occasionally "…" */
       const trailingDots = mode !== "reddit" ? TRAILING_DOTS_CYCLE[trailingDotsIdx++ % TRAILING_DOTS_CYCLE.length] : null;
       /* 20% (every 5th text) natural conversational emotion/reaction, regardless of slang mode */
-      const useEmotionBurst = (genCounter % 5 === 3);
-      /* Every 3rd text on Fans Creo / Twitter: multi-emoji sex story combo (skip on structured free-to-paid-long bullet lists) */
-      const useSexEmojiCombo = (mode === "fans-creo" || mode === "twitter") && !isFreeToPaidLong && (genCounter % 3 === 0);
+      useEmotionBurst = (genCounter % 5 === 3);
+      /* Every 3rd text on Fans Creo / Twitter: multi-emoji sex story combo */
+      const useSexEmojiCombo = (mode === "fans-creo" || mode === "twitter") && (genCounter % 3 === 0);
       /* Every 3rd-4th text on Fans Creo / Twitter: place 1 emoji at the START of a line/paragraph */
       const useLeadingEmoji = (mode === "fans-creo" || mode === "twitter") && LEADING_EMOJI_CYCLE[leadingEmojiIdx++ % LEADING_EMOJI_CYCLE.length];
-      const slangMode = getNextSlangMode();
       const hasActiveCta = (selectedMeta && selectedMeta !== "off") || (selectedCta && selectedCta !== "off");
 
       const extra = [
@@ -5034,9 +5275,7 @@ Do NOT repeat any of these previous wordings: ${avoidList.map((v) => `"${v}"`).j
         slangMode === "slang"
           ? 'STRICT SLANG MODE = ON (100% SLANG — NEVER MIX): Write the ENTIRE caption in casual American texting slang & abbreviations consistently throughout (use "u", "ur", "u\'d", "rn", "fr", "ngl", "tbh", "wanna", "gonna", "ofc"). NEVER mix formal "you"/"your"/"you\'d" with "u"/"ur" inside this title!'
           : `STRICT SLANG MODE = OFF (100% ZERO TEXTING ABBREVIATIONS — NEVER MIX): Write the ENTIRE caption in clean, natural, full everyday English words ("you", "your", "you'd", "right now", "want to", "going to", "please") — STRICTLY FORBIDDEN abbreviations: "u", "ur", "u'd", "u're", "rn", "fr", "ngl", "tbh", "af", "wyd", "wanna", "gonna", "bcs", "ofc", "pls", "nah", "lowkey"!${useEmotionBurst ? " (ONLY allowed exception: the 1 natural vocal emotion expression requested below!)" : ""}`,
-        isGgSwapMeta
-          ? 'GG SWAP 3RD-PERSON PERSPECTIVE: This promo is about ANOTHER female model ("NAME", "she" / "her") — ALWAYS use the exact placeholder "NAME" and refer to her as "she" / "her" (NOT "I/my" for her body!), and ALWAYS end with "link".'
-          : 'STRICT "MY / ME" OWNERSHIP: Every action and CTA is directly with ME (the model) — NEVER write "unlock that", "taste that", "lick that", "fck/fuck that", "that pussy", "that ass"! Always say "my" / "me" / "all of me".',
+        'STRICT "MY / ME" OWNERSHIP: Every action and CTA is directly with ME (the model) — NEVER write "unlock that", "taste that", "lick that", "fck/fuck that", "that pussy", "that ass"! Always say "my" / "me" / "all of me".',
         'STRICT ENGLISH PUNCTUATION & PLAIN TEXT: NEVER put a comma before "or" (write "my pussy or my mouth?" — NEVER "my pussy, or my mouth?"). NEVER wrap any word or line in asterisks (**text** or *text*)!',
         "STRICT ZERO AGE MENTIONS: NEVER write ANY age, age number, or age label anywhere in the title (NO 18, 19, 20, 21, 18yo, 20yo, years old, year-old, teen, barely legal, underage, etc.).",
         "STRICT: ZERO animal mentions or comparisons. If any family role appears, ALWAYS use 'step-' (stepmom, stepsis, stepbro, stepdad). NEVER put dots/periods directly before or after ANY emoji."
@@ -5044,12 +5283,8 @@ Do NOT repeat any of these previous wordings: ${avoidList.map((v) => `"${v}"`).j
 
       if (isRemix) {
         extra.push("REMIX MODE: Preserve the user's original core plot, style, and vibe while making the wording livelier and sharper for this platform, strictly applying all selected format, length, bait, CTA goal, and CTA tone settings below. Remove any age mention, replace any 'unlock/taste THAT' with 'MY/ME', and on Fans Creo remove any 'babe'/'baby'/'stalker'/'stalking'/'spying'.");
-      } else if (!prompt && allowEmptyTopic) {
-        extra.push("NO TOPIC KEYWORDS PROVIDED: Invent a fresh, catchy, situational promo scenario completely from scratch matching the selected ЗАКЛИК mode below!");
-      } else if (!isGgSwapMeta) {
-        extra.push("ONE-WORD / TOPIC -> DIRTY ADULT MINI-STORY: Turn the input (even if 1 word in Russian/Ukrainian/English) into a vivid, creative, dirty adult fantasy between an adult female model and a male fan — ALWAYS weave the word's vibe/props together with explicit sexual action & sexy body parts (sex, fck/fuck, my pussy, my boobs/boobies, my ass, my mouth, your cock/dick, cum, wet). If input mentions school/школа, frame it as an adult college/uni class or dorm WITHOUT writing any age number.");
       } else {
-        extra.push("GG SWAP TOPIC INTEGRATION: Weave the user's topic/appearance keywords naturally into describing NAME (how cute, sweet, fun to chat with, and sexy she is) using 3rd-person she/her + NAME + link.");
+        extra.push("ONE-WORD / TOPIC -> DIRTY ADULT MINI-STORY: Turn the input (even if 1 word in Russian/Ukrainian/English) into a vivid, creative, dirty adult fantasy between an adult female model and a male fan — ALWAYS weave the word's vibe/props together with explicit sexual action & sexy body parts (sex, fck/fuck, my pussy, my boobs/boobies, my ass, my mouth, your cock/dick, cum, wet). If input mentions school/школа, frame it as an adult college/uni class or dorm WITHOUT writing any age number.");
       }
 
       if (isAggressiveTone) {
@@ -5187,7 +5422,6 @@ Do NOT repeat any of these previous wordings: ${avoidList.map((v) => `"${v}"`).j
         extra.push("MODEL NAMES RULE: Always write any model/person name (Lola, Mari, Zoey, Kira, Amina, Mona, Emily, Marichka, Lana, Suzanna, Leia, Meri, Ritori, Trixie, Mabel, Katy, Betty, Amelia, Polly, Yasmin, Naty, Jennifer, Ivy, Yumi, Stacy, etc.) starting with a Capital letter.");
       }
 
-      let fallbackEmojiPool = [];
       if (mode === "fans-creo" || mode === "twitter") {
         const { pool, recentList } = await getEmojiDbCandidates(prompt, mode);
         const recentSet = getRecentEmojisSet();
@@ -5274,18 +5508,21 @@ Do NOT repeat any of these previous wordings: ${avoidList.map((v) => `"${v}"`).j
       }
 
       const inputHeader = isRemix ? "Original caption to remix:" : "Theme:";
-      const effectivePrompt = prompt || `(auto situational promo for ${selectedMeta})`;
-      const userMessage = `${inputHeader}\n${effectivePrompt}\n\nNotes:\n- ${extra.join("\n- ")}`;
-      const systemPrompt = SKILLS[mode] || SKILLS["fans-creo"];
-      const maxEmojiCap = isFreeToPaidLong ? 5 : 3;
+      userMessage = `${inputHeader}\n${prompt}\n\nNotes:\n- ${extra.join("\n- ")}`;
+      systemPrompt = SKILLS[mode] || SKILLS["fans-creo"];
+      maxEmojiCap = 3;
+      reqMaxTokens = isLonger ? 460 : 380;
+      reqTemp = 0.78;
+      }
+
       const genOpts = {
         preserveFirstLineCaps: isAggressiveTone,
         keepClockDigits: isDayWithMe,
         selectedMeta,
         monoTokens,
-        maxEmojiCap
+        maxEmojiCap,
+        temperature: reqTemp
       };
-      const reqMaxTokens = isFreeToPaidLong ? (isLonger ? 520 : 460) : (isLonger ? 460 : 380);
 
       try {
         const { text, rawText, modelLabel } = await streamSingleModel(
