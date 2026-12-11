@@ -916,6 +916,85 @@
       display: block;
       outline: none;
     }
+
+    /* Floating Monochrome Magic ✨ Rewrite Button (word / line / paragraph) */
+    .magic-popup-btn {
+      position: fixed;
+      z-index: 1200;
+      left: 0;
+      top: 0;
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--btn-bg);
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      border-radius: 0;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translate(-50%, 6px) scale(0.82);
+      transition:
+        opacity 0.16s ease,
+        transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1),
+        visibility 0.16s ease,
+        background-color 0.16s ease,
+        color 0.16s ease;
+    }
+    .magic-popup-btn::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 100%;
+      width: 7px;
+      height: 7px;
+      background: var(--btn-bg);
+      border-right: 1px solid var(--btn-bg);
+      border-bottom: 1px solid var(--btn-bg);
+      transform: translate(-50%, -4px) rotate(45deg);
+      pointer-events: none;
+    }
+    .magic-popup-btn.is-visible {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translate(-50%, 0) scale(1);
+    }
+    .magic-popup-btn:hover:not(.is-loading) {
+      background: var(--btn-hover);
+      border-color: var(--btn-hover);
+    }
+    .magic-popup-btn:hover:not(.is-loading)::after {
+      background: var(--btn-hover);
+      border-color: var(--btn-hover);
+    }
+    .magic-popup-btn:active:not(.is-loading) {
+      transform: translate(-50%, 0) scale(0.93);
+    }
+    .magic-popup-btn svg {
+      width: 15px;
+      height: 15px;
+      fill: currentColor;
+      display: block;
+      position: relative;
+      z-index: 1;
+    }
+    .magic-popup-btn.is-loading {
+      cursor: progress;
+      pointer-events: none;
+    }
+    .magic-popup-btn.is-loading svg {
+      animation: magicSparkPulse 0.8s ease-in-out infinite;
+    }
+    @keyframes magicSparkPulse {
+      0%, 100% { transform: scale(0.84) rotate(0deg); opacity: 0.55; }
+      50% { transform: scale(1.16) rotate(18deg); opacity: 1; }
+    }
     .result-peek {
       margin-top: auto;
       padding-top: 14px;
@@ -1929,6 +2008,20 @@
         ></iframe>
       </div>
     </section>
+    <!-- Floating Monochrome Magic ✨ Button for inline word/line/paragraph rewrite -->
+    <button
+      id="magicPopupBtn"
+      type="button"
+      class="magic-popup-btn"
+      aria-label="Magic переробка виділеного"
+      title="magic: переробити"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M10.2 2.2 12.1 7.9 17.8 9.8 12.1 11.7 10.2 17.4 8.3 11.7 2.6 9.8 8.3 7.9Z"/>
+        <path d="M18.4 13.8 19.3 16.5 22 17.4 19.3 18.3 18.4 21 17.5 18.3 14.8 17.4 17.5 16.5Z"/>
+        <path d="M18.2 3.2 18.8 5 20.6 5.6 18.8 6.2 18.2 8 17.6 6.2 15.8 5.6 17.6 5Z"/>
+      </svg>
+    </button>
   </main>
 
   <script>
@@ -2392,6 +2485,7 @@ The user often types ONLY 1–2 words (in English, Russian, or Ukrainian — e.g
 - Mix casual capitalization naturally unless lowercase-only is requested.
 - STRICT EMOJI PUNCTUATION & BALANCE: NEVER put a dot/period (".", "..", "...") directly before OR directly after ANY emoji! On Fans Creo and Twitter ALWAYS include 2 to 3 expressive emojis (NEVER 0 and NEVER just 1, and NEVER more than 3 total — even when a 2-emoji combo or concrete object emoji is included!). Sometimes place an emoji at the START of a line/paragraph too, not only at the end. On Reddit: STRICTLY 0 emojis.
 - STRICT ENGLISH PUNCTUATION: Write natural everyday American English punctuation. NEVER put a comma before "or" in simple choices or short clauses (ALWAYS write "my pussy or my mouth?" / "here or at home?" — NEVER "my pussy, or my mouth?"). Avoid unnatural commas before "or", "that", "if", "when", "because".
+- STRICT PLAIN TEXT ONLY (ZERO MARKDOWN ASTERISKS): NEVER wrap words, lines, or titles in asterisks ("**text**", "*text*", "***text***") or underscores ("__text__")! Always output clean plain text with ZERO formatting asterisks.
 - NEVER use "—" or "–". NEVER output intros, labels, or explanations. Output ONLY the finished title.
 - NEVER combine "POV" and "Imagine" in the same caption — they are synonyms!
 - NEVER add A)/B)/C) or 1)/2)/3) choice lists unless explicitly requested by an Interactive format. When requested, ALWAYS put a direct bridge question right before the options, and put EVERY option on its own NEW LINE.`;
@@ -2432,7 +2526,7 @@ ${FANS_CREO_NO_STALKER_RULE}
 - ALWAYS spell "fck" / "fcking" instead of "fuck" / "fucking" (OF-safe). ABSOLUTELY NEVER use "babe", "baby", "stalker", "stalking", or "spying".
 - When CTA or ЗАКЛИК is enabled, ALWAYS place a fresh, unique, plot-connected CTA at the VERY END (last line), strongly reflecting ТОН ЗАКЛИКА (rotate varied phrasings like "see all videos & pics", "unlock message", "unlock and check out", "get all and unlock", "tip and see more", "get all pics+videos in post", "open my message for all pics + videos" — ALWAYS "my"/"me", NEVER "unlock that"/"taste that"!). If both CTA and ЗАКЛИК are OFF, do NOT add any CTA.
 - MANDATORY EMOJIS (ALWAYS 2 TO 3 — NEVER 0, NEVER 1): Include EXACTLY 2 to 3 expressive, scene-relevant emojis (object/prop emojis + thematic emojis + every-3rd-caption sex-story combo) — NEVER leave a caption with 0 or 1 emoji, NEVER exceed 3 individual emojis total, NEVER use 😈 🍌 🔥 🦇, and NEVER put dots directly before or after emojis.
-- ONLY add **#TagName** if the user wrote a #tag in input.
+- ONLY add #TagName if the user wrote a #tag in input. NEVER wrap any words or lines in ** or * asterisks!
 
 # GOLD STANDARD PACING & STRUCTURE EXAMPLES (FANS CREO)
 WAIT FOR IT 🧘🏻‍♀️
@@ -2550,6 +2644,7 @@ would u fuck a shy neighbour like me?`
     const outEmpty = document.getElementById("outEmpty");
     const outActiveWrap = document.getElementById("outActiveWrap");
     const activeResultEditor = document.getElementById("activeResultEditor");
+    const magicPopupBtn = document.getElementById("magicPopupBtn");
     const resultPeek = document.getElementById("resultPeek");
     const resultNav = document.getElementById("resultNav");
     const resUpBtn = document.getElementById("resUpBtn");
@@ -2986,6 +3081,15 @@ would u fuck a shy neighbour like me?`
         out = out.replace(re, (m) => preserveCaseReplace(m, rep));
       }
       return out;
+    }
+
+    /* Strip Markdown bold/italic asterisks ("**text**", "*text*", stray wrapping "*") */
+    function stripMarkdownAsterisks(text) {
+      return String(text || "")
+        .replace(/\*{1,3}([^*\n]+?)\*{1,3}/g, "$1")
+        .replace(/(^|\s)\*+(?=\S)/g, "$1")
+        .replace(/(\S)\*+(?=\s|$|[.,!?…])/g, "$1")
+        .replace(/^\*+|\*+$/g, "");
     }
 
     /* UPD 09.12 2: Natural English punctuation — remove erroneous commas before "or" */
@@ -3452,6 +3556,7 @@ would u fuck a shy neighbour like me?`
     }
 
     function setTopMode(topMode) {
+      hideMagicPopup(true);
       if (activeTopMode === "create" || activeTopMode === "remix") {
         if (activeGenMode === "fyp") {
           fypState.promptDraft = fypPromptInput.value;
@@ -3490,6 +3595,7 @@ would u fuck a shy neighbour like me?`
     });
 
     function setActiveMode(mode) {
+      hideMagicPopup(true);
       if (mode === "fonts" && (activeTopMode === "analyze" || activeGenMode !== "fans-creo")) return;
       if ((mode === "fyp" || mode === "tz") && (activeTopMode === "analyze" || !["fans-creo", "fyp", "tz"].includes(activeGenMode))) return;
       if (mode === "emoji" && activeTopMode === "analyze") return;
@@ -3705,7 +3811,7 @@ would u fuck a shy neighbour like me?`
       const preserveFirstLineCaps = Boolean(opts && opts.preserveFirstLineCaps);
       const keepClockDigits = Boolean(opts && opts.keepClockDigits);
 
-      let out = text
+      let out = stripMarkdownAsterisks(text)
         .replace(/<think>[\s\S]*?<\/think>/gi, "")
         .replace(/<think>[\s\S]*$/gi, "")
         .replace(/\s*\bnguy\)~?/gi, "")
@@ -3774,7 +3880,8 @@ would u fuck a shy neighbour like me?`
       if (mode === "reddit") {
         out = out
           .replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, "")
-          .replace(/[ \t]{2,}/g, " ");
+          .replace(/[ \t]{2,}/g, " ")
+          .replace(/[ \t]+\n/g, "\n");
       } else {
         /* Strictly cap total individual pictographic emojis to max 3 across the entire caption */
         out = capTotalEmojis(out, 3);
@@ -3798,12 +3905,430 @@ would u fuck a shy neighbour like me?`
       }
     }
 
+    /* ================= INLINE MAGIC ✨ REWRITER (WORD / LINE / PARAGRAPH) ================= */
+    let magicActiveSel = null; // { start, end, scope, text }
+    let isMagicRunning = false;
+    let magicMirrorEl = null;
+    const magicRecentBySlot = new Map();
+
+    function detectMagicScope(fullText, start, end) {
+      const slice = String(fullText || "").slice(start, end);
+      const trimmed = slice.trim();
+      if (!trimmed) return null;
+      if (/\r?\n/.test(trimmed)) return "paragraph";
+      const words = trimmed.split(/\s+/).filter(Boolean);
+      if (words.length <= 1) return "word";
+      return "line";
+    }
+
+    function normalizeSelectionRange(fullText, rawStart, rawEnd, expandToLineIfEmpty = false) {
+      const text = String(fullText || "");
+      let start = Math.max(0, Math.min(rawStart, text.length));
+      let end = Math.max(start, Math.min(rawEnd, text.length));
+
+      if (expandToLineIfEmpty && (start === end || !text.slice(start, end).trim())) {
+        let lineStart = text.lastIndexOf("\n", Math.max(0, start - 1));
+        lineStart = lineStart === -1 ? 0 : lineStart + 1;
+        let lineEnd = text.indexOf("\n", start);
+        if (lineEnd === -1) lineEnd = text.length;
+        start = lineStart;
+        end = lineEnd;
+      }
+
+      /* Trim accidental leading/trailing spaces/tabs/newlines from browser double-click selection */
+      while (start < end && /[ \t\r\n]/.test(text[start])) start++;
+      while (end > start && /[ \t\r\n]/.test(text[end - 1])) end--;
+
+      if (start >= end) return null;
+      const selected = text.slice(start, end);
+      const scope = detectMagicScope(text, start, end);
+      if (!scope) return null;
+      return { start, end, scope, text: selected };
+    }
+
+    function cleanMagicReplacement(raw, originalSelected, scope, mode, isFirstLineAggressive = false) {
+      let out = stripMarkdownAsterisks(String(raw || ""))
+        .replace(/<think>[\s\S]*?<\/think>/gi, "")
+        .replace(/<think>[\s\S]*$/gi, "")
+        .replace(/^\s*["'«»„“”`]+|["'«»„“”`]+\s*$/g, "")
+        .replace(/\s*[—–]\s*/g, " ")
+        .replace(/[😈🍌🔥🦇🐱🐈🐾🕷🕊🦢🐇]/gu, "")
+        .trim();
+
+      if (!out) return "";
+
+      if (scope === "word") {
+        /* Keep strictly a crisp single word/short synonym without extraneous trailing punctuation */
+        out = out.split(/\r?\n/)[0].trim();
+        const hadEndPunct = /[.,!?;:]$/.test(originalSelected);
+        if (!hadEndPunct) {
+          out = out.replace(/[.,!?;:…]+$/g, "");
+        }
+        out = out.replace(/^["'«»„“”`.,!?;:\s]+/, "").trim();
+        if (mode === "fans-creo") {
+          out = stripFansCreoStalkerWords(stripFansCreoBabe(out.replace(/\bfucking\b/gi, "fcking").replace(/\bfuck\b/gi, "fck")));
+        }
+        if (mode === "reddit") {
+          out = out.replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, "").trim();
+        }
+        out = preserveCaseReplace(originalSelected, out);
+        out = capitalizeModelNames(out);
+        return out.trim();
+      }
+
+      /* Line or paragraph cleanup */
+      if (scope === "line") {
+        out = out.replace(/\r?\n+/g, " ").replace(/[ \t]{2,}/g, " ").trim();
+      } else {
+        out = out.replace(/\r\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+      }
+
+      out = enforceFirstPersonMy(fixEnglishOrCommas(out), mode);
+      if (mode === "fans-creo") {
+        out = out.replace(/\bfucking\b/gi, "fcking").replace(/\bfuck\b/gi, "fck");
+        out = stripFansCreoStalkerWords(stripFansCreoBabe(out));
+        const hasClock = /\b\d{1,2}(?::\d{2})?\s*(?:am|pm)\b/i.test(originalSelected);
+        out = replaceDigitsWithWords(out, hasClock);
+      }
+      if (mode === "reddit") {
+        out = out
+          .replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, "")
+          .replace(/[ \t]{2,}/g, " ")
+          .replace(/[ \t]+\n/g, "\n")
+          .trim();
+      } else {
+        out = out
+          .replace(/([^\s.…])[.…]+(\s*)(?=[\p{Extended_Pictographic}\u2661\u2665])/gu, "$1 ")
+          .replace(/([\p{Extended_Pictographic}\u2661\u2665](?:\uFE0F|[\u{1F3FB}-\u{1F3FF}]|\u200D[\p{Extended_Pictographic}]\uFE0F?)*)[ \t]*[.…]+/gu, "$1");
+        out = capTotalEmojis(out, scope === "paragraph" ? 3 : 2);
+      }
+
+      /* Preserve uppercase style if the original selected line was ALL CAPS (e.g. aggressive line 1) */
+      const origLetters = originalSelected.replace(/[^a-zA-Z]/g, "");
+      if (origLetters.length >= 2 && origLetters === origLetters.toUpperCase()) {
+        out = out.toUpperCase();
+      } else if (allLowercase) {
+        out = applyLowercasePreservingNames(out, isFirstLineAggressive);
+      } else {
+        out = capitalizeModelNames(out);
+      }
+
+      return out.trim();
+    }
+
+    function hideMagicPopup(force = false) {
+      if (isMagicRunning && !force) return;
+      magicActiveSel = null;
+      if (magicPopupBtn) {
+        magicPopupBtn.classList.remove("is-visible");
+      }
+    }
+
+    function ensureMagicMirror() {
+      if (magicMirrorEl) return magicMirrorEl;
+      const div = document.createElement("div");
+      div.setAttribute("aria-hidden", "true");
+      div.style.position = "fixed";
+      div.style.left = "-9999px";
+      div.style.top = "0";
+      div.style.visibility = "hidden";
+      div.style.pointerEvents = "none";
+      div.style.whiteSpace = "pre-wrap";
+      div.style.wordWrap = "break-word";
+      div.style.wordBreak = "break-word";
+      div.style.overflow = "hidden";
+      document.body.appendChild(div);
+      magicMirrorEl = div;
+      return div;
+    }
+
+    function positionMagicPopup(editor, start, end) {
+      if (!magicPopupBtn || !editor) return;
+      const mirror = ensureMagicMirror();
+      const cs = getComputedStyle(editor);
+      const editorRect = editor.getBoundingClientRect();
+
+      mirror.style.width = `${editorRect.width}px`;
+      mirror.style.fontFamily = cs.fontFamily;
+      mirror.style.fontSize = cs.fontSize;
+      mirror.style.fontWeight = cs.fontWeight;
+      mirror.style.fontStyle = cs.fontStyle;
+      mirror.style.lineHeight = cs.lineHeight;
+      mirror.style.letterSpacing = cs.letterSpacing;
+      mirror.style.wordSpacing = cs.wordSpacing;
+      mirror.style.padding = cs.padding;
+      mirror.style.boxSizing = cs.boxSizing;
+
+      const text = editor.value || "";
+      mirror.textContent = "";
+      mirror.appendChild(document.createTextNode(text.slice(0, start)));
+      const mark = document.createElement("span");
+      mark.textContent = text.slice(start, end) || "\u200b";
+      mirror.appendChild(mark);
+      mirror.appendChild(document.createTextNode(text.slice(end)));
+
+      const mirrorRect = mirror.getBoundingClientRect();
+      const rects = mark.getClientRects();
+      const targetRect = rects.length > 0 ? rects[0] : mark.getBoundingClientRect();
+
+      let x = editorRect.left + (targetRect.left - mirrorRect.left) + (targetRect.width / 2);
+      let y = editorRect.top + (targetRect.top - mirrorRect.top) - editor.scrollTop - 38;
+
+      x = Math.max(24, Math.min(window.innerWidth - 24, x));
+      y = Math.max(12, Math.min(window.innerHeight - 44, y));
+
+      magicPopupBtn.style.left = `${Math.round(x)}px`;
+      magicPopupBtn.style.top = `${Math.round(y)}px`;
+    }
+
+    function updateMagicPopupFromSelection(expandToLineIfEmpty = false) {
+      if (isGenerating || isMagicRunning || activeResultEditor.readOnly) {
+        hideMagicPopup();
+        return;
+      }
+      const text = activeResultEditor.value || "";
+      if (!text.trim()) {
+        hideMagicPopup();
+        return;
+      }
+      const norm = normalizeSelectionRange(
+        text,
+        activeResultEditor.selectionStart,
+        activeResultEditor.selectionEnd,
+        expandToLineIfEmpty
+      );
+      if (!norm) {
+        hideMagicPopup();
+        return;
+      }
+      /* Snap trimmed/expanded range cleanly in editor */
+      if (norm.start !== activeResultEditor.selectionStart || norm.end !== activeResultEditor.selectionEnd) {
+        activeResultEditor.setSelectionRange(norm.start, norm.end);
+      }
+      magicActiveSel = norm;
+      const scopeLabels = {
+        word: "magic: підібрати синонім",
+        line: "magic: переробити рядок під тему",
+        paragraph: "magic: переробити абзац"
+      };
+      magicPopupBtn.title = scopeLabels[norm.scope] || "magic: переробити";
+      positionMagicPopup(activeResultEditor, norm.start, norm.end);
+      magicPopupBtn.classList.add("is-visible");
+    }
+
+    async function runMagicRewrite() {
+      if (isMagicRunning || isGenerating || !magicActiveSel) return;
+      if (!sessionKey) {
+        hideMagicPopup(true);
+        showAuth();
+        return;
+      }
+
+      const sel = { ...magicActiveSel };
+      const fullText = activeResultEditor.value || "";
+      if (sel.end > fullText.length || fullText.slice(sel.start, sel.end) !== sel.text) {
+        hideMagicPopup(true);
+        return;
+      }
+
+      const mode = activeGenMode === "twitter" || activeGenMode === "reddit" || activeGenMode === "fans-creo"
+        ? activeGenMode
+        : "fans-creo";
+      const st = getCurrentState();
+      const curItem = st.history[st.activeIdx];
+      const topic = (st.lastPrompt || promptInput.value || "").trim();
+      const makeShorter = sel.scope !== "word" && Math.random() < 0.55;
+      const slotKey = `${mode}:${sel.scope}:${sel.start}`;
+      const prevVariants = magicRecentBySlot.get(slotKey) || [];
+      const avoidList = [...new Set([sel.text, ...prevVariants])].slice(-4);
+
+      const complianceLine = mode === "fans-creo"
+        ? 'Platform rules (Fans Creo): use "fck"/"fcking", ZERO violence words, ZERO "babe"/"baby", ZERO "stalker"/"stalking"/"spying", NO commas before "or", ALWAYS "my"/"me" (never "unlock that"/"taste that"), ZERO markdown asterisks (** or *), keep any 1)/2)/3) or 7am/8pm labels intact.'
+        : mode === "reddit"
+          ? 'Platform rules (Reddit): STRICTLY ZERO emojis, simple blunt everyday English, NO commas before "or", ZERO markdown asterisks (** or *).'
+          : 'Platform rules (Twitter): simple everyday American English, NO commas before "or", ALWAYS "my"/"me", ZERO markdown asterisks (** or *).';
+
+      let taskSpec = "";
+      let maxTokens = 95;
+      if (sel.scope === "word") {
+        maxTokens = 24;
+        taskSpec = `SCOPE = SINGLE WORD SYNONYM:
+Replace ONLY the highlighted word "${sel.text}" with ONE fresh, natural everyday-English synonym (same part of speech, same slang level, fitting naturally in this exact sentence).
+Output ONLY the single replacement word — NO quotes, NO punctuation, NO asterisks, NO explanation.`;
+      } else if (sel.scope === "line") {
+        maxTokens = 95;
+        taskSpec = `SCOPE = SINGLE LINE LIGHT REWORK:
+Lightly rework ONLY the highlighted line into a slightly fresh alternative wording tied to the caption's theme using everyday synonyms${makeShorter ? " — make it a little shorter, tighter, and punchier" : ""}.
+Keep the same core meaning, perspective (I/my = model, you/your = fan), slang level, and any starting prefix (like 1), A), Before:, After:, 7am:, POV:).
+Output ONLY the reworked single line — NO quotes, NO asterisks, NO extra lines or commentary.`;
+      } else {
+        maxTokens = 185;
+        taskSpec = `SCOPE = PARAGRAPH LIGHT REWORK:
+Lightly rework ONLY the highlighted multi-line block using fresh everyday synonyms and slightly sharper wording${makeShorter ? " — tighten phrases randomly to be slightly shorter and punchier" : ""}.
+Keep the same plot, line structure, perspective (I/my = model, you/your = fan), and slang level.
+Output ONLY the reworked block — NO quotes, NO asterisks, NO explanations.`;
+      }
+
+      const magicSystemPrompt = `You are a surgical inline micro-editor for adult social captions (${PLATFORM_LABELS[mode]}).
+Your job is ONLY light, natural reworking with everyday American English synonyms — NEVER poetic, NEVER weird niche words, NEVER Markdown asterisks (**text** / *text*), NEVER add extra commentary.
+${complianceLine}`;
+
+      const markedCaption =
+        fullText.slice(0, sel.start) +
+        "<<<SELECTED>>>" +
+        sel.text +
+        "<<<END>>>" +
+        fullText.slice(sel.end);
+
+      const magicUserPrompt = `${topic ? `Caption theme: ${topic}\n\n` : ""}Full caption (only edit what is between <<<SELECTED>>> and <<<END>>>):
+${markedCaption}
+
+${taskSpec}
+Do NOT repeat any of these previous wordings: ${avoidList.map((v) => `"${v}"`).join(", ")}`;
+
+      isMagicRunning = true;
+      magicPopupBtn.classList.add("is-loading");
+      genErr.classList.add("hidden");
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 18000);
+
+      try {
+        const res = await fetch(OPENROUTER_URL, {
+          method: "POST",
+          signal: controller.signal,
+          headers: {
+            "Authorization": `Bearer ${sessionKey}`,
+            "Content-Type": "application/json",
+            "HTTP-Referer": window.location.href,
+            "X-Title": "FLAIR LETT"
+          },
+          body: JSON.stringify({
+            model: MODEL_ID,
+            stream: false,
+            max_tokens: maxTokens,
+            temperature: 0.72,
+            top_p: 0.9,
+            presence_penalty: 0.15,
+            messages: [
+              { role: "system", content: magicSystemPrompt },
+              { role: "user", content: magicUserPrompt }
+            ]
+          })
+        });
+
+        clearTimeout(timeoutId);
+
+        if (res.status === 401) {
+          clearPersistentAuth();
+          hideMagicPopup(true);
+          showAuth("невірний ключ (401) — введіть актуальний KEY");
+          return;
+        }
+        if (res.status === 402) throw new Error("недостатньо балансу на ключі (402)");
+        if (res.status === 429 || res.status === 503) throw new Error(`тимчасове перевантаження (${res.status}) — спробуй ще раз`);
+        if (!res.ok) throw new Error(`помилка сервера (${res.status})`);
+
+        const data = await res.json();
+        const rawOut = data?.choices?.[0]?.message?.content || "";
+        const isFirstLineAgg = Boolean(curItem && curItem.preserveFirstLineCaps) && !fullText.slice(0, sel.start).includes("\n");
+        const replacement = cleanMagicReplacement(rawOut, sel.text, sel.scope, mode, isFirstLineAgg);
+
+        if (!replacement) throw new Error("не вдалося підібрати варіант — спробуй ще раз");
+
+        /* Apply surgical in-place replacement (supports native Cmd+Z undo when browser allows execCommand) */
+        activeResultEditor.focus();
+        activeResultEditor.setSelectionRange(sel.start, sel.end);
+        let replacedViaExec = false;
+        try {
+          replacedViaExec = document.execCommand("insertText", false, replacement);
+        } catch {}
+        if (!replacedViaExec) {
+          activeResultEditor.setRangeText(replacement, sel.start, sel.end, "select");
+        }
+        const newEnd = sel.start + replacement.length;
+        activeResultEditor.setSelectionRange(sel.start, newEnd);
+        autoResizeEditor(activeResultEditor);
+        syncEditedText();
+        if (curItem) {
+          curItem.rawText = activeResultEditor.value.trim();
+        }
+
+        const updatedPrev = [...prevVariants, sel.text, replacement].slice(-4);
+        magicRecentBySlot.set(slotKey, updatedPrev);
+
+        magicActiveSel = { start: sel.start, end: newEnd, scope: sel.scope, text: replacement };
+        positionMagicPopup(activeResultEditor, sel.start, newEnd);
+        magicPopupBtn.classList.add("is-visible");
+      } catch (err) {
+        clearTimeout(timeoutId);
+        genErr.textContent = err.name === "AbortError" ? "таймаут magic — спробуй ще раз" : (err.message || "помилка magic");
+        genErr.classList.remove("hidden");
+      } finally {
+        isMagicRunning = false;
+        magicPopupBtn.classList.remove("is-loading");
+      }
+    }
+
+    if (magicPopupBtn) {
+      magicPopupBtn.addEventListener("mousedown", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+      });
+      magicPopupBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        runMagicRewrite();
+      });
+    }
+
+    activeResultEditor.addEventListener("dblclick", () => {
+      requestAnimationFrame(() => updateMagicPopupFromSelection(true));
+    });
+
+    activeResultEditor.addEventListener("mouseup", () => {
+      requestAnimationFrame(() => updateMagicPopupFromSelection(false));
+    });
+
+    activeResultEditor.addEventListener("keyup", (e) => {
+      if (e.key === "Escape") {
+        hideMagicPopup();
+        return;
+      }
+      if (e.shiftKey || e.key === "ArrowLeft" || e.key === "ArrowRight" || e.key === "ArrowUp" || e.key === "ArrowDown") {
+        updateMagicPopupFromSelection(false);
+      } else {
+        hideMagicPopup();
+      }
+    });
+
+    document.addEventListener("mousedown", (e) => {
+      if (!magicPopupBtn || !magicPopupBtn.classList.contains("is-visible")) return;
+      if (e.target === magicPopupBtn || magicPopupBtn.contains(e.target)) return;
+      if (e.target === activeResultEditor) return;
+      hideMagicPopup();
+    });
+
+    window.addEventListener("scroll", () => {
+      if (magicActiveSel && magicPopupBtn && magicPopupBtn.classList.contains("is-visible")) {
+        positionMagicPopup(activeResultEditor, magicActiveSel.start, magicActiveSel.end);
+      }
+    }, true);
+
+    window.addEventListener("resize", () => {
+      if (magicActiveSel && magicPopupBtn && magicPopupBtn.classList.contains("is-visible")) {
+        positionMagicPopup(activeResultEditor, magicActiveSel.start, magicActiveSel.end);
+      }
+    });
+
     activeResultEditor.addEventListener("input", () => {
+      hideMagicPopup();
       autoResizeEditor(activeResultEditor);
       syncEditedText();
     });
 
     function renderStreaming(text, modelLabel) {
+      hideMagicPopup(true);
       const st = getCurrentState();
       outEmpty.classList.add("hidden");
       outActiveWrap.classList.remove("hidden");
@@ -3835,6 +4360,7 @@ would u fuck a shy neighbour like me?`
     }
 
     function renderHistoryView(flipDir = null) {
+      hideMagicPopup(true);
       const st = getCurrentState();
       outCount.textContent = "РЕЗУЛЬТАТ";
 
@@ -4141,7 +4667,7 @@ would u fuck a shy neighbour like me?`
           ? 'STRICT SLANG MODE = ON (100% SLANG — NEVER MIX): Write the ENTIRE caption in casual American texting slang & abbreviations consistently throughout (use "u", "ur", "u\'d", "rn", "fr", "ngl", "tbh", "wanna", "gonna", "ofc"). NEVER mix formal "you"/"your"/"you\'d" with "u"/"ur" inside this title!'
           : `STRICT SLANG MODE = OFF (100% ZERO TEXTING ABBREVIATIONS — NEVER MIX): Write the ENTIRE caption in clean, natural, full everyday English words ("you", "your", "you'd", "right now", "want to", "going to", "please") — STRICTLY FORBIDDEN abbreviations: "u", "ur", "u'd", "u're", "rn", "fr", "ngl", "tbh", "af", "wyd", "wanna", "gonna", "bcs", "ofc", "pls", "nah", "lowkey"!${useEmotionBurst ? " (ONLY allowed exception: the 1 natural vocal emotion expression requested below!)" : ""}`,
         'STRICT "MY / ME" OWNERSHIP: Every action and CTA is directly with ME (the model) — NEVER write "unlock that", "taste that", "lick that", "fck/fuck that", "that pussy", "that ass"! Always say "my" / "me" / "all of me".',
-        'STRICT ENGLISH PUNCTUATION: NEVER put a comma before "or" (write "my pussy or my mouth?" / "here or at home?" — NEVER "my pussy, or my mouth?").',
+        'STRICT ENGLISH PUNCTUATION & PLAIN TEXT: NEVER put a comma before "or" (write "my pussy or my mouth?" — NEVER "my pussy, or my mouth?"). NEVER wrap any word or line in asterisks (**text** or *text*)!',
         "STRICT ZERO AGE MENTIONS: NEVER write ANY age, age number, or age label anywhere in the title (NO 18, 19, 20, 21, 18yo, 20yo, years old, year-old, teen, barely legal, underage, etc.).",
         "STRICT: ZERO animal mentions or comparisons. If any family role appears, ALWAYS use 'step-' (stepmom, stepsis, stepbro, stepdad). NEVER put dots/periods directly before or after ANY emoji."
       ];
@@ -4684,7 +5210,7 @@ would u fuck a shy neighbour like me?`
     }
 
     function cleanFypCaption(rawText, slangMode = "clean") {
-      let out = String(rawText || "")
+      let out = stripMarkdownAsterisks(String(rawText || ""))
         .replace(/<think>[\s\S]*?<\/think>/gi, "")
         .replace(/<think>[\s\S]*$/gi, "")
         .replace(/#[a-z0-9_]+/gi, "")
@@ -5566,7 +6092,7 @@ The user enters keywords (in English, Russian, or Ukrainian) describing the mode
 
       const cleanPatchText = (s, isReplacement = false) => {
         if (!s) return "";
-        let res = String(s)
+        let res = stripMarkdownAsterisks(String(s))
           .replace(/[😈🍌🔥🦇🐱🐈🐾🕷🕊🦢🐇]/gu, "")
           .replace(/([^\s.…])[.…]+(\s*)(?=[\p{Extended_Pictographic}\u2661\u2665])/gu, "$1 ")
           .replace(/([\p{Extended_Pictographic}\u2661\u2665](?:\uFE0F|[\u{1F3FB}-\u{1F3FF}]|\u200D[\p{Extended_Pictographic}]\uFE0F?)*)[ \t]*[.…]+/gu, "$1");
