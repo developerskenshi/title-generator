@@ -192,6 +192,7 @@
     .brand-logo {
       width: 44px;
       height: 44px;
+      flex: 0 0 44px;
       object-fit: contain;
       display: block;
       filter: var(--logo-filter);
@@ -205,9 +206,79 @@
       display: inline-flex;
       align-items: center;
       min-height: 42px;
+      line-height: 1;
+    }
+    .brand-title-letters {
+      display: inline-flex;
+      align-items: center;
+    }
+    .brand-char {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: var(--char-w, auto);
+      height: 1.12em;
+      margin: 0;
+      cursor: default;
+      user-select: none;
+      transition:
+        width 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+        margin 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .brand-char:hover {
+      width: max(calc(var(--char-w, 0.7em) + 4px), 1.08em);
+      margin: 0 2px;
+    }
+    .brand-char:first-child:hover {
+      margin-left: 0;
+      margin-right: 3px;
+    }
+    .brand-glyph {
+      display: inline-block;
+      line-height: 1;
+      opacity: 1;
+      transform: scale(1) translateY(0);
+      transition:
+        opacity 0.16s ease,
+        transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
+      will-change: transform, opacity;
+    }
+    .brand-emoji {
+      position: absolute;
+      inset: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+      font-size: 0.78em;
+      font-weight: 400;
+      line-height: 1;
+      opacity: 0;
+      transform: scale(0.35) translateY(4px);
+      pointer-events: none;
+      transition:
+        opacity 0.18s ease,
+        transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+      will-change: transform, opacity;
+    }
+    .brand-char:hover .brand-glyph {
+      opacity: 0;
+      transform: scale(0.42) translateY(-4px);
+    }
+    .brand-char:hover .brand-emoji {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+    .brand-space {
+      display: inline-block;
+      width: 0.32em;
+      flex: 0 0 0.32em;
+      user-select: none;
     }
     .caret {
       display: inline-block;
+      flex: 0 0 1.5px;
       width: 1.5px;
       height: 27px;
       background: var(--text-soft);
@@ -1390,6 +1461,35 @@
       opacity: 0.45;
     }
 
+    /* ТЗ Placeholder Section (clean centered gray logo without Т + soon, no black box) */
+    .tz-section {
+      width: 100%;
+      min-height: 430px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      background: transparent;
+      border: none;
+      color: #7a7a7a;
+      user-select: none;
+    }
+    .tz-soon-logo {
+      width: 74px;
+      height: auto;
+      display: block;
+      opacity: 0.78;
+    }
+    .tz-soon-text {
+      font-family: "Benzin", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      color: #7a7a7a;
+      opacity: 0.78;
+    }
+
     /* Mini-Site Tool Drawers (emoji / fonts) */
     .tool-section { margin-top: 26px; }
     .tool-bar {
@@ -1464,7 +1564,7 @@
           src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjk0OSIgaGVpZ2h0PSIzNDA1IiB2aWV3Qm94PSIwIDAgMjk0OSAzNDA1IiBmaWxsPSJub25lIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPgo8ZyBjbGlwLXBhdGg9InVybCgjY2xpcDBfNDkxNF83MzApIj4KPG1hc2sgaWQ9Im1hc2swXzQ5MTRfNzMwIiBzdHlsZT0ibWFzay10eXBlOmx1bWluYW5jZSIgbWFza1VuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeD0iNzUyIiB5PSIwIiB3aWR0aD0iMjE5NSIgaGVpZ2h0PSIxNjQ3Ij4KPHBhdGggZD0iTTc1Mi41OTggMEgyOTQ2LjU2VjE2NDYuMzJINzUyLjU5OFYwWiIgZmlsbD0id2hpdGUiLz4KPC9tYXNrPgo8ZyBtYXNrPSJ1cmwoI21hc2swXzQ5MTRfNzMwKSI+CjxtYXNrIGlkPSJtYXNrMV80OTE0XzczMCIgc3R5bGU9Im1hc2stdHlwZTpsdW1pbmFuY2UiIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9Ijc1MiIgeT0iMCIgd2lkdGg9IjIxOTUiIGhlaWdodD0iMTY0NyI+CjxwYXRoIGQ9Ik0yMjM0LjI3IDEyMzQuOTRMMjI0MS42NyAxMjM5LjE4TDI5NDYuNTcgMTY0Ni4xNVY4NTAuNDc0TDIyMTcuMzYgNDI5LjQ2NkgyMjE3LjMxTDE0NzMuNDMgMC4wMzkwNjI1TDc1Mi43NDIgNDE2LjA5NFYxMjExLjc3TDE0NzMuNDMgNzk1LjY5OEwyMjM0LjI3IDEyMzQuOTRaIiBmaWxsPSJ3aGl0ZSIvPgo8L21hc2s+CjxnIG1hc2s9InVybCgjbWFzazFfNDkxNF83MzApIj4KPHBhdGggZD0iTTIyMzQuMjcgMTIzNC45NEwyMjQxLjY3IDEyMzkuMThMMjk0Ni41NyAxNjQ2LjE1Vjg1MC40NzRMMjIxNy4zNiA0MjkuNDY2SDIyMTcuMzFMMTQ3My40MyAwLjAzOTA2MjVMNzUyLjc0MiA0MTYuMDk0VjEyMTEuNzdMMTQ3My40MyA3OTUuNjk4TDIyMzQuMjcgMTIzNC45NFoiIGZpbGw9ImJsYWNrIiBzdHJva2Utd2lkdGg9IjIyMy41MzkiIHN0cm9rZT0iYmxhY2siLz4KPC9nPgo8L2c+CjxtYXNrIGlkPSJtYXNrMl80OTE0XzczMCIgc3R5bGU9Im1hc2stdHlwZTpsdW1pbmFuY2UiIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9Ijc4NCIgeT0iMTMyMCIgd2lkdGg9IjIxNjMiIGhlaWdodD0iMjA4MyI+CjxwYXRoIGQ9Ik03ODQuMjQ2IDEzMjAuMjhIMjk0Ni41NlYzNDAyLjA0SDc4NC4yNDZWMTMyMC4yOFoiIGZpbGw9IndoaXRlIi8+CjwvbWFzaz4KPGcgbWFzaz0idXJsKCNtYXNrMl80OTE0XzczMCkiPgo8cGF0aCBkPSJNMjI0MS42NCAyMTYyLjgyTDE1MDUuMDkgMjU4OC4wMkwxNDg5LjI2IDI1OTcuMkw3ODQuMzQ4IDMwMDQuMTdMMTQ3My40MyAzNDAxLjk4TDIyMDkuOTggMjk3Ni43N0wyOTQ2LjU2IDI1NTEuNDZWMTcxOS4yNEwyMjU3LjQ2IDEzMjEuNDJWMjE1My42NEwyMjQxLjY0IDIxNjIuODJaIiBmaWxsPSJibGFjayIvPgo8L2c+CjxtYXNrIGlkPSJtYXNrM180OTE0XzczMCIgc3R5bGU9Im1hc2stdHlwZTpsdW1pbmFuY2UiIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjIyNTciIHk9IjEzMjAiIHdpZHRoPSI2OTAiIGhlaWdodD0iNDAwIj4KPHBhdGggZD0iTTIyNTcuNDYgMTMyMC4yOEgyOTQ2LjU2VjE3MTkuMzJIMjI1Ny40NlYxMzIwLjI4WiIgZmlsbD0id2hpdGUiLz4KPC9tYXNrPgo8ZyBtYXNrPSJ1cmwoI21hc2szXzQ5MTRfNzMwKSI+CjxwYXRoIGQ9Ik0yOTQ2LjU2IDE3MTkuMjhMMjI1Ny40NyAxMzIxLjQyVjEzMjEuNDVMMjk0Ni41NiAxNzE5LjI4WiIgZmlsbD0iYmxhY2siLz4KPC9nPgo8bWFzayBpZD0ibWFzazRfNDkxNF83MzAiIHN0eWxlPSJtYXNrLXR5cGU6bHVtaW5hbmNlIiBtYXNrVW5pdHM9InVzZXJTcGFjZU9uVXNlIiB4PSIwIiB5PSI0NTEiIHdpZHRoPSIxNDExIiBoZWlnaHQ9IjI1MjEiPgo8cGF0aCBkPSJNMCA0NTEuMTEzSDE0MTAuN1YyOTcxLjE1SDBWNDUxLjExM1oiIGZpbGw9IndoaXRlIi8+CjwvbWFzaz4KPGcgbWFzaz0idXJsKCNtYXNrNF80OTE0XzczMCkiPgo8cGF0aCBkPSJNNjg5LjQyNCAxMzIxLjM3VjQ1Mi42NTRMMC4zMzU5MzggODUwLjQ3N1YyNTUxLjQ5TDcyMS4wOTIgMjk2Ny41NEwxMDc5LjkyIDI3NjAuMzdMMTQxMC4xNiAyNTY5LjczTDY4OS40MjQgMjE1My42M1YxMzIxLjM3WiIgZmlsbD0iYmxhY2siLz4KPC9nPgo8cGF0aCBkPSJNMTA3Ni4zIDE0NjUuMDRMODkxLjE2NSAxMTM2LjM0TDIxNDcgMTMyMy40TDEwNzYuMyAxNDY1LjA0Wk0yMTQ3IDEzMjMuNEwyMTM0LjI3IDE0NjYuOTVMMjEyMy44NiAxNjA5LjA1TDE3OTYuMzYgMTU4OC43NUwxODg5LjM4IDI0NTYuMzdMMTU3OS40NCAyNjAyLjM0TDE0MDcuNTMgMTUxMC41SDg1OUw4OTEuMTY1IDExMzYuMzRMMjE0NyAxMzIzLjRaIiBmaWxsPSJibGFjayIvPgo8L2c+CjxkZWZzPgo8Y2xpcFBhdGggaWQ9ImNsaXAwXzQ5MTRfNzMwIj4KPHJlY3Qgd2lkdGg9IjI5NDkiIGhlaWdodD0iMzQwNC42OCIgZmlsbD0id2hpdGUiLz4KPC9jbGlwUGF0aD4KPC9kZWZzPgo8L3N2Zz4K"
           alt="flair lett"
         />
-        <h1><span id="typedTitle"></span><span class="caret" aria-hidden="true"></span></h1>
+        <h1><span id="typedTitle" class="brand-title-letters" aria-label="flair lett"></span><span class="caret" aria-hidden="true"></span></h1>
       </div>
 
       <div class="header-actions">
@@ -1505,6 +1605,7 @@
       <button type="button" class="mode-pill" data-mode="reddit">reddit</button>
       <button type="button" class="mode-pill active" data-mode="fans-creo">fans creo</button>
       <button id="fypPill" type="button" class="mode-pill" data-mode="fyp">fyp</button>
+      <button id="tzPill" type="button" class="mode-pill" data-mode="tz">тз</button>
       <button id="emojiPill" type="button" class="mode-pill mode-secondary" data-mode="emoji">emoji</button>
       <button id="fontsPill" type="button" class="mode-pill mode-secondary" data-mode="fonts">fonts</button>
     </nav>
@@ -1677,6 +1778,49 @@
       </section>
     </div>
 
+    <!-- ТЗ Placeholder Section (gray company logo without Т + soon) -->
+    <section id="tzSection" class="tz-section hidden" aria-label="тз">
+      <svg class="tz-soon-logo" viewBox="0 0 2949 3405" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <g clip-path="url(#clip0_tz_logo)">
+          <mask id="mask0_tz_logo" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="752" y="0" width="2195" height="1647">
+            <path d="M752.598 0H2946.56V1646.32H752.598V0Z" fill="white"/>
+          </mask>
+          <g mask="url(#mask0_tz_logo)">
+            <mask id="mask1_tz_logo" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="752" y="0" width="2195" height="1647">
+              <path d="M2234.27 1234.94L2241.67 1239.18L2946.57 1646.15V850.474L2217.36 429.466H2217.31L1473.43 0.0390625L752.742 416.094V1211.77L1473.43 795.698L2234.27 1234.94Z" fill="white"/>
+            </mask>
+            <g mask="url(#mask1_tz_logo)">
+              <path d="M2234.27 1234.94L2241.67 1239.18L2946.57 1646.15V850.474L2217.36 429.466H2217.31L1473.43 0.0390625L752.742 416.094V1211.77L1473.43 795.698L2234.27 1234.94Z" fill="currentColor" stroke-width="223.539" stroke="currentColor"/>
+            </g>
+          </g>
+          <mask id="mask2_tz_logo" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="784" y="1320" width="2163" height="2083">
+            <path d="M784.246 1320.28H2946.56V3402.04H784.246V1320.28Z" fill="white"/>
+          </mask>
+          <g mask="url(#mask2_tz_logo)">
+            <path d="M2241.64 2162.82L1505.09 2588.02L1489.26 2597.2L784.348 3004.17L1473.43 3401.98L2209.98 2976.77L2946.56 2551.46V1719.24L2257.46 1321.42V2153.64L2241.64 2162.82Z" fill="currentColor"/>
+          </g>
+          <mask id="mask3_tz_logo" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="2257" y="1320" width="690" height="400">
+            <path d="M2257.46 1320.28H2946.56V1719.32H2257.46V1320.28Z" fill="white"/>
+          </mask>
+          <g mask="url(#mask3_tz_logo)">
+            <path d="M2946.56 1719.28L2257.47 1321.42V1321.45L2946.56 1719.28Z" fill="currentColor"/>
+          </g>
+          <mask id="mask4_tz_logo" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="451" width="1411" height="2521">
+            <path d="M0 451.113H1410.7V2971.15H0V451.113Z" fill="white"/>
+          </mask>
+          <g mask="url(#mask4_tz_logo)">
+            <path d="M689.424 1321.37V452.654L0.335938 850.477V2551.49L721.092 2967.54L1079.92 2760.37L1410.16 2569.73L689.424 2153.63V1321.37Z" fill="currentColor"/>
+          </g>
+        </g>
+        <defs>
+          <clipPath id="clip0_tz_logo">
+            <rect width="2949" height="3404.68" fill="white"/>
+          </clipPath>
+        </defs>
+      </svg>
+      <div class="tz-soon-text">soon</div>
+    </section>
+
     <!-- Title Analysis Mode Panel -->
     <section id="analysisPanel" class="analysis-panel hidden">
       <div id="analysisTitleLabel" class="field-label" style="margin-bottom:0;">АНАЛІЗ ТАЙТЛА FANS CREO</div>
@@ -1807,35 +1951,224 @@
     const POV_PREFIXES = ["POV:", "pov:", "Imagine:"];
 
     /* Real emoji & kaomoji sets fetched directly from https://emojidb.org/ (no banned 😈🍌🔥🦇, no animals, no dots around emojis) */
+    /* Concrete Object / Prop Emojis (triggered ~65% of the time when concrete items/activities appear in prompt) */
+    const OBJECT_PROP_EMOJIS = [
+      { keys: ["burger", "burgers", "cheeseburger", "бургер", "гамбургер", "бургери"], emojis: ["🍔"] },
+      { keys: ["donut", "donuts", "doughnut", "пончик", "пончики"], emojis: ["🍩"] },
+      { keys: ["coffee", "latte", "espresso", "cappuccino", "starbucks", "americano", "кофе", "кава", "латте", "старбакс", "капучино"], emojis: ["☕", "🧋"] },
+      { keys: ["yoga", "pilates", "stretching", "йога", "пилатес", "растяжка", "розтяжка"], emojis: ["🧘🏻‍♀️"] },
+      { keys: ["pizza", "пицца", "піца"], emojis: ["🍕"] },
+      { keys: ["icecream", "мороженое", "морозиво"], emojis: ["🍦"] },
+      { keys: ["strawberry", "strawberries", "клубника", "полуниця"], emojis: ["🍓"] },
+      { keys: ["cherry", "cherries", "вишня", "черешня"], emojis: ["🍒"] },
+      { keys: ["cake", "cupcake", "pastry", "торт", "кекс", "тістечко"], emojis: ["🍰", "🧁"] },
+      { keys: ["cookie", "cookies", "печенье", "печиво"], emojis: ["🍪"] },
+      { keys: ["lollipop", "candy", "леденец", "льодяник", "конфета", "цукерка"], emojis: ["🍭"] },
+      { keys: ["chocolate", "шоколад"], emojis: ["🍫"] },
+      { keys: ["milk", "молоко"], emojis: ["🥛"] },
+      { keys: ["tea", "matcha", "чай", "матча"], emojis: ["🍵"] },
+      { keys: ["wine", "champagne", "cocktail", "martini", "вино", "шампанское", "шампанське", "коктейль"], emojis: ["🍷", "🥂", "🍸"] },
+      { keys: ["sushi", "суши", "суші"], emojis: ["🍣"] },
+      { keys: ["taco", "тако"], emojis: ["🌮"] },
+      { keys: ["pancake", "pancakes", "блины", "млинці"], emojis: ["🥞"] },
+      { keys: ["car", "backseat", "tesla", "uber", "taxi", "машина", "машині", "машине", "тачка", "авто", "такси", "таксі"], emojis: ["🚗"] },
+      { keys: ["shower", "душ", "душі", "душе"], emojis: ["🚿"] },
+      { keys: ["bath", "bathtub", "jacuzzi", "ванна", "ванній", "ванной", "джакузи"], emojis: ["🛁"] },
+      { keys: ["gym", "workout", "dumbbell", "squat", "squats", "зал", "спортзал", "тренировка", "тренування"], emojis: ["🏋🏻‍♀️"] },
+      { keys: ["kitchen", "cooking", "cook", "breakfast", "dinner", "кухня", "кухні", "кухне", "сніданок", "завтрак"], emojis: ["🍳"] },
+      { keys: ["office", "laptop", "desk", "meeting", "офис", "офіс", "ноутбук", "робота", "работа"], emojis: ["💻"] },
+      { keys: ["book", "library", "study", "homework", "lecture", "книга", "библиотека", "бібліотека", "лекция", "пары"], emojis: ["📚"] },
+      { keys: ["game", "gaming", "gamer", "controller", "ps5", "xbox", "игра", "геймер", "плойка"], emojis: ["🎮"] },
+      { keys: ["headphones", "music", "playlist", "музыка", "музика", "наушники", "навушники"], emojis: ["🎧"] },
+      { keys: ["mirror", "зеркало", "дзеркало"], emojis: ["🪞"] },
+      { keys: ["heels", "каблуки", "підбори", "туфли", "туфлі"], emojis: ["👠"] },
+      { keys: ["bikini", "swimsuit", "бикини", "бікіні", "купальник"], emojis: ["👙"] },
+      { keys: ["beach", "ocean", "sea", "пляж", "море"], emojis: ["🏖️", "🌊"] },
+      { keys: ["hotel", "roomservice", "отель", "готель", "номер"], emojis: ["🏨", "🔑"] },
+      { keys: ["couch", "sofa", "диван", "дивані", "диване"], emojis: ["🛋️"] },
+      { keys: ["bed", "bedroom", "pillow", "кровать", "ліжко", "спальня"], emojis: ["🛏️"] },
+      { keys: ["glasses", "очки", "окуляри"], emojis: ["👓"] },
+      { keys: ["gift", "present", "birthday", "подарок", "подарунок"], emojis: ["🎁"] }
+    ];
+
+    /* New Year / Christmas emoji pool for "новорічний" format (mixed with working spicy emojis) */
+    const NEW_YEAR_EMOJIS_ALL = ["☃️", "🎄", "🧣", "🦌", "🎅🏻", "❆", "🎀", "🔔", "🎁"];
+    const NEW_YEAR_EMOJIS_SAFE = ["🎄", "🎁", "☃️", "🎅🏻", "🧣", "❆", "🎀", "🔔"];
+
+    /* Multi-emoji sex story combos (every 3rd caption on Fans Creo / Twitter, randomized & plot-matched) */
+    const SEX_EMOJI_COMBOS = {
+      sex: ["👉👌", "👉🏼👌🏼", "🍆💦", "🫦🥵"],
+      ass: ["🍑🫲🏼", "🍑💦", "🍑👀", "🫦🍑"],
+      pussy: ["🍑🫲🏼", "👉👌", "🫦💦", "🥵💦"],
+      oral: ["👅🍆", "👄🍆", "💦👅", "👄", "🫦👅"],
+      cum: ["💦👅", "🫦💦", "🥵💦", "💦🤤"],
+      boobs: ["🍒👅", "🥛🍒", "🍒💦", "👀🍒"]
+    };
+
+    function detectObjectPropEmoji(promptText, recentSet) {
+      const lower = String(promptText || "").toLowerCase();
+      const tokens = lower.replace(/[^\p{L}0-9\s]/gu, " ").split(/\s+/).filter(Boolean);
+      const tokenSet = new Set(tokens);
+      const hits = [];
+      for (const entry of OBJECT_PROP_EMOJIS) {
+        const matchedKey = entry.keys.find((k) => tokenSet.has(k) || (k.length >= 4 && tokens.some((t) => t.startsWith(k))));
+        if (matchedKey) {
+          const avail = entry.emojis.filter((e) => !recentSet.has(e));
+          const list = avail.length > 0 ? avail : entry.emojis;
+          const chosen = list[Math.floor(Math.random() * list.length)];
+          hits.push({ word: matchedKey, emoji: chosen });
+        }
+      }
+      if (hits.length === 0) return null;
+      return hits[Math.floor(Math.random() * hits.length)];
+    }
+
+    function pickSexEmojiCombosForPrompt(promptText) {
+      const lower = String(promptText || "").toLowerCase();
+      const buckets = [];
+      if (/(mouth|oral|blowjob|bj|suck|throat|lick|tongue|knees|рот|минет|мінет|губы|язык|колен)/i.test(lower)) {
+        buckets.push(...SEX_EMOJI_COMBOS.oral);
+      }
+      if (/(ass|booty|butt|behind|doggy|couch|bend|попа|жопа|дупа|сідниц|раком)/i.test(lower)) {
+        buckets.push(...SEX_EMOJI_COMBOS.ass);
+      }
+      if (/(boob|tit|chest|milk|latte|coffee|грудь|груди|сиськ|цицьк|молок)/i.test(lower)) {
+        buckets.push(...SEX_EMOJI_COMBOS.boobs);
+      }
+      if (/(cum|squirt|wet|cream|finish|конч|сквирт|мокр)/i.test(lower)) {
+        buckets.push(...SEX_EMOJI_COMBOS.cum);
+      }
+      if (/(pussy|киск|кіск|пис|піс)/i.test(lower)) {
+        buckets.push(...SEX_EMOJI_COMBOS.pussy);
+      }
+      const allCombos = [
+        ...SEX_EMOJI_COMBOS.sex,
+        ...SEX_EMOJI_COMBOS.ass,
+        ...SEX_EMOJI_COMBOS.oral,
+        ...SEX_EMOJI_COMBOS.cum
+      ];
+      const prioritized = [...new Set(buckets)];
+      const pool = [...new Set([...prioritized, ...allCombos])];
+      const rest = pool.filter((c) => !prioritized.includes(c)).sort(() => Math.random() - 0.5);
+      return [...prioritized.sort(() => Math.random() - 0.5), ...rest].slice(0, 4);
+    }
+
+    /* Unicode grapheme-aware emoji counting, capping (max 3), and minimum-2 reliability guarantee */
+    const EMOJI_GRAPHEME_RE = /\p{Extended_Pictographic}(?:\uFE0F|[\u{1F3FB}-\u{1F3FF}]|\u200D\p{Extended_Pictographic}(?:\uFE0F|[\u{1F3FB}-\u{1F3FF}])*)*/gu;
+
+    function countPictographicEmojis(text) {
+      return (String(text || "").match(EMOJI_GRAPHEME_RE) || []).length;
+    }
+
+    function capTotalEmojis(text, maxCount = 3) {
+      let seen = 0;
+      return String(text || "")
+        .replace(EMOJI_GRAPHEME_RE, (m) => {
+          seen++;
+          return seen <= maxCount ? m : "";
+        })
+        .replace(/[ \t]{2,}/g, " ")
+        .replace(/[ \t]+\n/g, "\n");
+    }
+
+    function ensureMinEmojis(text, fallbackPool = [], minCount = 2, maxCount = 3) {
+      const str = String(text || "").trim();
+      if (!str) return str;
+      const existing = str.match(EMOJI_GRAPHEME_RE) || [];
+      if (existing.length >= minCount) return str;
+
+      const existingSet = new Set(existing);
+      const isSingleStd = (s) => {
+        const parts = String(s || "").match(EMOJI_GRAPHEME_RE) || [];
+        return parts.length >= 1 && parts.length <= 2 && parts.join("") === String(s || "").trim();
+      };
+
+      const defaultSafe = ["🥵", "🫦", "💦", "💋", "🤭", "👀", "🍑", "🍒", "🥰", "🫣"];
+      const candidates = [...fallbackPool, ...defaultSafe].filter((e) => {
+        if (!isSingleStd(e)) return false;
+        const parts = e.match(EMOJI_GRAPHEME_RE) || [];
+        return !parts.some((p) => existingSet.has(p));
+      });
+
+      let currentCount = existing.length;
+      const toInsert = [];
+      for (const cand of candidates) {
+        if (currentCount >= minCount) break;
+        const candParts = cand.match(EMOJI_GRAPHEME_RE) || [];
+        if (currentCount + candParts.length <= maxCount) {
+          toInsert.push(cand);
+          candParts.forEach((p) => existingSet.add(p));
+          currentCount += candParts.length;
+        }
+      }
+      if (toInsert.length === 0) return str;
+
+      const lines = str.split("\n");
+      const eligible = [];
+      for (let i = 0; i < lines.length; i++) {
+        const ln = lines[i].trim();
+        if (!ln) continue;
+        if (/(?:\.\.|…)\s*$/.test(ln)) continue;
+        if (/^(?:[A-Da-d]|[1-4])\)\s/.test(ln)) continue;
+        if (!EMOJI_GRAPHEME_RE.test(ln)) {
+          eligible.push(i);
+        }
+        EMOJI_GRAPHEME_RE.lastIndex = 0;
+      }
+
+      if (eligible.length === 0) {
+        for (let i = lines.length - 1; i >= 0; i--) {
+          if (lines[i].trim() && !/(?:\.\.|…)\s*$/.test(lines[i].trim())) {
+            eligible.push(i);
+            break;
+          }
+        }
+      }
+      if (eligible.length === 0) return str;
+
+      for (let k = 0; k < toInsert.length; k++) {
+        const lineIdx = eligible[k % eligible.length];
+        lines[lineIdx] = lines[lineIdx].replace(/([^.])\.\s*$/, "$1").trimEnd() + " " + toInsert[k];
+      }
+      return lines.join("\n");
+    }
+
     const EMOJIDB_REAL = {
-      ass: ["🍑", "(‿ˠ‿)", "🫱(‿¤‿)🫲", "( ㅅ )", "(‿∣‿) 🖐️", "（ ͜.人 ͜.）", "( ‿ 人 ‿ )", "🤤", "👀", "💦", "🫦", "🫣"],
-      boobs: ["（ ͜.人 ͜.）", "( ๏ 人 ๏ )", "（ ͜•人 ͜•）", "( ͜.人 ͜.)🥛", "【 ͜.人 ͜.】", "b( • )( • )bies", "( . 人 . )", "🍒", "💦", "🫦", "🥵", "👅"],
-      pussy: ["({})", "({})👅", "(‿({})‿)", "（ ͜.人 ͜.）", "(≬)", "💦", "👄", "🍒", "🩷", "🥵", "🫦", "🤤", "🤭"],
-      shower: ["🚿", "🛁", "🫧", "🧖🏻‍♀️", "🧼", "🧴", "💦", "🪞", "⋆｡˚", "💧", "🥵", "🫣"],
-      horny: ["🥵", "🤭", "🤤", "🫦", "😏", "💦", "😩", "❤️", "🥰", "😳👉👈", "🙈", "(⸝⸝ ♡﹏♡⸝⸝)", "💋", "👀"],
+      ass: ["🍑", "🤤", "👀", "💦", "🫦", "🫣", "🥵", "💋", "(‿ˠ‿)", "🫱(‿¤‿)🫲"],
+      boobs: ["🍒", "💦", "🫦", "🥵", "👅", "👀", "🥛", "🤤", "💋", "（ ͜.人 ͜.）"],
+      pussy: ["💦", "👄", "🍒", "🩷", "🥵", "🫦", "🤤", "🤭", "🫣", "💋", "({})"],
+      shower: ["🚿", "🛁", "🫧", "🧖🏻‍♀️", "🧼", "🧴", "💦", "🪞", "💧", "🥵", "🫣"],
+      horny: ["🥵", "🤭", "🤤", "🫦", "😏", "💦", "😩", "❤️", "🥰", "🙈", "💋", "👀", "😳👉👈"],
       wet: ["💦", "💧", "🥵", "😏", "🍑", "👅", "💖", "🤭", "👀", "😘", "🫦", "💋", "🤤", "😋", "🍒", "🌊"],
-      feet: ["👣", "🦶🏻", "🦶", "🦶🏼", "😋🦶", "👠", "🧦", "💅🏻", "🎀", "👀", "👅", "🤍"],
-      goth: ["♱", "🖤", "⛧", "🕸️", "☠︎︎", "🥀", "🕯️", "⛓️", "🩸", "🌙", "🫦", "💦"],
-      bride: ["💍", "👰🏻‍♀️", "🤍", "💐", "🥂", "♡", "🎀", "✨", "💋", "🍾", "🫣"],
-      hotel: ["🏨", "🛎️", "🛏️", "🏩", "🛌🏻", "🧳", "🍸", "✨", "🚪", "🔑", "🥂", "🤭", "🤫"],
-      car: ["🚗", "🚘", "🏎️💨", "🚗💨", "🌃", "🌙", "🚙", "⚡︎", "🔑", "🤫", "🥵", "💦"],
+      feet: ["👣", "🦶🏻", "🦶", "🦶🏼", "👠", "🧦", "💅🏻", "🎀", "👀", "👅", "🤍", "😋"],
+      goth: ["🖤", "🥀", "🕯️", "⛓️", "🌙", "🫦", "💦", "🥵", "👀"],
+      bride: ["💍", "👰🏻‍♀️", "🤍", "💐", "🥂", "🎀", "✨", "💋", "🍾", "🫣", "🥰"],
+      hotel: ["🏨", "🛎️", "🛏️", "🏩", "🛌🏻", "🍸", "✨", "🚪", "🔑", "🥂", "🤭", "🤫"],
+      car: ["🚗", "🚘", "🌃", "🌙", "🚙", "🔑", "🤫", "🥵", "💦", "🫦", "👀"],
       mouth: ["👄", "🫦", "👅", "💋", "🤤", "😋", "💦", "🥵", "🤭", "🫣"],
-      bed: ["🛏️", "🛌🏻", "💤", "🌙", "🧸", "🛋️", "😴", "🫦", "💦", "🥵", "🤭"],
-      lingerie: ["👙", "🩱", "🎀", "🫦", "🍒", "💋", "🍷", "🍓", "👗", "👠", "🍑", "🥵", "🩲", "（ ͜.人 ͜.）"],
-      gym: ["🏋🏻‍♀️", "💪🏼", "🎧", "⚡︎", "🫀", "🤍", "❤️‍🔥", "💦", "🥵", "🍑", "👀"],
-      office: ["🏢", "💼", "👩🏻‍💻", "💻", "📌", "📝", "👔", "☕︎", "🤫", "🤭", "🫦", "👀"],
-      bikini: ["👙", "🩱", "🍉", "☀️", "🐚", "🫧", "🌴", "🌺", "🍍", "🌸", "（ ͜.人 ͜.）", "💦", "🍑"],
-      maid: ["🧹", "🎀", "🧼", "🫧", "🧺", "🛎️", "☕", "🍰", "୨♡୧", "🤭", "💦", "🫦"],
-      kiss: ["💋", "😘", "♡", "( ˶˘ ³˘)♡", "( ˘ ³˘)", "‹𝟹", "♡(˃͈ ˂͈ )", "🫦", "💗", "🥰"],
-      cute: ["♡", "❤︎", "🎀", "❀", "🪽", "(˶˃ ᵕ ˂˶)", "୨ᰔ୧", "🍓", "🧁", "🫧", "🩷", "🥰", "😇"],
-      night: ["🌙", "🌃", "✨", "💫", "🌌", "🌒", "⏾", "🤫", "🫦", "💦", "🖤"],
+      bed: ["🛏️", "🛌🏻", "💤", "🌙", "🧸", "🛋️", "🫦", "💦", "🥵", "🤭", "👀"],
+      lingerie: ["👙", "🩱", "🎀", "🫦", "🍒", "💋", "🍷", "🍓", "👗", "👠", "🍑", "🥵", "🩲"],
+      gym: ["🏋🏻‍♀️", "💪🏼", "🎧", "🤍", "❤️‍🔥", "💦", "🥵", "🍑", "👀", "🫦"],
+      office: ["🏢", "💼", "👩🏻‍💻", "💻", "📌", "📝", "👔", "🤫", "🤭", "🫦", "👀"],
+      bikini: ["👙", "🩱", "🍉", "☀️", "🐚", "🫧", "🌴", "🌺", "🌸", "💦", "🍑", "🥵"],
+      maid: ["🧹", "🎀", "🧼", "🫧", "🧺", "🛎️", "☕", "🍰", "🤭", "💦", "🫦"],
+      kiss: ["💋", "😘", "🫦", "💗", "🥰", "💖", "🤭", "🫣", "❤️", "✨"],
+      cute: ["🎀", "🍓", "🧁", "🫧", "🩷", "🥰", "😇", "🤍", "💖", "🤭", "💋"],
+      night: ["🌙", "🌃", "✨", "💫", "🌌", "🤫", "🫦", "💦", "🖤", "🥵"],
       neighbour: ["🏠", "🏡", "🚪", "🏢", "🤭", "🤫", "👀", "🫦", "💦", "🥵", "🔑", "🌙"],
-      petite: ["🎀", "🍓", "🧸", "🤏", "‹𝟹", "✧", "♡", "🤭", "🩷", "🫦", "🫣"],
+      petite: ["🎀", "🍓", "🧸", "🤏", "🤭", "🩷", "🫦", "🫣", "💋", "🥵"],
       coffee: ["☕", "🧋", "🥛", "🍒", "💦", "🫦", "🥵", "👅", "🫣", "🤭"],
-      college: ["📚", "📝", "✏️", "🍑", "💦", "🫦", "🥵", "🤫", "🤭", "👀"]
+      college: ["📚", "📝", "✏️", "🍑", "💦", "🫦", "🥵", "🤫", "🤭", "👀"],
+      food: ["🍔", "🍩", "🍕", "🍦", "🍓", "🍒", "🍰", "🍭", "👅", "💦", "🫦", "🤤"],
+      yoga: ["🧘🏻‍♀️", "🍑", "💦", "🥵", "🫦", "👀", "🤍", "🤭"],
+      newyear: ["🎄", "🎁", "☃️", "🎅🏻", "🧣", "🦌", "🎀", "🔔", "❆", "🥵", "🫦", "💦"]
     };
 
     const EMOJI_SYNONYMS = {
+      burger: "food", donut: "food", doughnut: "food", pizza: "food", cake: "food", cupcake: "food", cookie: "food", candy: "food", lollipop: "food", icecream: "food",
+      бургер: "food", пончик: "food", пицца: "food", піца: "food", торт: "food", мороженое: "food", морозиво: "food", клубника: "food", полуниця: "food",
+      pilates: "yoga", stretching: "yoga", растяжка: "yoga", розтяжка: "yoga", йога: "yoga",
+      christmas: "newyear", xmas: "newyear", santa: "newyear", holiday: "newyear", winter: "newyear", елка: "newyear", ялинка: "newyear", різдво: "newyear", рождество: "newyear",
       tits: "boobs", boobies: "boobs", chest: "boobs", milk: "boobs", bra: "lingerie",
       butt: "ass", booty: "ass", cheeks: "ass", spank: "ass", doggy: "ass",
       foot: "feet", toes: "feet", heels: "feet", socks: "feet",
@@ -1844,7 +2177,7 @@
       wedding: "bride", marry: "bride", dress: "bride",
       room: "hotel", motel: "hotel", vacation: "hotel",
       colleague: "office", boss: "office", work: "office", secretary: "office",
-      workout: "gym", fitness: "gym", yoga: "gym",
+      workout: "gym", fitness: "gym",
       pool: "bikini", beach: "bikini", summer: "bikini",
       panties: "lingerie", lace: "lingerie", strip: "lingerie",
       sleep: "bed", morning: "bed", pillow: "bed",
@@ -1868,7 +2201,7 @@
       рот: "mouth", минет: "mouth", мінет: "mouth", губы: "mouth", язык: "mouth",
       кровать: "bed", ліжко: "bed", спальня: "bed", утро: "bed", ранок: "bed",
       белье: "lingerie", білизна: "lingerie", трусики: "lingerie", кружево: "lingerie",
-      зал: "gym", спортзал: "gym", фитнес: "gym", йога: "gym",
+      зал: "gym", спортзал: "gym", фитнес: "gym",
       офис: "office", офіс: "office", босс: "office", работа: "office",
       бикини: "bikini", бікіні: "bikini", пляж: "bikini", бассейн: "bikini",
       горничная: "maid", покоївка: "maid",
@@ -1883,46 +2216,58 @@
         { value: "auto", label: "авто" },
         { value: "interactive-ab", label: "інтерактив a/b" },
         { value: "interactive-12", label: "інтерактив 1/2" },
-        { value: "pov", label: "pov:" }
+        { value: "pov", label: "pov:" },
+        { value: "before-after", label: "до/після" },
+        { value: "day-with-me", label: "день зі мною" },
+        { value: "new-year", label: "новорічний" },
+        { value: "stalker", label: "сталкер" }
       ],
       "twitter": [
         { value: "auto", label: "авто" },
         { value: "interactive-ab", label: "інтерактив a/b" },
         { value: "interactive-12", label: "інтерактив 1/2" },
-        { value: "pov", label: "pov:" }
+        { value: "pov", label: "pov:" },
+        { value: "before-after", label: "до/після" },
+        { value: "day-with-me", label: "день зі мною" },
+        { value: "new-year", label: "новорічний" },
+        { value: "stalker", label: "сталкер" }
       ],
       "reddit": [
         { value: "auto", label: "авто" },
         { value: "interactive-ab", label: "інтерактив a/b" },
         { value: "interactive-12", label: "інтерактив 1/2" },
-        { value: "pov", label: "pov:" }
+        { value: "pov", label: "pov:" },
+        { value: "before-after", label: "до/після" },
+        { value: "day-with-me", label: "день зі мною" },
+        { value: "new-year", label: "новорічний" },
+        { value: "stalker", label: "сталкер" }
       ]
     };
 
-    /* Platform-aware CTA options (on Reddit, "вимкнено" is FIRST & default!) */
+    /* Platform-aware CTA tone options — "агресивний" is 1st immediately after "авто" (on Reddit, "вимкнено" stays default first!) */
     const CTA_OPTIONS = {
       "fans-creo": [
         { value: "auto", label: "авто" },
+        { value: "aggressive", label: "агресивний" },
         { value: "off", label: "вимкнено" },
         { value: "light", label: "легкий" },
         { value: "teasing", label: "тізінг" },
-        { value: "aggressive", label: "агресивний" },
         { value: "reverse", label: "реверсійний" }
       ],
       "twitter": [
         { value: "auto", label: "авто" },
+        { value: "aggressive", label: "агресивний" },
         { value: "off", label: "вимкнено" },
         { value: "light", label: "легкий" },
         { value: "teasing", label: "тізінг" },
-        { value: "aggressive", label: "агресивний" },
         { value: "reverse", label: "реверсійний" }
       ],
       "reddit": [
         { value: "off", label: "вимкнено" },
         { value: "auto", label: "авто" },
+        { value: "aggressive", label: "агресивний" },
         { value: "light", label: "легкий" },
         { value: "teasing", label: "тізінг" },
-        { value: "aggressive", label: "агресивний" },
         { value: "reverse", label: "реверсійний" }
       ]
     };
@@ -1961,12 +2306,12 @@
       superbait: 'BAIT STYLE = SUPER-BAIT (beginning or middle): High-tension bold trigger hook (vibe examples — invent fresh wording: "This will trigger you", "Unpopular for a reason", "Too real?", "I said what I said").'
     };
 
-    /* CTA (ЗАКЛИК) styles — ALWAYS at the END of the title, tailored to platform */
+    /* CTA (ЗАКЛИК) styles — strongly reshaped by ТОН ЗАКЛИКА */
     const CTA_INSTRUCTIONS = {
-      light: 'CTA STYLE = LIGHT (ALWAYS at the very END): Soft, casual, low-pressure closing call to action tailored to the platform (vibe examples — invent fresh wording: "if u want", "let me know", "curious to hear", "feel free", "unlock and enjoy").',
-      teasing: 'CTA STYLE = TEASING (ALWAYS at the very END): Playful, flirty sexting-tease closing call to action (not harsh/brutal) tailored to the platform (vibe examples — invent fresh wording: "i dare u", "bet u won\'t", "be brave", "don\'t be shy now", "prove u like me", "ur move", "surprise me", "come on").',
-      aggressive: 'CTA STYLE = AGGRESSIVE (ALWAYS at the very END): Maximally raw, dirty, explicit closing call to action tailored to the platform (vibe examples — invent fresh wording: "my pussy is waiting", "ur cock ready?", "u can fck me", "fill my pussy with cum in comments", "rt if u would fuck me", "unlock if u want cum in my holes").',
-      reverse: 'CTA STYLE = REVERSE PSYCHOLOGY (ALWAYS at the very END): Humorous reverse-psychology forbidden closing call to action tailored to the platform (vibe examples — invent fresh wording: "don\'t comment!!", "don\'t share plss", "ignore this", "don\'t open at work!!", "unlock videos only in bed!").'
+      light: 'CTA STYLE = LIGHT (ALWAYS at the very END): Warm, gentle, inviting low-pressure closing CTA tied directly to THIS plot and MY body — use a friendly nickname/role when fitting (vibe inspiration — invent fresh wording: "see all videos & pics, sweetie", "unlock message and enjoy all of me", "come check out the full scene if you want", "tell me what you think, handsome").',
+      teasing: 'CTA STYLE = TEASING (ALWAYS at the very END): Playful, coquettish, flirty sexting-dare CTA tied directly to THIS scene and MY body (not harsh/violent) — vary wording creatively (vibe inspiration: "bet you won\'t unlock and check out my wet pussy", "mwah cutie, get all pics+videos in post", "prove you can handle all of me", "unlock message if you\'re brave enough, nice neighbor").',
+      aggressive: 'CTA TONE = AGGRESSIVE ATTENTION-GRABBER (SCROLL-STOPPING FIRST LINE + HIGH-ENERGY CLOSER): The CORE essence of AGGRESSIVE mode is grabbing instant attention on LINE 1 using punchy ALL-CAPS callouts, bold expressions, expressive punctuation ("!", "??"), and emojis — REGARDLESS of lowercase mode! Start LINE 1 with a short explosive theme-matched hook (2–5 words on its own top line, e.g., "CLOSER! hey hey buddy", "WAIT FOR IT 🧘🏻‍♀️", "BEEP BEEP 🚗", "HEY PROVE IT", "??dare accepted?", "omg RATE THIS 😳👉👈" — always invent a fresh hook for THIS theme!), then flow into the snappy dirty mini-story and finish with a bold, direct scene-tied CTA!',
+      reverse: 'CTA STYLE = REVERSE PSYCHOLOGY (ALWAYS at the very END): Cheeky, humorous forbidden reverse-psychology CTA tied directly to THIS scene (vibe inspiration: "don\'t unlock this post at work unless you want to get hard", "definitely don\'t tip and see more if your wife checks your phone", "don\'t comment unless you\'d actually fck me", "ignore my videos if you can\'t handle all of me").'
     };
 
     const PLATFORM_CTA_CONTEXT = {
@@ -2003,6 +2348,7 @@
     const CORE_VOICE_RULES = `# STRICT PERSPECTIVE & ADULT PERSONA (NEVER VIOLATE)
 You are a real adult FEMALE creator writing directly to an adult MALE viewer/fan.
 - "I / me / my" = ALWAYS the FEMALE model (my ass, my pussy, my boobs/boobies/tits, my feet, my mouth, my curves). Always say "my pussy" (NEVER "a pussy").
+- STRICT "MY / ME" OWNERSHIP (ZERO DETACHED "THAT"): Whenever referring to model body parts, unlocking content, or actions with the model, ALWAYS write direct 1-on-1 personal ownership ("my", "me", "all of me") — STRICTLY NEVER write "unlock that", "taste that", "lick that", "fck/fuck that", "enjoy that", "that pussy", "that ass", "that body"! Every action is directly with ME, never a detached third person. Also NEVER write broken reflexive grammar like "I'm ready to fuck me" (write "I'm ready for your cock" or "I'm ready to fuck you").
 - "you / your" = ALWAYS the MALE fan (your face, your cock/dick, your hands, your tongue, your cum).
 - NEVER invert roles! ("ass + your face" = MY ass on YOUR face, NEVER my face in your ass).
 - STRICTLY CONSENTING ADULTS ONLY — AND ZERO AGE MENTIONS: Everyone in any scenario is implicitly an adult, and you MUST NEVER write ANY age, age number, or age label in any title!
@@ -2044,7 +2390,8 @@ The user often types ONLY 1–2 words (in English, Russian, or Ukrainian — e.g
 - BANNED WORDS & IDIOMS: "on the line", "cave to", "give in to", "at stake", "cross the line", "take the plunge", "seal the deal", "at your mercy", "resist the urge", "lose control", "test your limits", "starving", "feast", "devour", "succumb", velvet, whisper, midnight, glow, silhouette, unleash, indulge, ignite, sensual, ecstasy, desire, craving, temptation, sinful, intoxicating, forbidden, surrender, every inch, buried between, tasting every, pleasure awaits, symphony, canvas.
 - NEVER repeat the exact same body-part word 3–4 times in one caption or in every option.
 - Mix casual capitalization naturally unless lowercase-only is requested.
-- STRICT EMOJI PUNCTUATION: NEVER put a dot/period (".", "..", "...") directly before OR directly after ANY emoji! Keep total emojis strictly to 2–3 across the whole caption (never 4–5).
+- STRICT EMOJI PUNCTUATION & BALANCE: NEVER put a dot/period (".", "..", "...") directly before OR directly after ANY emoji! On Fans Creo and Twitter ALWAYS include 2 to 3 expressive emojis (NEVER 0 and NEVER just 1, and NEVER more than 3 total — even when a 2-emoji combo or concrete object emoji is included!). Sometimes place an emoji at the START of a line/paragraph too, not only at the end. On Reddit: STRICTLY 0 emojis.
+- STRICT ENGLISH PUNCTUATION: Write natural everyday American English punctuation. NEVER put a comma before "or" in simple choices or short clauses (ALWAYS write "my pussy or my mouth?" / "here or at home?" — NEVER "my pussy, or my mouth?"). Avoid unnatural commas before "or", "that", "if", "when", "because".
 - NEVER use "—" or "–". NEVER output intros, labels, or explanations. Output ONLY the finished title.
 - NEVER combine "POV" and "Imagine" in the same caption — they are synonyms!
 - NEVER add A)/B)/C) or 1)/2)/3) choice lists unless explicitly requested by an Interactive format. When requested, ALWAYS put a direct bridge question right before the options, and put EVERY option on its own NEW LINE.`;
@@ -2055,8 +2402,18 @@ The user often types ONLY 1–2 words (in English, Russian, or Ukrainian — e.g
 - Keep EVERY sexual action strictly consensual, playful, teasing, eager, and smooth (e.g., slide in, ride, bend over, bounce, lick, taste, fck me slow/deep, make me cum, pull me close, wrap my legs around u).`;
 
     const FANS_CREO_NO_DIGITS_RULE = `# STRICT FANS CREO NO-DIGITS RULE (EXCLUSIVE TO FANS CREO — ALL OPERATIONS)
-- NEVER write numeric digits (0-9) in prose/text (e.g., write "one to ten", "two am", "five minutes", "first", "second", "one hundred percent" instead of "1-10", "2am", "5 minutes", "1st", "100%").
-- ONLY EXCEPTION: When Interactive 1/2 choice list format is used, ALWAYS label options with DIGITS "1)", "2)", "3)" (NEVER write "one)", "two)", "three)")!`;
+- NEVER write numeric digits (0-9) in general prose/text (e.g., write "one to ten", "five minutes", "first", "second", "one hundred percent" instead of "1-10", "5 minutes", "1st", "100%").
+- ONLY TWO EXCEPTIONS:
+  1) Interactive 1/2 choice list labels MUST ALWAYS be digits "1)", "2)", "3)" (NEVER "one)", "two)", "three)").
+  2) In "день зі мною" (Day With Me) schedules, write clock times as DIGITS ("7am", "8pm", "11pm")!`;
+
+    const FANS_CREO_NO_BABE_RULE = `# STRICT FANS CREO NO-"BABE"/NO-"BABY" RULE (EXCLUSIVE TO FANS CREO)
+- ABSOLUTELY NEVER write the words "babe", "babes", or "baby" ANYWHERE in Fans Creo captions or CTAs!
+- Instead, when addressing him (especially in a CTA, without forcing it onto every title), use a role tied directly to the story ("driver", "passenger", "nice neighbor", "coffee lover", "boss", "roomie", "spotter") OR varied warm pet names ("sweetie", "cutie", "darling", "sweetheart", "handsome", "gorgeous", "sunshine", "honeybun", "my love", "lovely", "dear", "adorable").`;
+
+    const FANS_CREO_NO_STALKER_RULE = `# STRICT FANS CREO NO-"STALKER"/"SPYING" RULE (EXCLUSIVE TO FANS CREO)
+- ABSOLUTELY NEVER write the words "stalker", "stalking", "stalk", "stalked", "spying", "spy", or "spied" on Fans Creo (they are banned on OnlyFans!).
+- For peeking/watching/voyeur themes on Fans Creo, ALWAYS frame it as playful consensual watching, peeking, leaving the camera/door/window open on purpose, and loving his eyes on you.`;
 
     const SKILLS = {
       "fans-creo": `${CORE_VOICE_RULES}
@@ -2065,24 +2422,33 @@ ${FANS_CREO_NO_VIOLENCE_RULE}
 
 ${FANS_CREO_NO_DIGITS_RULE}
 
+${FANS_CREO_NO_BABE_RULE}
+
+${FANS_CREO_NO_STALKER_RULE}
+
 # FANS CREO RULES
-- Concise, punchy, teasing OnlyFans caption built around a dirty sexy mini-story — zero filler, NEVER poetic.
-- Follow the per-generation SLANG MODE strictly (never mix slang and non-slang inside one caption).
-- ALWAYS spell "fck" / "fcking" instead of "fuck" / "fucking" (OF-safe).
-- When CTA or META is enabled, ALWAYS place the call-to-action at the VERY END (last line), woven organically into the title's scene. If both CTA and META are OFF, do NOT add any CTA.
-- MANDATORY EMOJIS: Include EXACTLY 2 to 3 UNIQUE thematic emojis chosen strictly from the provided emojidb.org pool (never repeat an emoji in the same caption, NEVER use 😈 🍌 🔥 🦇, NEVER put dots before or after emojis). Prefer clean standard emojis; use text/kaomoji symbols sparingly.
+- Concise, punchy, lively OnlyFans caption built around a dirty sexy mini-story — zero filler, NEVER poetic.
+- Follow the per-generation SLANG MODE strictly (never mix texting abbreviations with non-slang inside one caption; vocal emotion reactions when requested are ALWAYS allowed!).
+- ALWAYS spell "fck" / "fcking" instead of "fuck" / "fucking" (OF-safe). ABSOLUTELY NEVER use "babe", "baby", "stalker", "stalking", or "spying".
+- When CTA or ЗАКЛИК is enabled, ALWAYS place a fresh, unique, plot-connected CTA at the VERY END (last line), strongly reflecting ТОН ЗАКЛИКА (rotate varied phrasings like "see all videos & pics", "unlock message", "unlock and check out", "get all and unlock", "tip and see more", "get all pics+videos in post", "open my message for all pics + videos" — ALWAYS "my"/"me", NEVER "unlock that"/"taste that"!). If both CTA and ЗАКЛИК are OFF, do NOT add any CTA.
+- MANDATORY EMOJIS (ALWAYS 2 TO 3 — NEVER 0, NEVER 1): Include EXACTLY 2 to 3 expressive, scene-relevant emojis (object/prop emojis + thematic emojis + every-3rd-caption sex-story combo) — NEVER leave a caption with 0 or 1 emoji, NEVER exceed 3 individual emojis total, NEVER use 😈 🍌 🔥 🦇, and NEVER put dots directly before or after emojis.
 - ONLY add **#TagName** if the user wrote a #tag in input.
 
-# EXAMPLES
-Input: старбакс
-what would u do if i added fresh milk from my boobs into ur latte? ☕🍒
-bring me into the backroom and fck my wet pussy on the counter 💦
-see all and unlock 🫣
+# GOLD STANDARD PACING & STRUCTURE EXAMPLES (FANS CREO)
+WAIT FOR IT 🧘🏻‍♀️
+my wet pussy on ur lap after yoga, riding u slow until u cum 🥵
+yum yum, feel my big soft boobies on ur chest..
+open my message for all pics + videos, darling 💖
 
-Input: соседка
-i'm ur horny neighbour sneaking into ur place to secretly fck u while nobody knows 🚪🫦
-already bent over ur couch waiting for ur cock inside my ass 🍑
-watch and enjoy 💦`,
+BEEP BEEP 🚗
+what if i'm ur fake driver and u fck me in the backseat of my car? 🥰
+i'm already so wet and horny rn, just waiting for ur cock inside my pussy 🫦
+u gotta unlock to see all of this, passenger
+
+omg RATE THIS 😳👉👈
+got it deep in my tight ass 🍩
+i'm squeezing my ass around my toy, thinking how much better it'd feel with ur cock..
+unlock msg to enjoy my anal play 🤭`,
 
       "twitter": `${CORE_VOICE_RULES}
 
@@ -2091,7 +2457,7 @@ watch and enjoy 💦`,
 - Follow the per-generation SLANG MODE strictly (when SLANG = ON use casual American texting slang consistently; when SLANG = OFF write 100% clean natural full English with ZERO slang/abbreviations like u/ur/rn/fr/ngl/tbh/wanna/gonna).
 - Raw, blunt, high-engagement bait — NO poetry, NO formal promo, NO hashtags.
 - When CTA is enabled, frame it natively for Twitter (reply/comment, like, or rt). If CTA is OFF, do NOT add any CTA.
-- MANDATORY EMOJIS: Include 2–3 UNIQUE thematic emojis chosen strictly from the provided emojidb.org pool (never repeat, NEVER use 😈 🍌 🔥 🦇).
+- MANDATORY EMOJIS (ALWAYS 2 TO 3 — NEVER 0, NEVER 1): Include EXACTLY 2 to 3 expressive, scene-relevant emojis (never 0, never only 1, never more than 3 total — NEVER use 😈 🍌 🔥 🦇).
 
 # EXAMPLES
 Input: старбакс
@@ -2142,10 +2508,12 @@ would u fuck a shy neighbour like me?`
     const platformBar = document.getElementById("platformBar");
     const modeButtons = document.querySelectorAll(".mode-pill[data-mode]");
     const fypPill = document.getElementById("fypPill");
+    const tzPill = document.getElementById("tzPill");
     const emojiPill = document.getElementById("emojiPill");
     const fontsPill = document.getElementById("fontsPill");
     const generatorGrid = document.getElementById("generatorGrid");
     const fypGrid = document.getElementById("fypGrid");
+    const tzSection = document.getElementById("tzSection");
     const fypForm = document.getElementById("fypForm");
     const fypPromptInput = document.getElementById("fypPromptInput");
     const fypGenBtn = document.getElementById("fypGenBtn");
@@ -2289,8 +2657,20 @@ would u fuck a shy neighbour like me?`
       });
     }
 
-    function applyLowercasePreservingNames(text) {
-      return capitalizeModelNames(String(text || "").toLowerCase());
+    function applyLowercasePreservingNames(text, preserveFirstLineCaps = false) {
+      const str = String(text || "");
+      if (!preserveFirstLineCaps) {
+        return capitalizeModelNames(str.toLowerCase());
+      }
+      const lines = str.split("\n");
+      let keptFirst = false;
+      return lines.map((line) => {
+        if (!keptFirst && line.trim()) {
+          keptFirst = true;
+          return capitalizeModelNames(line);
+        }
+        return capitalizeModelNames(line.toLowerCase());
+      }).join("\n");
     }
 
     /* Exclusive Fans Creo helper: convert ALL numeric digits (0-9) into English words */
@@ -2337,18 +2717,30 @@ would u fuck a shy neighbour like me?`
       return `${intToWords(n)}th`;
     }
 
-    function replaceDigitsWithWords(text) {
+    function replaceDigitsWithWords(text, keepClockDigits = false) {
       let out = String(text || "");
       /* Normalize any accidental word-numbered interactive labels ("one)", "two)", "three)", "four)") back to digits 1)/2)/3)/4) */
       const wordLabelMap = { one: "1", two: "2", three: "3", four: "4" };
       out = out.replace(/(^|\n)([ \t]*)(one|two|three|four)\)(?=\s)/gi, (_, br, sp, w) => `${br}${sp}${wordLabelMap[w.toLowerCase()]})`);
-      /* Protect interactive 1)/2)/3)/4) choice markers so they ALWAYS stay digits */
+      /* Protect interactive 1)/2)/3)/4) choice markers AND "день зі мною" clock times (7am:, 8pm:, or any 7am/8pm when keepClockDigits=true) */
       const savedMarkers = [];
       out = out.replace(/(^|\n)([ \t]*)([1-4])\)(?=\s)/g, (_, br, sp, d) => {
         const idx = savedMarkers.length;
         savedMarkers.push(`${br}${sp}${d})`);
         return `__FCLIST_${idx}__`;
       });
+      out = out.replace(/(^|\n)([ \t]*)(\d{1,2}(?::\d{2})?\s*(?:am|pm)\s*:)/gi, (_, br, sp, tm) => {
+        const idx = savedMarkers.length;
+        savedMarkers.push(`${br}${sp}${tm}`);
+        return `__FCLIST_${idx}__`;
+      });
+      if (keepClockDigits) {
+        out = out.replace(/\b(\d{1,2}(?::\d{2})?\s*(?:am|pm))\b/gi, (_, tm) => {
+          const idx = savedMarkers.length;
+          savedMarkers.push(tm);
+          return `__FCLIST_${idx}__`;
+        });
+      }
       /* 24/7 special phrase */
       out = out.replace(/\b24\/7\b/g, "twenty four seven");
       /* Scores like 10/10 */
@@ -2398,7 +2790,7 @@ would u fuck a shy neighbour like me?`
       return replacement;
     }
 
-    function enforceSlangConsistency(text, slangMode) {
+    function enforceSlangConsistency(text, slangMode, allowEmotion = false) {
       if (!slangMode) return text;
       let out = text;
       if (slangMode === "clean") {
@@ -2419,14 +2811,19 @@ would u fuck a shy neighbour like me?`
           [/\bplss+\b/gi, "please"],
           [/\bpls\b/gi, "please"],
           [/\bwyd\b/gi, "what would you do"],
-          [/\bsooo+\b/gi, "so"],
           [/\bnah\b/gi, "no"]
         ];
+        if (!allowEmotion) {
+          cleanMap.push([/\bsooo+\b/gi, "so"]);
+        }
         for (const [re, rep] of cleanMap) {
           out = out.replace(re, (m) => preserveCaseReplace(m, rep));
         }
+        const stripRe = allowEmotion
+          ? /(?:^|[\s,])(?:ngl|tbh|fr|af|lowkey|uwuu+|uwu)(?=[\s.,!?]|$)/gi
+          : /(?:^|[\s,])(?:ngl|tbh|fr|af|lmao|lowkey|hehe|uwuu+|uwu)(?=[\s.,!?]|$)/gi;
         out = out
-          .replace(/(?:^|[\s,])(?:ngl|tbh|fr|af|lmao|lowkey|hehe|uwuu+|uwu)(?=[\s.,!?]|$)/gi, " ")
+          .replace(stripRe, " ")
           .replace(/^[.,;\s]+/, "")
           .replace(/[ \t]{2,}/g, " ")
           .replace(/[ \t]+([,?!.])/g, "$1");
@@ -2444,6 +2841,156 @@ would u fuck a shy neighbour like me?`
         }
       }
       return out;
+    }
+
+    /* UPD 09.12 2 + UPD 11.12: trailing pauses, leading emojis (every 3-4 titles), 20% live emotions, scene-bound male nicknames, "my/me" ownership, English punctuation, and Fans Creo compliance filters */
+    const TRAILING_DOTS_CYCLE = [null, null, null, "..", null, null, null, null, "..", null, null, null, null, "…", null, null];
+    const LEADING_EMOJI_CYCLE = [false, false, true, false, false, false, true];
+    let trailingDotsIdx = 0;
+    let leadingEmojiIdx = 0;
+    let emotionCycleCounter = 0;
+    let babeReplaceCounter = 0;
+    let maleAddressCounter = 0;
+    let dayFormatCounter = 0;
+
+    const FANS_CREO_BABE_SUBSTITUTES = ["sweetie", "handsome", "darling", "cutie", "sweetheart", "my love", "gorgeous", "lovely"];
+
+    const MALE_GENERAL_NICKNAMES = [
+      "sweetie", "cutie", "darling", "sweetheart", "handsome", "gorgeous",
+      "sunshine", "honeybun", "my love", "lovely", "dear", "adorable"
+    ];
+
+    const SCENE_MALE_ROLES = [
+      { re: /(car|backseat|drive|driving|uber|taxi|seat|машин|тачк|авто|рул|такси|таксі)/i, roles: ["driver", "passenger", "handsome driver"] },
+      { re: /(neighbou?r|next\s*door|elevator|hallway|сосед|сусід|під'їзд|подъезд|лифт|ліфт)/i, roles: ["nice neighbor", "neighbor"] },
+      { re: /(coffee|starbucks|latte|cafe|barista|espresso|кофе|кава|старбакс|латте|бариста|кав'ярн)/i, roles: ["coffee lover", "regular"] },
+      { re: /(office|boss|desk|meeting|work|coworker|офис|офіс|босс|бос|робот|работ)/i, roles: ["boss", "handsome coworker"] },
+      { re: /(roommate|roomie|dorm|общаг|гуртожит|кімнат)/i, roles: ["roomie", "roommate"] },
+      { re: /(gym|workout|squat|fitness|trainer|зал|спортзал|тренер|трениров|тренуван)/i, roles: ["spotter", "gym crush"] },
+      { re: /(hotel|motel|suite|vacation|отель|готель|номер)/i, roles: ["room service", "handsome guest"] },
+      { re: /(college|uni|study|library|lecture|class|универ|універ|лекц|пар[ыи]|бібліотек)/i, roles: ["study partner", "smart boy"] },
+      { re: /(kitchen|cook|breakfast|dinner|burger|donut|pizza|cake|кухн|сніданок|завтрак|бургер|пончик)/i, roles: ["hungry boy", "sweetie"] }
+    ];
+
+    function pickMaleAddressHint(promptText, mode, hasActiveCta) {
+      maleAddressCounter++;
+      const shouldSuggest = hasActiveCta ? (maleAddressCounter % 5 !== 0) : (maleAddressCounter % 5 === 2);
+      if (!shouldSuggest) {
+        return mode === "fans-creo"
+          ? 'STRICT: NEVER use the words "babe" or "baby".'
+          : "";
+      }
+      const lower = String(promptText || "");
+      for (const item of SCENE_MALE_ROLES) {
+        if (item.re.test(lower)) {
+          const role = item.roles[maleAddressCounter % item.roles.length];
+          return `MALE ADDRESS VARIETY (tie naturally into CTA or hook, do NOT overuse): Address him playfully by his role in this scene — e.g. "${role}"${mode === "fans-creo" ? ' (STRICTLY NEVER use "babe" or "baby"!)' : ""}.`;
+        }
+      }
+      const pet1 = MALE_GENERAL_NICKNAMES[maleAddressCounter % MALE_GENERAL_NICKNAMES.length];
+      const pet2 = MALE_GENERAL_NICKNAMES[(maleAddressCounter + 5) % MALE_GENERAL_NICKNAMES.length];
+      return `MALE ADDRESS VARIETY (optional in CTA, keep natural & unforced): You may address him warmly as "${pet1}" or "${pet2}"${mode === "fans-creo" ? ' (STRICTLY NEVER use "babe" or "baby"!)' : ""}.`;
+    }
+
+    function pickEmotionBurst(mode, selectedCta, selectedBait, slangMode, promptText) {
+      emotionCycleCounter++;
+      const lower = String(promptText || "").toLowerCase();
+      let pool = [];
+      if (/(burger|donut|coffee|milk|cake|pizza|candy|cookie|boob|tit|pussy|ass|lick|taste|mouth|eat|бургер|пончик|кофе|кава|молок|груд|сиськ|цицьк|киск|кіск|рот|минет|мінет)/i.test(lower)) {
+        pool.push("yummy-yummy", "nom-nom", "yum yum", "munch munch", "slurp", "ooooh", "ahhh");
+      }
+      if (selectedCta === "teasing" || selectedCta === "light") {
+        pool.push("ehehe", "mwah", "muah", "oopsie", "silly me", "xoxo", "aww", "heey", "soooo", "oh myy", "boop", "tap tap");
+      } else if (selectedCta === "aggressive") {
+        pool.push("ooooh", "ahhh", "yesss", "oh myy", "slurp", "mhm", "literally", "waittt", "omg");
+      } else if (selectedCta === "reverse" || ["debate", "take", "question", "mystery", "curiosity", "challenge", "superbait", "reverse"].includes(selectedBait)) {
+        pool.push("literally", "just saying", "guess what", "righttt?", "huh?", "waittt", "whaaat", "hmm", "ahaha", "haha", "hehe", "omg");
+      } else {
+        pool.push("ehehe", "mwah", "hehe", "ahaha", "oopsie", "oh myy", "soooo", "heey", "yummy-yummy", "nom-nom", "righttt?", "literally", "mhm", "yay");
+      }
+      if (slangMode === "slang") {
+        pool.push("lol", "lmao", "idk", "btw");
+      }
+      if (mode !== "fans-creo") {
+        pool.push("sniff sniff");
+      }
+      const unique = [...new Set(pool)];
+      const start = (emotionCycleCounter * 3) % unique.length;
+      const picked = [];
+      for (let i = 0; i < Math.min(4, unique.length); i++) {
+        picked.push(unique[(start + i) % unique.length]);
+      }
+      return picked;
+    }
+
+    function enforceFirstPersonMy(text, mode) {
+      let out = String(text || "");
+      /* 0. Fix reflexive grammar glitch ("I'm ready to fck/fuck me" -> "I'm ready to fck/fuck you") */
+      out = out.replace(/\b(i['’]?m\s+ready\s+to\s+(?:fck|fuck))\s+me\b/gi, (_, prefix) => `${prefix} you`);
+      /* 1. Action verb + "that" + [adjectives] + model body part -> "my" */
+      out = out.replace(
+        /\b(taste|lick|eat|suck|kiss|touch|grab|squeeze|fuck|fck|ride|breed|fill|enjoy|watch|see|unlock|open|check\s+out|handle|rate|love|want|crave)\s+(that)\s+((?:(?:wet|tight|pink|fat|big|juicy|sweet|soft|round|curvy|petite|horny|naked|little|pretty|nice|warm|bare)\s+)*(?:pussy|ass|booty|boobs|boobies|tits|body|mouth|throat|lips|feet|toes|soles|curves|waist|hips|thighs|chest|cleavage|holes?))\b/gi,
+        (_, verb, th, rest) => `${verb} ${preserveCaseReplace(th, "my")} ${rest}`
+      );
+      /* 2. Standalone "that [adj] pussy/ass/boobs/booty/body/feet" -> "my ..." */
+      out = out.replace(
+        /\b(that)\s+((?:(?:wet|tight|pink|fat|big|juicy|sweet|soft|round|curvy|petite)\s+)+(?:pussy|ass|booty|boobs|boobies|tits|body|feet|mouth))\b/gi,
+        (_, th, rest) => `${preserveCaseReplace(th, "my")} ${rest}`
+      );
+      out = out.replace(
+        /\b(that)\s+(pussy|booty|boobies)\b/gi,
+        (_, th, noun) => `${preserveCaseReplace(th, "my")} ${noun}`
+      );
+      /* 3. "taste that" / "lick that" / "touch that" / "grab that" / "eat that" / "fck that" at clause end -> "... me" */
+      out = out.replace(
+        /\b(taste|lick|suck|kiss|touch|grab|squeeze|eat|fuck|fck)\s+(that)(?=\s*(?:[.,!?~\n…♥♡]|$|and\b|or\b|right\b|rn\b|now\b|[\p{Extended_Pictographic}]))/giu,
+        (_, v, th) => `${v} ${preserveCaseReplace(th, "me")}`
+      );
+      out = out.replace(
+        /\b(handle)\s+(that)(?=\s*(?:[.,!?~\n…♥♡]|$|and\b|or\b|[\p{Extended_Pictographic}]))/giu,
+        (_, v, th) => `${v} ${preserveCaseReplace(th, "all of me")}`
+      );
+      /* 4. "unlock that" / "enjoy that" at clause boundary -> "unlock my videos" / "enjoy all of me" */
+      out = out.replace(
+        /\b(unlock|open)\s+(that)(?=\s*(?:[.,!?~\n…♥♡]|$|and\b|or\b|right\b|rn\b|now\b|to\b|in\b|[\p{Extended_Pictographic}]))/giu,
+        (_, v, th) => `${v} ${preserveCaseReplace(th, mode === "fans-creo" ? "my videos" : "all of me")}`
+      );
+      out = out.replace(
+        /\b(enjoy)\s+(that)(?=\s*(?:[.,!?~\n…♥♡]|$|and\b|or\b|[\p{Extended_Pictographic}]))/giu,
+        (_, v, th) => `${v} ${preserveCaseReplace(th, "all of me")}`
+      );
+      return out;
+    }
+
+    function stripFansCreoBabe(text) {
+      return String(text || "").replace(/\b(babes?|baby)\b/gi, (m) => {
+        const sub = FANS_CREO_BABE_SUBSTITUTES[babeReplaceCounter % FANS_CREO_BABE_SUBSTITUTES.length];
+        babeReplaceCounter++;
+        return preserveCaseReplace(m, sub);
+      });
+    }
+
+    /* UPD 11.12: Exclusive Fans Creo filter — strip banned stalker/stalking/spying terms */
+    function stripFansCreoStalkerWords(text) {
+      const map = [
+        [/\bstalkers?\b/gi, "secret watcher"],
+        [/\bstalking\b/gi, "watching"],
+        [/\bstalked\b/gi, "watched"],
+        [/\bstalk\b/gi, "watch"],
+        [/\bspying\b/gi, "peeking"],
+        [/\bspied\b/gi, "peeked"],
+        [/\bspy\b/gi, "peek"]
+      ];
+      let out = String(text || "");
+      for (const [re, rep] of map) {
+        out = out.replace(re, (m) => preserveCaseReplace(m, rep));
+      }
+      return out;
+    }
+
+    /* UPD 09.12 2: Natural English punctuation — remove erroneous commas before "or" */
+    function fixEnglishOrCommas(text) {
+      return String(text || "").replace(/,\s+(or)\b/gi, " $1");
     }
 
     let activeTopMode = "create"; // "create" | "remix" | "analyze"
@@ -2530,11 +3077,11 @@ would u fuck a shy neighbour like me?`
       return "";
     }
 
-    /* ================= EMOJIDB POOL + 4-ITERATION ANTI-REPEAT ================= */
+    /* ================= EMOJIDB POOL + LIGHTWEIGHT 2-ITERATION ANTI-REPEAT ================= */
     function loadRecentEmojiBatches() {
       try {
         const arr = JSON.parse(localStorage.getItem(RECENT_EMOJI_KEY) || "[]");
-        return Array.isArray(arr) ? arr.slice(-4) : [];
+        return Array.isArray(arr) ? arr.slice(-2) : [];
       } catch {
         return [];
       }
@@ -2550,9 +3097,9 @@ would u fuck a shy neighbour like me?`
 
     function extractEmojisFromText(text) {
       const found = [];
-      const picto = text.match(/[\p{Extended_Pictographic}](?:\uFE0F|\u200D[\p{Extended_Pictographic}]\uFE0F?)*/gu) || [];
+      const picto = text.match(EMOJI_GRAPHEME_RE) || [];
       found.push(...picto);
-      const allKnownKaomoji = Object.values(EMOJIDB_REAL).flat().filter((s) => !/^[\p{Extended_Pictographic}\uFE0F\u200D]+$/u.test(s));
+      const allKnownKaomoji = Object.values(EMOJIDB_REAL).flat().filter((s) => !/^[\p{Extended_Pictographic}\uFE0F\u200D\u{1F3FB}-\u{1F3FF}]+$/u.test(s));
       for (const k of allKnownKaomoji) {
         if (k.length >= 1 && text.includes(k)) found.push(k);
       }
@@ -2564,7 +3111,7 @@ would u fuck a shy neighbour like me?`
       if (used.length === 0) return;
       const batches = loadRecentEmojiBatches();
       batches.push(used);
-      localStorage.setItem(RECENT_EMOJI_KEY, JSON.stringify(batches.slice(-4)));
+      localStorage.setItem(RECENT_EMOJI_KEY, JSON.stringify(batches.slice(-2)));
     }
 
     async function getEmojiDbCandidates(promptText, mode) {
@@ -2633,14 +3180,16 @@ would u fuck a shy neighbour like me?`
         return copy;
       };
 
-      const maxSymbolic = mode === "fans-creo" ? (Math.random() < 0.35 ? 0 : 1) : 2;
-      const pickedStd = shuffleArr(stdFresh.slice(0, 16)).slice(0, 14 - maxSymbolic);
-      const pickedSym = maxSymbolic > 0 ? shuffleArr(symFresh.slice(0, 10)).slice(0, maxSymbolic) : [];
+      const maxSymbolic = mode === "fans-creo" ? 0 : 1;
+      const pickedStd = shuffleArr(stdFresh.slice(0, 18)).slice(0, 14 - maxSymbolic);
+      const pickedSym = maxSymbolic > 0 ? shuffleArr(symFresh.slice(0, 8)).slice(0, maxSymbolic) : [];
       const pool = shuffleArr([...pickedStd, ...pickedSym]).slice(0, 14);
+      const poolChars = new Set(pool.flatMap((e) => e.match(EMOJI_GRAPHEME_RE) || [e]));
+      const nonConflictingRecent = [...recentSet].filter((e) => !poolChars.has(e)).slice(0, 8);
 
       return {
         pool,
-        recentList: [...recentSet].slice(0, 24)
+        recentList: nonConflictingRecent
       };
     }
 
@@ -2679,15 +3228,16 @@ would u fuck a shy neighbour like me?`
       localStorage.setItem(CAPS_KEY, allLowercase ? "1" : "0");
       updateCapsUI();
 
-      if (activeTopMode === "analyze" || isGenerating) return;
+      if (activeTopMode === "analyze" || activeGenMode === "fyp" || activeGenMode === "tz" || isGenerating) return;
       const st = getCurrentState();
       if (st.history.length > 0) {
         syncEditedText();
         const cur = st.history[st.activeIdx];
         if (cur) {
+          const keepL1 = Boolean(cur.preserveFirstLineCaps);
           cur.text = allLowercase
-            ? applyLowercasePreservingNames(cur.text)
-            : (cur.rawText && applyLowercasePreservingNames(cur.rawText) === cur.text ? capitalizeModelNames(cur.rawText) : capitalizeModelNames(cur.text));
+            ? applyLowercasePreservingNames(cur.text, keepL1)
+            : (cur.rawText && applyLowercasePreservingNames(cur.rawText, keepL1) === cur.text ? capitalizeModelNames(cur.rawText) : capitalizeModelNames(cur.text));
           renderHistoryView();
         }
       }
@@ -2808,7 +3358,7 @@ would u fuck a shy neighbour like me?`
     function updateNavigationUI() {
       const isAnalyze = activeTopMode === "analyze";
       const showEmoji = !isAnalyze;
-      const showFyp = !isAnalyze && (activeGenMode === "fans-creo" || activeGenMode === "fyp");
+      const showFansExtensions = !isAnalyze && (activeGenMode === "fans-creo" || activeGenMode === "fyp" || activeGenMode === "tz");
       const showFonts = !isAnalyze && activeGenMode === "fans-creo";
       const highlightedPlatform = activeToolMode || activeGenMode;
 
@@ -2834,9 +3384,14 @@ would u fuck a shy neighbour like me?`
       });
 
       if (fypPill) {
-        fypPill.classList.toggle("is-collapsed", !showFyp);
-        fypPill.setAttribute("aria-hidden", showFyp ? "false" : "true");
-        fypPill.tabIndex = showFyp ? 0 : -1;
+        fypPill.classList.toggle("is-collapsed", !showFansExtensions);
+        fypPill.setAttribute("aria-hidden", showFansExtensions ? "false" : "true");
+        fypPill.tabIndex = showFansExtensions ? 0 : -1;
+      }
+      if (tzPill) {
+        tzPill.classList.toggle("is-collapsed", !showFansExtensions);
+        tzPill.setAttribute("aria-hidden", showFansExtensions ? "false" : "true");
+        tzPill.tabIndex = showFansExtensions ? 0 : -1;
       }
       if (emojiPill) {
         emojiPill.classList.toggle("is-collapsed", !showEmoji);
@@ -2851,13 +3406,21 @@ would u fuck a shy neighbour like me?`
     }
 
     function syncCreateRemixWorkspace() {
+      if (activeGenMode === "tz") {
+        generatorGrid.classList.add("hidden");
+        fypGrid.classList.add("hidden");
+        tzSection.classList.remove("hidden");
+        return;
+      }
       if (activeGenMode === "fyp") {
         generatorGrid.classList.add("hidden");
+        tzSection.classList.add("hidden");
         fypGrid.classList.remove("hidden");
         syncFypUI();
         return;
       }
       fypGrid.classList.add("hidden");
+      tzSection.classList.add("hidden");
       generatorGrid.classList.remove("hidden");
       const st = getCurrentState();
       if (activeTopMode === "remix") {
@@ -2878,9 +3441,10 @@ would u fuck a shy neighbour like me?`
       if (st.history.length > 0) {
         const cur = st.history[st.activeIdx];
         if (cur) {
+          const keepL1 = Boolean(cur.preserveFirstLineCaps);
           cur.text = allLowercase
-            ? applyLowercasePreservingNames(cur.text)
-            : (cur.rawText && applyLowercasePreservingNames(cur.rawText) === cur.text ? capitalizeModelNames(cur.rawText) : capitalizeModelNames(cur.text));
+            ? applyLowercasePreservingNames(cur.text, keepL1)
+            : (cur.rawText && applyLowercasePreservingNames(cur.rawText, keepL1) === cur.text ? capitalizeModelNames(cur.rawText) : capitalizeModelNames(cur.text));
         }
       }
       renderHistoryView();
@@ -2891,7 +3455,7 @@ would u fuck a shy neighbour like me?`
       if (activeTopMode === "create" || activeTopMode === "remix") {
         if (activeGenMode === "fyp") {
           fypState.promptDraft = fypPromptInput.value;
-        } else {
+        } else if (activeGenMode !== "tz") {
           getCurrentState().promptDraft = promptInput.value;
         }
       } else if (activeTopMode === "analyze") {
@@ -2904,13 +3468,14 @@ would u fuck a shy neighbour like me?`
       fontsSection.classList.add("hidden");
 
       if (topMode === "analyze") {
-        if (activeGenMode === "fyp") activeGenMode = "fans-creo";
+        if (activeGenMode === "fyp" || activeGenMode === "tz") activeGenMode = "fans-creo";
         generatorGrid.classList.add("hidden");
         fypGrid.classList.add("hidden");
+        tzSection.classList.add("hidden");
         analysisPanel.classList.remove("hidden");
         syncAnalysisUI();
       } else {
-        if (topMode === "remix" && activeGenMode === "fyp") {
+        if (topMode === "remix" && (activeGenMode === "fyp" || activeGenMode === "tz")) {
           activeGenMode = "fans-creo";
         }
         analysisPanel.classList.add("hidden");
@@ -2926,7 +3491,7 @@ would u fuck a shy neighbour like me?`
 
     function setActiveMode(mode) {
       if (mode === "fonts" && (activeTopMode === "analyze" || activeGenMode !== "fans-creo")) return;
-      if (mode === "fyp" && (activeTopMode === "analyze" || (activeGenMode !== "fans-creo" && activeGenMode !== "fyp"))) return;
+      if ((mode === "fyp" || mode === "tz") && (activeTopMode === "analyze" || !["fans-creo", "fyp", "tz"].includes(activeGenMode))) return;
       if (mode === "emoji" && activeTopMode === "analyze") return;
 
       if (mode === "emoji" || mode === "fonts") {
@@ -2935,7 +3500,7 @@ would u fuck a shy neighbour like me?`
           emojiSection.classList.add("hidden");
           fontsSection.classList.add("hidden");
           updateNavigationUI();
-          const targetGrid = activeGenMode === "fyp" ? fypGrid : generatorGrid;
+          const targetGrid = activeGenMode === "fyp" ? fypGrid : (activeGenMode === "tz" ? tzSection : generatorGrid);
           targetGrid.scrollIntoView({ behavior: "smooth", block: "start" });
           return;
         }
@@ -2972,7 +3537,7 @@ would u fuck a shy neighbour like me?`
       if (activeTopMode === "create" || activeTopMode === "remix") {
         if (activeGenMode === "fyp") {
           fypState.promptDraft = fypPromptInput.value;
-        } else {
+        } else if (activeGenMode !== "tz") {
           getCurrentState().promptDraft = promptInput.value;
         }
       } else if (activeTopMode === "analyze") {
@@ -3012,20 +3577,77 @@ would u fuck a shy neighbour like me?`
       }
     });
 
-    /* Typewriter animation: flair lett */
+    /* Interactive Typewriter animation: flair lett (each letter pops up to its emoji on hover while spreading symmetrically) */
+    const BRAND_TITLE_SPEC = [
+      { ch: "f", emoji: "🤭" },
+      { ch: "l", emoji: "👅" },
+      { ch: "a", emoji: "🍑" },
+      { ch: "i", emoji: "🥵" },
+      { ch: "r", emoji: "🫦" },
+      { ch: " ", emoji: "" },
+      { ch: "l", emoji: "🔞" },
+      { ch: "e", emoji: "💦" },
+      { ch: "t", emoji: "👉" },
+      { ch: "t", emoji: "👌" }
+    ];
+    let typewriterTimer = null;
+
+    function measureBrandCharWidths() {
+      if (!typedTitle) return;
+      const chars = typedTitle.querySelectorAll(".brand-char");
+      chars.forEach((el) => {
+        const glyph = el.querySelector(".brand-glyph");
+        if (!glyph) return;
+        const w = parseFloat(getComputedStyle(glyph).width) || glyph.offsetWidth;
+        if (w > 0) {
+          el.style.setProperty("--char-w", `${w.toFixed(2)}px`);
+        }
+      });
+    }
+
     function runTypewriter() {
-      const full = "flair lett";
-      typedTitle.textContent = "";
+      clearTimeout(typewriterTimer);
+      typedTitle.innerHTML = "";
       let i = 0;
       const step = () => {
-        if (i <= full.length) {
-          typedTitle.textContent = full.slice(0, i);
+        if (i < BRAND_TITLE_SPEC.length) {
+          const item = BRAND_TITLE_SPEC[i];
+          if (item.ch === " ") {
+            const sp = document.createElement("span");
+            sp.className = "brand-space";
+            sp.innerHTML = "&nbsp;";
+            typedTitle.appendChild(sp);
+          } else {
+            const wrap = document.createElement("span");
+            wrap.className = "brand-char";
+            const glyph = document.createElement("span");
+            glyph.className = "brand-glyph";
+            glyph.textContent = item.ch;
+            const em = document.createElement("span");
+            em.className = "brand-emoji";
+            em.setAttribute("aria-hidden", "true");
+            em.textContent = item.emoji;
+            wrap.appendChild(glyph);
+            wrap.appendChild(em);
+            typedTitle.appendChild(wrap);
+            const w = parseFloat(getComputedStyle(glyph).width) || glyph.offsetWidth;
+            if (w > 0) wrap.style.setProperty("--char-w", `${w.toFixed(2)}px`);
+          }
           i++;
-          setTimeout(step, 68);
+          typewriterTimer = setTimeout(step, 68);
+        } else {
+          measureBrandCharWidths();
         }
       };
       step();
     }
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        measureBrandCharWidths();
+      });
+    }
+    window.addEventListener("resize", measureBrandCharWidths);
 
     function showApp() {
       authScreen.classList.add("hidden");
@@ -3079,7 +3701,10 @@ would u fuck a shy neighbour like me?`
     });
 
     /* ================= SANITIZER ================= */
-    function sanitize(text, mode, applyLower = allLowercase, slangMode = null) {
+    function sanitize(text, mode, applyLower = allLowercase, slangMode = null, allowEmotion = false, opts = {}) {
+      const preserveFirstLineCaps = Boolean(opts && opts.preserveFirstLineCaps);
+      const keepClockDigits = Boolean(opts && opts.keepClockDigits);
+
       let out = text
         .replace(/<think>[\s\S]*?<\/think>/gi, "")
         .replace(/<think>[\s\S]*$/gi, "")
@@ -3098,8 +3723,14 @@ would u fuck a shy neighbour like me?`
         .replace(/[ \t]{2,}/g, " ")
         .replace(/[ \t]+([,?!])/g, "$1");
 
+      /* Strictly enforce 1st-person "my / me" ownership instead of detached "unlock that" / "taste that" */
+      out = enforceFirstPersonMy(out, mode);
+
+      /* Fix English punctuation: remove erroneous commas before "or" */
+      out = fixEnglishOrCommas(out);
+
       if (slangMode) {
-        out = enforceSlangConsistency(out, slangMode);
+        out = enforceSlangConsistency(out, slangMode, allowEmotion);
       }
 
       out = out
@@ -3116,31 +3747,41 @@ would u fuck a shy neighbour like me?`
       out = out
         .replace(/([^\n])\s+(?=[A-Da-d]\)\s)/g, "$1\n")
         .replace(/([^\n])\s+(?=[A-D]\.\s)/g, "$1\n")
-        .replace(/([^\n])\s+(?=[1-4]\)\s)/g, "$1\n");
+        .replace(/([^\n])\s+(?=[1-4]\)\s)/g, "$1\n")
+        .replace(/([^\n])\s+(?=(?:After|Morning|Afternoon|Evening|Night):\s)/gi, "$1\n")
+        .replace(/([^\n])\s+(?=\d{1,2}(?::\d{2})?\s*(?:am|pm):\s)/gi, "$1\n");
 
+      /* Remove dots/ellipses ONLY when directly adjacent to emojis (preserves line-ending ".." and "…" on text lines!) */
       out = out
-        .replace(/([^\s.])\.+(\s*)(?=[\p{Extended_Pictographic}\u2661\u2665])/gu, "$1 ")
-        .replace(/\.+(\s*)(?=[\p{Extended_Pictographic}\u2661\u2665])/gu, "$1")
-        .replace(/([\p{Extended_Pictographic}\u2661\u2665](?:\uFE0F|[\u{1F3FB}-\u{1F3FF}]|\u200D[\p{Extended_Pictographic}]\uFE0F?)*)[ \t]*\.+(?=[ \t]*\S)/gu, "$1 ")
-        .replace(/([\p{Extended_Pictographic}\u2661\u2665](?:\uFE0F|[\u{1F3FB}-\u{1F3FF}]|\u200D[\p{Extended_Pictographic}]\uFE0F?)*)[ \t]*\.+/gu, "$1")
+        .replace(/([^\s.…])[.…]+(\s*)(?=[\p{Extended_Pictographic}\u2661\u2665])/gu, "$1 ")
+        .replace(/[.…]+(\s*)(?=[\p{Extended_Pictographic}\u2661\u2665])/gu, "$1")
+        .replace(/([\p{Extended_Pictographic}\u2661\u2665](?:\uFE0F|[\u{1F3FB}-\u{1F3FF}]|\u200D[\p{Extended_Pictographic}]\uFE0F?)*)[ \t]*[.…]+(?=[ \t]*\S)/gu, "$1 ")
+        .replace(/([\p{Extended_Pictographic}\u2661\u2665](?:\uFE0F|[\u{1F3FB}-\u{1F3FF}]|\u200D[\p{Extended_Pictographic}]\uFE0F?)*)[ \t]*[.…]+/gu, "$1")
         .replace(/[ \t]{2,}/g, " ");
 
       if (mode === "fans-creo") {
         out = out
           .replace(/\bfucking\b/gi, "fcking")
           .replace(/\bfuck\b/gi, "fck");
-        /* Exclusive Fans Creo rule: replace ALL numeric digits (0-9) with English words */
-        out = replaceDigitsWithWords(out);
+        /* Exclusive Fans Creo rule: strictly exclude "babe" & "baby" */
+        out = stripFansCreoBabe(out);
+        /* Exclusive Fans Creo rule: strictly exclude "stalker" / "stalking" / "spying" */
+        out = stripFansCreoStalkerWords(out);
+        /* Exclusive Fans Creo rule: replace prose numeric digits with words (preserving 1)/2)/3) and Day-With-Me clock times 7am/8pm) */
+        out = replaceDigitsWithWords(out, keepClockDigits);
       }
 
       if (mode === "reddit") {
         out = out
           .replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, "")
           .replace(/[ \t]{2,}/g, " ");
+      } else {
+        /* Strictly cap total individual pictographic emojis to max 3 across the entire caption */
+        out = capTotalEmojis(out, 3);
       }
 
       out = out.replace(/\n{3,}/g, "\n\n").trim();
-      if (applyLower) out = applyLowercasePreservingNames(out);
+      if (applyLower) out = applyLowercasePreservingNames(out, preserveFirstLineCaps);
       else out = capitalizeModelNames(out);
       return out;
     }
@@ -3270,7 +3911,7 @@ would u fuck a shy neighbour like me?`
     });
 
     /* ================= GENERATION (VENICE 24B) ================= */
-    async function streamSingleModel(systemPrompt, userMessage, mode, maxTokens = 380, slangMode = null) {
+    async function streamSingleModel(systemPrompt, userMessage, mode, maxTokens = 380, slangMode = null, allowEmotion = false, fallbackEmojiPool = [], opts = {}) {
       if (!sessionKey) {
         showAuth();
         throw new Error("AUTH_REQUIRED");
@@ -3340,15 +3981,20 @@ would u fuck a shy neighbour like me?`
               const deltaText = extractDeltaText(json?.choices?.[0]?.delta?.content);
               if (deltaText) {
                 fullText += deltaText;
-                renderStreaming(sanitize(fullText, mode, allLowercase, slangMode), MODEL_DISPLAY);
+                renderStreaming(sanitize(fullText, mode, allLowercase, slangMode, allowEmotion, opts), MODEL_DISPLAY);
               }
             } catch {}
           }
         }
 
-        const rawCleaned = sanitize(fullText, mode, false, slangMode);
+        let rawCleaned = sanitize(fullText, mode, false, slangMode, allowEmotion, opts);
         if (!rawCleaned) throw new Error("порожня відповідь — спробуй ще раз");
-        const cleaned = allLowercase ? applyLowercasePreservingNames(rawCleaned) : capitalizeModelNames(rawCleaned);
+        /* Reliability guarantee: on Fans Creo / Twitter, NEVER finish with 0 or 1 emoji (always 2 to 3 emojis) */
+        if (mode !== "reddit" && countPictographicEmojis(rawCleaned) < 2) {
+          rawCleaned = ensureMinEmojis(rawCleaned, fallbackEmojiPool, 2, 3);
+        }
+        const preserveL1 = Boolean(opts && opts.preserveFirstLineCaps);
+        const cleaned = allLowercase ? applyLowercasePreservingNames(rawCleaned, preserveL1) : capitalizeModelNames(rawCleaned);
 
         return { text: cleaned, rawText: rawCleaned, modelLabel: MODEL_DISPLAY };
       } catch (err) {
@@ -3359,19 +4005,58 @@ would u fuck a shy neighbour like me?`
       }
     }
 
+    /* Diverse, non-cliché Fans Creo CTA banks rotated per generation & strongly reshaped by ТОН ЗАКЛИКА */
+    const FANS_CREO_META_PHRASES = {
+      "unlock-message": [
+        "see all videos & pics",
+        "unlock message",
+        "unlock and check out",
+        "get all and unlock",
+        "get all videos in message",
+        "open my message for all pics + videos",
+        "unlock my message to see all of me",
+        "unlock msg to enjoy all of me"
+      ],
+      "unlock-post": [
+        "get all pics+videos in post",
+        "unlock post and check out",
+        "see all videos & pics in post",
+        "get all and unlock this post",
+        "unlock my post for the full scene",
+        "unlock and check out all of me in post"
+      ],
+      "tip-post": [
+        "tip and see more",
+        "tip post to see all videos & pics",
+        "tip and check out all of me",
+        "leave a tip and get all pics+videos",
+        "tip this post for the rest of my scene",
+        "tip and unlock more of me"
+      ]
+    };
+
+    const FANS_CREO_AUTO_CTA_PHRASES = [
+      "see all videos & pics",
+      "unlock and check out",
+      "get all and unlock",
+      "get all pics+videos in post",
+      "open my message for all pics + videos",
+      "tip and see more"
+    ];
+
     function buildMetaInstruction(mode, selectedMeta, selectedCta) {
       if (!selectedMeta || selectedMeta === "off" || mode === "reddit") return "";
       metaVarCounter++;
 
       const toneMap = {
-        light: "LIGHT soft, casual, low-pressure tone",
-        teasing: 'TEASING playful sexting-flirty tone (like "honey", "babe", "don\'t be shy" — NOT harsh)',
+        light: "LIGHT warm, sweet, inviting low-pressure tone (gentle & welcoming, e.g. 'sweetie', 'handsome', 'darling')",
+        teasing: "TEASING coquettish, flirty sexting-dare tone (playful & tempting — e.g. 'bet you won\\'t...', 'mwah cutie...', 'if you think you can handle all of me')",
         aggressive: mode === "fans-creo"
-          ? "AGGRESSIVE raw explicit horny tone (dirty consensual sexting, ZERO violence/force words!)"
-          : "AGGRESSIVE raw dirty explicit horny tone",
-        reverse: 'REVERSE PSYCHOLOGY playful forbidden tone (like "don\'t ... if u don\'t want ur wife to see it" or "don\'t ... at work!")',
-        auto: "natural organic tone matching the caption's vibe",
-        off: "natural organic tone matching the caption's vibe"
+          ? "AGGRESSIVE ATTENTION-GRABBER tone: grab instant attention on LINE 1 with punchy ALL-CAPS callouts/punctuation/emojis (REGARDLESS of lowercase mode!), and finish with a bold, hungry, direct consensual CTA focused on MY body (ZERO violence/force words!)"
+          : "AGGRESSIVE ATTENTION-GRABBER tone: grab instant attention on LINE 1 with punchy ALL-CAPS callouts/punctuation/emojis (REGARDLESS of lowercase mode!), and finish with a bold, direct explicit CTA focused on MY body",
+        reverse: "REVERSE PSYCHOLOGY cheeky forbidden tone (e.g. 'don\\'t ... at work unless you want to get hard', 'definitely don\\'t ... if your wife checks your phone')",
+        auto: "vivid, catchy organic tone matching the caption's scene",
+        off: "vivid, catchy organic tone matching the caption's scene"
       };
       const toneDesc = toneMap[selectedCta] || toneMap.auto;
 
@@ -3380,41 +4065,41 @@ would u fuck a shy neighbour like me?`
 
       if (mode === "fans-creo") {
         positionRule = "STRICT POSITION: ALWAYS place this CTA at the VERY END (last line) of the caption.";
-        if (selectedMeta === "unlock-post") {
-          actionSpec = 'TARGET ACTION (META = unlock post): Call the viewer specifically to unlock this post (e.g. "unlock this post..."), tying it directly to the caption\'s exact scene and body parts.';
-        } else if (selectedMeta === "unlock-message") {
-          const vidWord = metaVarCounter % 2 === 0 ? "videos" : "video";
-          actionSpec = `TARGET ACTION (META = unlock message): Call the viewer specifically to unlock the message using the word "${vidWord}" (e.g. with teasing: "unlock ${vidWord} and enjoy my feet, honey"), tying it directly to the caption's exact scene and body parts.`;
-        } else if (selectedMeta === "tip-post") {
-          actionSpec = 'TARGET ACTION (META = tip post): Call the viewer specifically to tip this post (e.g. "tip this post..."), tying it directly to the caption\'s exact scene and body parts.';
-        }
+        const bank = FANS_CREO_META_PHRASES[selectedMeta] || FANS_CREO_AUTO_CTA_PHRASES;
+        const p1 = bank[metaVarCounter % bank.length];
+        const p2 = bank[(metaVarCounter + 2) % bank.length];
+        actionSpec = `TARGET ACTION (ЗАКЛИК = ${selectedMeta.replace("-", " ")}): Create a fresh, catchy, non-cliché closing CTA (not too long!) inspired by phrasings like "${p1}" or "${p2}" — adapt and reshape the wording creatively so it connects directly to THIS caption's plot and MY body parts (ALWAYS use "my" / "me", NEVER "unlock that" or "taste that", and NEVER write "babe" or "baby"!).`;
       } else if (mode === "twitter") {
         positionRule = metaVarCounter % 4 === 0
           ? "POSITION: Weave this CTA smoothly into the MIDDLE of the caption (or at the very end if it flows better)."
           : "POSITION: Place this CTA at the VERY END of the caption (most common for Twitter).";
         if (selectedMeta === "rt") {
-          const rtWord = metaVarCounter % 2 === 0 ? "rt" : "retweet";
-          actionSpec = `TARGET ACTION (META = rt): Call the viewer specifically to ${rtWord} using "${rtWord}" (e.g. with reverse: "don't ${rtWord} this if you don't want your wife to see it"), tied organically to the scene.`;
+          const rtPool = ["rt", "retweet", "hit rt", "rt this"];
+          const rtWord = rtPool[metaVarCounter % rtPool.length];
+          actionSpec = `TARGET ACTION (ЗАКЛИК = rt): Build a fresh, punchy, scene-connected call to retweet using "${rtWord}" (e.g. with reverse: "don't ${rtWord} if you don't want your wife to see my ass"), tied directly to MY body/scene.`;
         } else if (selectedMeta === "comment") {
-          actionSpec = 'TARGET ACTION (META = comment): Call the viewer specifically to comment, tied organically to the caption\'s scene.';
+          const cPool = ["drop a comment", "tell me in comments", "comment below", "leave a comment"];
+          actionSpec = `TARGET ACTION (ЗАКЛИК = comment): Build a fresh, tempting scene-connected CTA around "${cPool[metaVarCounter % cPool.length]}", tied directly to MY body/scene (never "that").`;
         } else if (selectedMeta === "reply") {
-          actionSpec = 'TARGET ACTION (META = reply): Call the viewer specifically to reply, tied organically to the caption\'s scene.';
+          const rPool = ["reply right now", "drop a reply", "tell me in replies", "reply if you'd do it"];
+          actionSpec = `TARGET ACTION (ЗАКЛИК = reply): Build a fresh, punchy scene-connected CTA around "${rPool[metaVarCounter % rPool.length]}", tied directly to MY body/scene.`;
         } else if (selectedMeta === "like") {
-          actionSpec = 'TARGET ACTION (META = like): Call the viewer specifically to like the post, tied organically to the caption\'s scene.';
+          const lPool = ["like this", "tap like", "drop a like", "like if you want my pussy"];
+          actionSpec = `TARGET ACTION (ЗАКЛИК = like): Build a fresh, catchy scene-connected CTA around "${lPool[metaVarCounter % lPool.length]}", tied directly to MY body/scene.`;
         } else if (selectedMeta === "sub-premium-of") {
-          const verb = metaVarCounter % 2 === 0 ? "join" : "subscribe to";
-          actionSpec = `TARGET ACTION (META = subscribe to my premium OF): Call the viewer specifically to ${verb} my premium OF, tied organically to the caption's scene.`;
+          const verb = metaVarCounter % 2 === 0 ? "join my VIP OF" : "subscribe to my premium OF";
+          actionSpec = `TARGET ACTION (ЗАКЛИК = subscribe to my premium OF): Build a fresh, tempting CTA inviting him to "${verb}" to see the full uncensored scene with ME.`;
         } else if (selectedMeta === "sub-free-of") {
-          const verb = metaVarCounter % 2 === 0 ? "join" : "subscribe to";
-          actionSpec = `TARGET ACTION (META = subscribe to my free OF): Call the viewer specifically to ${verb} my free OF, tied organically to the caption's scene.`;
+          const verb = metaVarCounter % 2 === 0 ? "join my free OF" : "subscribe to my free OF";
+          actionSpec = `TARGET ACTION (ЗАКЛИК = subscribe to my free OF): Build a fresh, tempting CTA inviting him to "${verb}", tied directly to THIS scene and MY body.`;
         } else if (selectedMeta === "sub-fansly") {
-          const verb = metaVarCounter % 2 === 0 ? "join" : "subscribe to";
-          actionSpec = `TARGET ACTION (META = subscribe to my Fansly): Call the viewer specifically to ${verb} my Fansly, tied organically to the caption's scene.`;
+          const verb = metaVarCounter % 2 === 0 ? "join my Fansly" : "subscribe to my Fansly";
+          actionSpec = `TARGET ACTION (ЗАКЛИК = subscribe to my Fansly): Build a fresh, tempting CTA inviting him to "${verb}", tied directly to THIS scene and MY body.`;
         }
       }
 
       if (!actionSpec) return "";
-      return `${actionSpec} Match the selected CTA tone: ${toneDesc}. Keep the caption's original plot, style, and phrasing, weaving this ONE unified CTA seamlessly into the content (never stack two separate CTAs). ${positionRule}`;
+      return `${actionSpec} STRONGLY RESHAPE phrasing & energy to match ТОН ЗАКЛИКА: ${toneDesc}. Keep the caption's plot and style, weaving ONE unified organic CTA (never stack two separate CTAs). ${positionRule}`;
     }
 
     async function runGeneration() {
@@ -3431,34 +4116,60 @@ would u fuck a shy neighbour like me?`
       const selectedCta = ctaSelect.value || (mode === "reddit" ? "off" : "auto");
       const selectedMeta = mode === "reddit" ? "off" : (metaSelect.value || "off");
       const isLonger = selectedLength === "longer";
+      const isAggressiveTone = selectedCta === "aggressive";
+      const isDayWithMe = selectedFormat === "day-with-me";
 
       isGenerating = true;
       genErr.classList.add("hidden");
       updateGenButtonUI();
 
       genCounter++;
-      const useTwoDots = mode !== "reddit" && ((genCounter % 10 === 4) || Math.random() < 0.04);
+      /* 15-20% (~18.75%, every 4-5 texts) line-ending ".." or occasionally "…" */
+      const trailingDots = mode !== "reddit" ? TRAILING_DOTS_CYCLE[trailingDotsIdx++ % TRAILING_DOTS_CYCLE.length] : null;
+      /* 20% (every 5th text) natural conversational emotion/reaction, regardless of slang mode */
+      const useEmotionBurst = (genCounter % 5 === 3);
+      /* Every 3rd text on Fans Creo / Twitter: multi-emoji sex story combo */
+      const useSexEmojiCombo = (mode === "fans-creo" || mode === "twitter") && (genCounter % 3 === 0);
+      /* Every 3rd-4th text on Fans Creo / Twitter: place 1 emoji at the START of a line/paragraph */
+      const useLeadingEmoji = (mode === "fans-creo" || mode === "twitter") && LEADING_EMOJI_CYCLE[leadingEmojiIdx++ % LEADING_EMOJI_CYCLE.length];
       const slangMode = getNextSlangMode();
+      const hasActiveCta = (selectedMeta && selectedMeta !== "off") || (selectedCta && selectedCta !== "off");
 
       const extra = [
-        "Write ONLY 1 single human, super simple everyday-English title per requested theme — NEVER use weird/niche/foreign words or literary idioms ('on the line', 'cave to'), and never repeat the same body word in every line.",
+        "Write ONLY 1 single human, lively, natural everyday-English title — NEVER use weird/niche/foreign words or literary idioms ('on the line', 'cave to'), and never repeat the same body word in every line.",
         slangMode === "slang"
-          ? 'STRICT SLANG MODE = ON (100% SLANG — NEVER MIX): Write the ENTIRE caption in casual American texting slang & abbreviations consistently throughout (use "u", "ur", "u\'d", "rn", "fr", "ngl", "tbh", "wanna", "gonna", "ofc", "hehe"). NEVER mix formal "you"/"your"/"you\'d" with "u"/"ur" inside this title!'
-          : 'STRICT SLANG MODE = OFF (100% ZERO SLANG — NEVER MIX): Write the ENTIRE caption in clean, natural, full everyday English words with ZERO texting slang or abbreviations! STRICTLY FORBIDDEN: "u", "ur", "u\'d", "u\'re", "rn", "fr", "ngl", "tbh", "af", "wyd", "wanna", "gonna", "bcs", "ofc", "pls", "plss", "nah", "lowkey", "lmao", "hehe", "sooo". Always write full words ("you", "your", "you\'d", "right now", "want to", "going to", "please"). NEVER mix a single slang word into this title!',
+          ? 'STRICT SLANG MODE = ON (100% SLANG — NEVER MIX): Write the ENTIRE caption in casual American texting slang & abbreviations consistently throughout (use "u", "ur", "u\'d", "rn", "fr", "ngl", "tbh", "wanna", "gonna", "ofc"). NEVER mix formal "you"/"your"/"you\'d" with "u"/"ur" inside this title!'
+          : `STRICT SLANG MODE = OFF (100% ZERO TEXTING ABBREVIATIONS — NEVER MIX): Write the ENTIRE caption in clean, natural, full everyday English words ("you", "your", "you'd", "right now", "want to", "going to", "please") — STRICTLY FORBIDDEN abbreviations: "u", "ur", "u'd", "u're", "rn", "fr", "ngl", "tbh", "af", "wyd", "wanna", "gonna", "bcs", "ofc", "pls", "nah", "lowkey"!${useEmotionBurst ? " (ONLY allowed exception: the 1 natural vocal emotion expression requested below!)" : ""}`,
+        'STRICT "MY / ME" OWNERSHIP: Every action and CTA is directly with ME (the model) — NEVER write "unlock that", "taste that", "lick that", "fck/fuck that", "that pussy", "that ass"! Always say "my" / "me" / "all of me".',
+        'STRICT ENGLISH PUNCTUATION: NEVER put a comma before "or" (write "my pussy or my mouth?" / "here or at home?" — NEVER "my pussy, or my mouth?").',
         "STRICT ZERO AGE MENTIONS: NEVER write ANY age, age number, or age label anywhere in the title (NO 18, 19, 20, 21, 18yo, 20yo, years old, year-old, teen, barely legal, underage, etc.).",
-        "STRICT: ZERO animal mentions or comparisons. If any family role appears, ALWAYS use 'step-' (stepmom, stepsis, stepbro, stepdad). NEVER put dots/periods before or after ANY emoji."
+        "STRICT: ZERO animal mentions or comparisons. If any family role appears, ALWAYS use 'step-' (stepmom, stepsis, stepbro, stepdad). NEVER put dots/periods directly before or after ANY emoji."
       ];
 
       if (isRemix) {
-        extra.push("REMIX MODE: Preserve the user's original core plot, style, and vibe while upgrading/refreshing the wording so it hits harder for this platform, strictly applying all selected format, length, bait, CTA tone, and CTA goal settings below. If the original caption mentions ANY age, REMOVE the age mention completely.");
+        extra.push("REMIX MODE: Preserve the user's original core plot, style, and vibe while making the wording livelier and sharper for this platform, strictly applying all selected format, length, bait, CTA goal, and CTA tone settings below. Remove any age mention, replace any 'unlock/taste THAT' with 'MY/ME', and on Fans Creo remove any 'babe'/'baby'/'stalker'/'stalking'/'spying'.");
       } else {
-        extra.push("ONE-WORD / TOPIC -> DIRTY ADULT MINI-STORY: Turn the input (even if 1 word in Russian/Ukrainian/English) into a vivid, creative, dirty adult fantasy between an adult female model and a male fan — ALWAYS weave the word's vibe/props together with explicit sexual action & sexy body parts (sex, fck/fuck, my pussy, my boobs/boobies, my ass, my mouth, ur cock/dick, cum, wet). If input mentions school/школа, frame it as an adult college/uni class or dorm WITHOUT writing any age number.");
+        extra.push("ONE-WORD / TOPIC -> DIRTY ADULT MINI-STORY: Turn the input (even if 1 word in Russian/Ukrainian/English) into a vivid, creative, dirty adult fantasy between an adult female model and a male fan — ALWAYS weave the word's vibe/props together with explicit sexual action & sexy body parts (sex, fck/fuck, my pussy, my boobs/boobies, my ass, my mouth, your cock/dick, cum, wet). If input mentions school/школа, frame it as an adult college/uni class or dorm WITHOUT writing any age number.");
       }
 
-      if (useTwoDots) {
-        extra.push('RARE PAUSE (".."): Include EXACTLY ONE casual two-dot pause ".." between words mid-sentence (e.g., "so wet rn.. wish u were here"), NEVER right before or after an emoji!');
+      if (isAggressiveTone) {
+        extra.push('AGGRESSIVE ATTENTION-HOOK FIRST LINE (MANDATORY REGARDLESS OF CAPS TOGGLE!): Start the caption on LINE 1 with a short, explosive, scroll-stopping attention grabber (2–5 words on its own top line!) using punchy ALL-CAPS words, bold expressions, expressive punctuation ("!", "??"), and/or emojis tailored to THIS theme (inspiration vibe — invent fresh ones: "CLOSER! hey hey buddy", "WAIT FOR IT 🧘🏻‍♀️", "BEEP BEEP 🚗", "HEY PROVE IT", "??dare accepted?", "omg RATE THIS 😳👉👈"). Keep LINE 1 punchy and uppercase even if lowercase mode is enabled!');
+      }
+
+      if (useEmotionBurst) {
+        const emoCandidates = pickEmotionBurst(mode, selectedCta, selectedBait, slangMode, prompt);
+        extra.push(`LIVELY EMOTION REACTION (20% SPECIAL — INCLUDE 1): Organically weave ONE short, natural conversational reaction/expression matching the tone & context — pick or adapt 1 from [${emoCandidates.map((e) => `"${e}"`).join(", ")}] (e.g., "soooo pocket size like me, ehehe" or "mwah sweetie, ..." or "yum yum, feel my big soft boobies..."). Keep it effortless and light — do NOT overload the caption!`);
+      }
+
+      const maleHint = pickMaleAddressHint(prompt, mode, hasActiveCta);
+      if (maleHint) {
+        extra.push(maleHint);
+      }
+
+      if (trailingDots) {
+        extra.push(`LINE-END TRAILING PAUSE ("${trailingDots}"): End ONE text line of the caption with "${trailingDots}" for a natural teasing pause (place it ONLY at the end of a word on a line WITHOUT an emoji next to the dots!).`);
       } else {
-        extra.push('PUNCTUATION: Do NOT use ".." or "..." in this caption.');
+        extra.push('PUNCTUATION: Do NOT use ".." or "..." or "…" in this caption.');
       }
 
       /* FORMAT rules */
@@ -3490,6 +4201,33 @@ would u fuck a shy neighbour like me?`
         } else {
           extra.push(`STRICT FORMAT = IMAGINE (ALWAYS AT BEGINNING): Start directly with "Imagine: ". NEVER write "POV" or "pov" anywhere in this caption! Do NOT use A)/B)/C) or 1)/2)/3) lists.`);
         }
+      } else if (selectedFormat === "before-after") {
+        const emojiNote = mode === "reddit"
+          ? "ZERO emojis."
+          : 'Use contrasting safe emojis matching the innocent Before vs dirty After contrast (e.g. 😇 or 🤍 on Before, 🥵 or 🫦 or 💦 on After — total 2 to 3 emojis max, NEVER use 😈!).';
+        extra.push(`STRICT FORMAT = BEFORE / AFTER (до/після): Build a sharp innocent-vs-dirty contrast around the theme with TWO clearly labeled lines — "Before: ..." (innocent/everyday setup) and on a NEW line "After: ..." (explicit sexy/dirty twist with ME and MY body, e.g. "Before: you leave work late and head home 🤍\\nAfter: i'm your colleague calling you on video playing with my wet pussy because i want your cock 🫦"). ${emojiNote} Do NOT use A)/B)/C) or 1)/2)/3) lists.${isLonger ? " Since LENGTH = LONGER, add 1–2 extra spicy teasing lines around the Before/After contrast." : ""}`);
+      } else if (selectedFormat === "day-with-me") {
+        const useClockStyle = dayFormatCounter++ % 2 === 0;
+        const slotCount = isLonger ? "4 to 5" : "3";
+        const headerHint = mode === "fans-creo"
+          ? (useClockStyle ? '"one day with me 🥰"' : '"twenty four hours with me 💦"')
+          : (useClockStyle ? '"1 day with me 🥰"' : '"24 hours with me 💦"');
+        const styleHint = useClockStyle
+          ? `Start with a short header like ${headerHint} followed by ${slotCount} new-line CLOCK TIME slots written WITH DIGITS like "7am:", "9am:", "8pm:", "11pm:" (write times as digits like 7am / 8pm even on Fans Creo!)`
+          : `Start with a short header like ${headerHint} followed by ${slotCount} new-line day-part slots ("Morning:", "Afternoon:", "Night:")`;
+        const emoRule = mode === "reddit" ? "STRICTLY ZERO emojis." : "Include 2 to 3 expressive emojis total across the caption.";
+        extra.push(`STRICT FORMAT = DAY WITH ME (день зі мною): ${styleHint}, weaving the user's theme into an escalating dirty daily schedule with ME and MY body (waking him up with my mouth, riding his cock, dripping wet pussy, finishing on my tits/face). Each slot MUST be on its own NEW line. ${emoRule} Do NOT use A)/B)/C) or 1)/2)/3) lists.`);
+      } else if (selectedFormat === "new-year") {
+        const nyPool = mode === "fans-creo" ? NEW_YEAR_EMOJIS_SAFE : NEW_YEAR_EMOJIS_ALL;
+        const emoRule = mode === "reddit"
+          ? "STRICTLY ZERO emojis."
+          : `Mix 1–2 festive holiday emojis from [${nyPool.join(" ")}] together with 1–2 spicy emojis (total STRICTLY 2 to 3 emojis max!).`;
+        extra.push(`STRICT FORMAT = NEW YEAR / CHRISTMAS (новорічний): Reinterpret the user's topic completely into a festive New Year / Christmas dirty adult mini-story (under the Christmas tree, unwrapping me as your present, Santa's naughty helper, holiday lights, cozy winter vibe, ribbons & gifts + explicit sexual action with MY body). Include a VERY BRIEF Merry Christmas / holiday wish woven naturally into the text (e.g., "merry christmas", "merry xmas, sweetie"). ${emoRule} Do NOT use A)/B)/C) or 1)/2)/3) lists.`);
+      } else if (selectedFormat === "stalker") {
+        const safetyGuard = mode === "fans-creo"
+          ? 'STRICT FANS CREO COMPLIANCE: ABSOLUTELY NEVER use the words "stalker", "stalking", "stalk", "spying", or "spy" (banned on OF!) — frame it purely as playful consensual peeking/watching, catching you staring through the open door/window or "forgetting" the camera was turned on and loving your eyes on me!'
+          : 'Keep it playful, consensual peeking/watching/caught-you-staring/left-the-camera-on fantasy ("ARE YOU PEEPING? 😏 forgot the camera was turned on… or did i? 🥵 but i love it").';
+        extra.push(`STRICT FORMAT = LIGHT WATCHING / PEEPING (сталкер): Turn the user's topic into a playful voyeur/peeking/camera-left-on scenario where he catches a peek of me naked/playing with myself and I secretly love that he's watching! ${safetyGuard} Do NOT use A)/B)/C) or 1)/2)/3) lists.`);
       }
 
       /* BAIT rules */
@@ -3521,9 +4259,11 @@ would u fuck a shy neighbour like me?`
         extra.push("CTA (ЗАКЛИК) = OFF (STRICT): Do NOT include ANY call-to-action at the end (NO unlock, NO watch videos, NO comment/like/rt, NO rate/answer ask).");
       } else if (selectedCta === "auto") {
         if (mode === "fans-creo") {
-          extra.push("CTA = AUTO (ALWAYS AT END): End the caption with a short natural OnlyFans CTA on the last line (e.g., unlock, watch videos, see all and unlock, watch and enjoy).");
+          const a1 = FANS_CREO_AUTO_CTA_PHRASES[genCounter % FANS_CREO_AUTO_CTA_PHRASES.length];
+          const a2 = FANS_CREO_AUTO_CTA_PHRASES[(genCounter + 3) % FANS_CREO_AUTO_CTA_PHRASES.length];
+          extra.push(`CTA = AUTO (ALWAYS AT END): End the caption on the last line with a fresh, unique, concise OnlyFans CTA tied directly to THIS plot and MY body (vary phrasings like "${a1}" or "${a2}" — NEVER boring "unlock that" or "babe/baby"!).`);
         } else {
-          extra.push(`CTA = AUTO (optional, if used ALWAYS AT END): ${PLATFORM_CTA_CONTEXT[mode]}`);
+          extra.push(`CTA = AUTO (optional, if used ALWAYS AT END and tied to THIS scene & MY body): ${PLATFORM_CTA_CONTEXT[mode]}`);
         }
       } else if (CTA_INSTRUCTIONS[selectedCta]) {
         let ctaRule = mode === "twitter" || mode === "reddit"
@@ -3537,20 +4277,61 @@ would u fuck a shy neighbour like me?`
       }
 
       if (allLowercase) {
-        extra.push("STRICT CASE: Write the caption in lowercase letters ONLY — EXCEPT model/person names (Lola, Mari, Zoey, Kira, Amina, Mona, Emily, Marichka, Lana, Suzanna, Leia, Meri, Ritori, Trixie, Mabel, Katy, Betty, Amelia, Polly, Yasmin, Naty, Jennifer, Ivy, Yumi, Stacy, or any name from input), which MUST ALWAYS start with a Capital letter!");
+        if (isAggressiveTone) {
+          extra.push("CASE RULE: Keep LINE 1's aggressive attention-grabbing ALL-CAPS hook in UPPERCASE regardless of lowercase mode! Write lines 2+ in lowercase letters ONLY — EXCEPT model/person names (Lola, Mari, Zoey, Kira, Amina, Mona, Emily, Marichka, Lana, Suzanna, Leia, Meri, Ritori, Trixie, Mabel, Katy, Betty, Amelia, Polly, Yasmin, Naty, Jennifer, Ivy, Yumi, Stacy, etc.), which MUST ALWAYS start with a Capital letter.");
+        } else {
+          extra.push("STRICT CASE: Write the caption in lowercase letters ONLY — EXCEPT model/person names (Lola, Mari, Zoey, Kira, Amina, Mona, Emily, Marichka, Lana, Suzanna, Leia, Meri, Ritori, Trixie, Mabel, Katy, Betty, Amelia, Polly, Yasmin, Naty, Jennifer, Ivy, Yumi, Stacy, or any name from input), which MUST ALWAYS start with a Capital letter!");
+        }
       } else {
         extra.push("MODEL NAMES RULE: Always write any model/person name (Lola, Mari, Zoey, Kira, Amina, Mona, Emily, Marichka, Lana, Suzanna, Leia, Meri, Ritori, Trixie, Mabel, Katy, Betty, Amelia, Polly, Yasmin, Naty, Jennifer, Ivy, Yumi, Stacy, etc.) starting with a Capital letter.");
       }
 
+      let fallbackEmojiPool = [];
       if (mode === "fans-creo" || mode === "twitter") {
         const { pool, recentList } = await getEmojiDbCandidates(prompt, mode);
-        if (pool.length > 0) {
-          extra.push(`MANDATORY EMOJIS FROM emojidb.org: Include EXACTLY 2 to 3 UNIQUE emojis chosen from this emojidb.org pool: ${pool.join("  ")}`);
+        const recentSet = getRecentEmojisSet();
+        const propMatch = (genCounter % 3 !== 1) ? detectObjectPropEmoji(prompt, recentSet) : null;
+        const nyExtras = selectedFormat === "new-year"
+          ? (mode === "fans-creo" ? NEW_YEAR_EMOJIS_SAFE : NEW_YEAR_EMOJIS_ALL).slice().sort(() => Math.random() - 0.5).slice(0, 4)
+          : [];
+        const mergedPool = [...new Set([...nyExtras, ...pool])];
+        const activeOffered = new Set(mergedPool.flatMap((e) => e.match(EMOJI_GRAPHEME_RE) || [e]));
+        if (propMatch) (propMatch.emoji.match(EMOJI_GRAPHEME_RE) || [propMatch.emoji]).forEach((c) => activeOffered.add(c));
+
+        if (useSexEmojiCombo) {
+          const sexCombos = pickSexEmojiCombosForPrompt(prompt);
+          sexCombos.forEach((c) => (c.match(EMOJI_GRAPHEME_RE) || [c]).forEach((ch) => activeOffered.add(ch)));
+          fallbackEmojiPool = [
+            ...nyExtras,
+            ...(propMatch ? [propMatch.emoji] : []),
+            ...sexCombos,
+            ...pool
+          ];
+          const propHint = propMatch
+            ? ` Also place ${propMatch.emoji} near the "${propMatch.word}" reference.`
+            : "";
+          extra.push(`MANDATORY EMOJIS + SEX-STORY COMBO (EXACTLY 2 TO 3 EMOJIS TOTAL — NEVER 0 AND NEVER ONLY 1!): You MUST include ONE 2-emoji sexual action combo matching your exact plot — pick 1 from [${sexCombos.join("  ")}]${propHint ? "." + propHint : " plus 1 single matching emoji from [" + mergedPool.slice(0, 6).join("  ") + "]"}. Total individual emojis across the whole caption MUST be 2 to 3 (never 0, never 1, never 4+!).`);
         } else {
-          extra.push("MANDATORY EMOJIS: Include EXACTLY 2 to 3 unique thematic emojis matching the theme.");
+          fallbackEmojiPool = [
+            ...nyExtras,
+            ...(propMatch ? [propMatch.emoji] : []),
+            ...pool
+          ];
+          const propHint = propMatch
+            ? `OBJECT EMOJI: Since the topic mentions "${propMatch.word}", naturally include ${propMatch.emoji} where it fits best. `
+            : "";
+          if (mergedPool.length > 0) {
+            extra.push(`${propHint}MANDATORY TARGETED EMOJIS (EXACTLY 2 TO 3 — NEVER 0 AND NEVER ONLY 1!): You MUST include 2 to 3 expressive, scene-relevant emojis spread naturally across the caption (never 0, never just 1, max 3 total), chosen from: ${propMatch ? propMatch.emoji + "  " : ""}${mergedPool.join("  ")}`);
+          } else {
+            extra.push(`${propHint}MANDATORY TARGETED EMOJIS (EXACTLY 2 TO 3 — NEVER 0 AND NEVER ONLY 1!): You MUST include 2 to 3 expressive thematic emojis matching the story (max 3 total).`);
+          }
         }
-        if (recentList.length > 0) {
-          extra.push(`STRICTLY DO NOT REUSE any of these banned or recently used emojis (last 4 generations): ${recentList.join(" ")}`);
+        if (useLeadingEmoji) {
+          extra.push('EMOJI PLACEMENT (LEADING STYLE — EVERY 3RD–4TH CAPTION): Put ONE of your 2–3 emojis right at the VERY BEGINNING of a sentence or paragraph (e.g., "👀 just look closer in my room..." or "🍑 already bent over waiting for you...") rather than putting all emojis only at the end of lines! Still keep 2–3 emojis total and no dots next to emojis.');
+        }
+        const safeAvoid = recentList.filter((e) => !activeOffered.has(e));
+        if (safeAvoid.length > 0) {
+          extra.push(`Avoid reusing these emojis from the last 2 captions: ${safeAvoid.join(" ")}`);
         }
       }
 
@@ -3561,9 +4342,11 @@ would u fuck a shy neighbour like me?`
           extra.push("LENGTH = SHORTER (normal): Keep it tight and concise (2–4 short lively lines total — snappy, no filler, never poetic).");
         }
         extra.push("Prefer clean standard Unicode emojis; use symbolic kaomoji sparingly (at most 1, or none).");
-        extra.push('Always use "fck" / "fcking" instead of "fuck" / "fucking".');
+        extra.push('Always use "fck" / "fcking" instead of "fuck" / "fucking". ABSOLUTELY NEVER write "babe", "baby", "stalker", "stalking", or "spying" on Fans Creo!');
         extra.push("STRICT FANS CREO ZERO-VIOLENCE RULE: NEVER include ANY violent, forceful, or aggressive physical words (NO push, fight, slap, spank, smack, choke, hit, beat, punch, hurt, force, rough, gag, punish, pin down, destroy). If remixing a title that contains any such words, replace them with smooth consensual sexy wording.");
-        extra.push("STRICT FANS CREO ZERO-DIGITS IN PROSE RULE: Spell ALL numbers in prose out as English words (one, two, three, five, ten, one to ten, two am, first, second) — ONLY exception: interactive choice list labels MUST ALWAYS be digits 1), 2), 3) (NEVER one)/two)/three)).");
+        extra.push(isDayWithMe
+          ? 'FANS CREO DIGITS RULE (DAY WITH ME): Write clock schedule times as DIGITS ("7am:", "8pm:", "11pm:"); spell any other prose numbers as English words (one, two, twenty four).'
+          : "STRICT FANS CREO ZERO-DIGITS IN PROSE RULE: Spell ALL numbers in prose out as English words (one, two, three, five, ten, one to ten, first, second) — ONLY exceptions: interactive list labels 1), 2), 3) and Day-With-Me clock times 7am/8pm.");
       } else if (mode === "twitter") {
         if (isLonger) {
           extra.push("LENGTH = LONGER (+2 lines): Write 3–4 short dirty lines total — add literally 2 extra spicy mini-story lines matching the active SLANG MODE.");
@@ -3586,13 +4369,23 @@ would u fuck a shy neighbour like me?`
       const inputHeader = isRemix ? "Original caption to remix:" : "Theme:";
       const userMessage = `${inputHeader}\n${prompt}\n\nNotes:\n- ${extra.join("\n- ")}`;
       const systemPrompt = SKILLS[mode] || SKILLS["fans-creo"];
+      const genOpts = { preserveFirstLineCaps: isAggressiveTone, keepClockDigits: isDayWithMe };
 
       try {
-        const { text, rawText, modelLabel } = await streamSingleModel(systemPrompt, userMessage, mode, isLonger ? 460 : 380, slangMode);
+        const { text, rawText, modelLabel } = await streamSingleModel(
+          systemPrompt,
+          userMessage,
+          mode,
+          isLonger ? 460 : 380,
+          slangMode,
+          useEmotionBurst,
+          fallbackEmojiPool,
+          genOpts
+        );
         if (mode !== "reddit") recordUsedEmojis(text);
         st.hasGenerated = true;
         st.lastPrompt = prompt;
-        st.history.unshift({ text, rawText, model: modelLabel });
+        st.history.unshift({ text, rawText, model: modelLabel, preserveFirstLineCaps: isAggressiveTone });
         if (st.history.length > 20) st.history.pop();
         st.activeIdx = 0;
         renderHistoryView();
@@ -4745,7 +5538,7 @@ The user enters keywords (in English, Russian, or Ukrainian) describing the mode
         .trim();
     }
 
-    function normalizeAnalysisPart(rawPart, fallbackTitle, fallbackDesc, analyzedText = "") {
+    function normalizeAnalysisPart(rawPart, fallbackTitle, fallbackDesc, analyzedText = "", mode = "fans-creo") {
       const p = rawPart && typeof rawPart === "object" ? rawPart : {};
       const statusRaw = String(p.status || "").toLowerCase().trim();
       let replaceFrom = String(p.replace_from || "").trim();
@@ -4766,6 +5559,83 @@ The user enters keywords (in English, Russian, or Ukrainian) describing the mode
         example = replaceTo || "";
       }
 
+      /* UPD 11.12: Collect emojis already present in analyzedText (excluding ones already inside replaceFrom) */
+      const captionEmojis = new Set(String(analyzedText || "").match(EMOJI_GRAPHEME_RE) || []);
+      const fromEmojis = new Set(String(replaceFrom || "").match(EMOJI_GRAPHEME_RE) || []);
+      const forbiddenDupEmojis = new Set([...captionEmojis].filter((e) => !fromEmojis.has(e)));
+
+      const cleanPatchText = (s, isReplacement = false) => {
+        if (!s) return "";
+        let res = String(s)
+          .replace(/[😈🍌🔥🦇🐱🐈🐾🕷🕊🦢🐇]/gu, "")
+          .replace(/([^\s.…])[.…]+(\s*)(?=[\p{Extended_Pictographic}\u2661\u2665])/gu, "$1 ")
+          .replace(/([\p{Extended_Pictographic}\u2661\u2665](?:\uFE0F|[\u{1F3FB}-\u{1F3FF}]|\u200D[\p{Extended_Pictographic}]\uFE0F?)*)[ \t]*[.…]+/gu, "$1");
+        res = enforceFirstPersonMy(fixEnglishOrCommas(res), mode);
+        if (mode === "fans-creo") {
+          res = stripFansCreoStalkerWords(stripFansCreoBabe(res));
+        }
+        if (mode === "reddit") {
+          res = res.replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, "");
+        } else {
+          /* Remove any newly suggested emoji that already exists elsewhere in the caption */
+          if (forbiddenDupEmojis.size > 0) {
+            res = res.replace(EMOJI_GRAPHEME_RE, (em) => (forbiddenDupEmojis.has(em) ? "" : em));
+          }
+          /* Strictly 1 targeted emoji per suggestion (UPD 11.12) */
+          res = capTotalEmojis(res, 1);
+
+          /* Ensure newly inserted emoji in replace_to NEVER lands adjacent to an existing emoji in analyzedText */
+          if (isReplacement && replaceFrom && analyzedText && typeof findUniqueFragmentMatch === "function") {
+            const m = findUniqueFragmentMatch(analyzedText, replaceFrom);
+            if (m) {
+              const beforeSlice = analyzedText.slice(0, m.start).trimEnd();
+              const afterSlice = analyzedText.slice(m.end).trimStart();
+              const emojiRightAfter = /^[\p{Extended_Pictographic}]/u.test(afterSlice);
+              const emojiRightBefore = new RegExp(`(?:${EMOJI_GRAPHEME_RE.source})$`, "u").test(beforeSlice);
+              const trimmed = res.trim();
+              const trailingEmMatch = trimmed.match(new RegExp(`\\s*(${EMOJI_GRAPHEME_RE.source})$`, "u"));
+              const leadingEmMatch = trimmed.match(new RegExp(`^(${EMOJI_GRAPHEME_RE.source})\\s*`, "u"));
+
+              if (emojiRightAfter && trailingEmMatch) {
+                const em = trailingEmMatch[1];
+                const body = trimmed.slice(0, trimmed.length - trailingEmMatch[0].length).trim();
+                if (!emojiRightBefore && body) {
+                  res = `${em} ${body}`;
+                } else if (body) {
+                  const words = body.split(/\s+/);
+                  if (words.length >= 3) {
+                    const mid = Math.floor(words.length / 2);
+                    words.splice(mid, 0, em);
+                    res = words.join(" ");
+                  } else {
+                    res = body;
+                  }
+                }
+              } else if (emojiRightBefore && leadingEmMatch) {
+                const em = leadingEmMatch[1];
+                const body = trimmed.slice(leadingEmMatch[0].length).trim();
+                if (!emojiRightAfter && body) {
+                  res = `${body} ${em}`;
+                } else if (body) {
+                  const words = body.split(/\s+/);
+                  if (words.length >= 3) {
+                    const mid = Math.floor(words.length / 2);
+                    words.splice(mid, 0, em);
+                    res = words.join(" ");
+                  } else {
+                    res = body;
+                  }
+                }
+              }
+            }
+          }
+        }
+        return res.replace(/[ \t]{2,}/g, " ").trim();
+      };
+
+      if (replaceTo) replaceTo = cleanPatchText(replaceTo, true);
+      if (example) example = cleanPatchText(example, false);
+
       const span = String(p.span || replaceFrom || "").trim();
       return {
         span,
@@ -4782,7 +5652,7 @@ The user enters keywords (in English, Russian, or Ukrainian) describing the mode
       };
     }
 
-    function parseAnalysisJson(raw, analyzedText = "") {
+    function parseAnalysisJson(raw, analyzedText = "", mode = "fans-creo") {
       const cleaned = String(raw || "")
         .replace(/<think>[\s\S]*?<\/think>/gi, "")
         .replace(/^```(?:json)?\s*/i, "")
@@ -4804,9 +5674,9 @@ The user enters keywords (in English, Russian, or Ukrainian) describing the mode
 
       return {
         isValid: true,
-        bait: normalizeAnalysisPart(obj?.bait, "Байт", "перевірте, чи чіпляє байт у стрічці", analyzedText),
-        story: normalizeAnalysisPart(obj?.story, "Сюжет і POV", "перевірте чіткість сюжету та ролей", analyzedText),
-        cta: normalizeAnalysisPart(obj?.cta, "Заклик", "перевірте доречність та силу заклику", analyzedText)
+        bait: normalizeAnalysisPart(obj?.bait, "Байт", "перевірте, чи чіпляє байт у стрічці", analyzedText, mode),
+        story: normalizeAnalysisPart(obj?.story, "Сюжет і POV", "перевірте чіткість сюжету та ролей", analyzedText, mode),
+        cta: normalizeAnalysisPart(obj?.cta, "Заклик", "перевірте доречність та силу заклику", analyzedText, mode)
       };
     }
 
@@ -4856,54 +5726,60 @@ The user enters keywords (in English, Russian, or Ukrainian) describing the mode
       }, 170);
 
       const platformSkill = SKILLS[mode] || SKILLS["fans-creo"];
-      const fansCreoExtraCheck = mode === "fans-creo"
-        ? `\n- FANS CREO EXCLUSIVE VIOLENCE CHECK: Scan carefully for ANY violent/forceful words (push, fight, slap, spank, smack, choke, hit, beat, punch, hurt, force, rough, gag, punish, pin down, destroy). If found, ALWAYS flag it under "story" (or whichever section contains it) and provide a clean local replace_from -> replace_to swapping ONLY that violent phrase for smooth consensual sexy phrasing!\n- FANS CREO EXCLUSIVE NO-DIGITS CHECK: Scan carefully for numeric digits (0-9) in prose (e.g. "1-10", "2am", "5 minutes", "1st", "100%"). On Fans Creo, prose numbers MUST be spelled as English words ("one to ten", "two am", "five minutes", "first", "one hundred percent") — EXCEPT interactive list labels 1), 2), 3) which MUST stay digits (do NOT flag 1)/2)/3) choice markers!). If any prose digit appears, flag it and provide a clean local replace_from -> replace_to converting ONLY those prose digits into English words!`
+      const existingCaptionEmojis = [...new Set(textToAnalyze.match(EMOJI_GRAPHEME_RE) || [])];
+      const existingEmojisNote = existingCaptionEmojis.length > 0
+        ? ` ALREADY IN THIS CAPTION (STRICTLY DO NOT REPEAT ANY OF THESE): ${existingCaptionEmojis.join(" ")}.`
         : "";
+      const fansCreoExtraCheck = mode === "fans-creo"
+        ? `\n- FANS CREO EXCLUSIVE VIOLENCE CHECK: Scan for ANY violent/forceful words (push, fight, slap, spank, smack, choke, hit, beat, punch, hurt, force, rough, gag, punish, pin down, destroy). If found, flag it and swap ONLY that phrase for smooth consensual wording.\n- FANS CREO EXCLUSIVE NO-"BABE"/NO-"BABY" CHECK: "babe"/"babes"/"baby" are STRICTLY FORBIDDEN on Fans Creo! If found, flag and replace with a scene role ("driver", "nice neighbor", "boss") or nickname ("sweetie", "handsome", "darling").\n- FANS CREO EXCLUSIVE NO-"STALKER"/"SPYING" CHECK: "stalker", "stalking", "stalk", "spying", "spy" are STRICTLY FORBIDDEN on Fans Creo! If found, flag and replace with playful consensual watching/peeking wording.\n- FANS CREO EXCLUSIVE NO-DIGITS CHECK: Prose numbers (1-10, 5 min, 1st, 100%) must be spelled as English words — EXCEPT interactive labels 1)/2)/3) and Day-With-Me clock times like 7am/8pm (do NOT flag those!).`
+        : "";
+      const analysisEmojiRule = mode === "reddit"
+        ? "REDDIT ZERO-EMOJI RULE: NEVER include ANY emoji in example or replace_to for Reddit!"
+        : `SINGLE TARGETED EMOJI PER PATCH (FANS CREO & TWITTER — STRICT!): Whenever suggesting an improvement (status = 'improve'), include EXACTLY 1 (ONE, NEVER 2!) fresh targeted emoji directly inside BOTH 'example' AND 'replace_to'.${existingEmojisNote} NEVER reuse any emoji already in the caption, NEVER place the new emoji directly next to an existing emoji in the caption — place it naturally in a varied/random spot (start, middle, or end of the phrase away from existing emojis!). NEVER put dots next to emojis and NEVER use banned 😈🍌🔥🦇.`;
 
-      const analysisSystemPrompt = `You are a sharp, surgical adult-caption analyst for ${PLATFORM_LABELS[mode]}, strictly grounded in these platform caption rules:
+      const analysisSystemPrompt = `You are a sharp, concise adult-caption analyst for ${PLATFORM_LABELS[mode]}, strictly grounded in these platform caption rules:
 
 ${platformSkill}
 
-# DEEP TARGETED ANALYSIS & SURGICAL LOCAL EDITS (STRICT JSON ONLY)
-Read the entire title first and identify its plot setup, roles/characters, POV, location/setting, sequence of events, emotional hook/bait, and CTA (if present).
+# CONCISE, SMART TARGETED ANALYSIS & SURGICAL LOCAL EDITS (STRICT JSON ONLY)
+Read the entire title first and diagnose its exact theme, roles, emotional warmth, POV, English punctuation, bait, and CTA. Keep advice sharp, specific to THIS theme, and CONCISE (never verbose!).
 
 ## 0. NON-TITLE REJECTION (CHECK FIRST!)
-If the input is NOT an actual caption/title (e.g., random unrelated words, numbers, keyboard mash, single topic word, or plain greeting like "hello test"), set "is_valid_title": false with a concise Ukrainian "invalid_reason" and DO NOT fabricate analysis!
+If the input is NOT an actual caption/title (random words, numbers, keyboard mash, single topic word, or plain greeting), set "is_valid_title": false with a concise Ukrainian "invalid_reason" and DO NOT fabricate analysis!
 
-## 1. STRICT LANGUAGE & UKRAINIAN TERMINOLOGY RULES (NEVER VIOLATE!)
-- "title" and "explanation" MUST be in natural, correct UKRAINIAN.
-- "example", "replace_from", and "replace_to" MUST ALWAYS BE IN ENGLISH! NEVER translate "example" or "replace_to" into Ukrainian or Russian! Every suggested phrase/replacement MUST be written in natural everyday English ready to paste into an English caption.
+## 1. STRICT LANGUAGE, BREVITY & UKRAINIAN TERMINOLOGY RULES (NEVER VIOLATE!)
+- "title" and "explanation" MUST be in crisp, natural UKRAINIAN:
+  * **БАЙТ ("bait"):** KEEP IT EXTRA SHORT & PUNCHY — strictly 1 brief sentence (max ~8–13 words; NEVER stretch or over-explain bait!).
+  * **СЮЖЕТ ("story") & ЗАКЛИК ("cta"):** Keep concise and tight — 1 crisp sentence (at most 1–2 short clauses when genuinely useful for THIS theme).
+- "example", "replace_from", and "replace_to" MUST ALWAYS BE IN ENGLISH! NEVER translate "example" or "replace_to" into Ukrainian or Russian! Never put a comma before "or"!
 - FORBIDDEN UKRAINIAN WORDS:
-  * NEVER write "гачок" (or "гачка/гачку/гачком")! ALWAYS use ONLY the exact terms: "байт", "сюжет", "заклик".
-  * NEVER write "погіршити" (which means "make worse"!) — ALWAYS use positive improvement verbs: "Посилити байт", "Покращити байт", "Байт працює", "Покращити сюжет", "Змінити POV на модель", "Сюжет працює", "Посилити заклик", "Заклик працює".
+  * NEVER write "гачок" (or "гачка/гачку/гачком")! ALWAYS use ONLY: "байт", "сюжет", "заклик".
+  * NEVER write "погіршити" — ALWAYS use positive improvement verbs: "Посилити байт", "Покращити байт", "Байт працює", "Покращити сюжет", "Змінити POV на модель", "Сюжет працює", "Посилити заклик", "Заклик працює".
 
-## 2. TARGETED DIAGNOSTICS (ONLY FIX REAL WEAKNESSES)
-Do NOT blindly suggest every change! If an element already works well for ${PLATFORM_LABELS[mode]}, set "status": "ok" and briefly state why in 1 short Ukrainian sentence (leave example/replace_from/replace_to empty).
-Check specifically for these high-impact weaknesses:
-- **"story" (Сюжет / персонажі / POV):**
-  * Missing human context or roles? Suggest a relatable everyday social scene/role keeping the original premise (e.g., barista & customer in a coffee shop, neighbors meeting in an elevator).
-  * Impersonal or weak viewer POV? Suggest switching ONLY the POV phrasing to direct model POV if it makes the scene more immediate (e.g., "you met your neighbour" -> "i met my neighbour"). Never flip POV mechanically if it hurts clarity.
-  * Check platform compliance (ZERO age mentions of any kind — if any age like 18yo/19yo/20yo/years old/teen appears, ALWAYS flag it and provide a local replace_from -> replace_to removing it; zero animals; family MUST be "step-" only).${fansCreoExtraCheck}
+## 2. TARGETED DIAGNOSTICS (KEEP EXACT 3-BLOCK STRUCTURE)
+If an element already works well for ${PLATFORM_LABELS[mode]}, set "status": "ok" with 1 brief Ukrainian sentence (leave example/replace_from/replace_to empty).
+- **"story" (Сюжет / емоції / POV):**
+  * Missing relatable scene/roles or weak viewer POV? Suggest a quick local fix toward model POV.
+  * DRY EMOTION CHECK: If the plot sounds dry/flat, suggest weaving in 1 light natural emotion ("ehehe", "soooo", "mwah", "oh myy", "oopsie", "yum yum", "literally") right in the local patch.
+  * Fix detached 3rd-person "that" ("taste that", "that pussy") -> "my"/"me", reflexive "ready to fuck me", commas before "or", and compliance (ZERO age mentions, zero animals, "step-" family only).${fansCreoExtraCheck}
 - **"bait" (Байт / A/B вибір):**
-  * Is the opening bait strong or flat? If flat/weak, suggest sharpening ONLY that bait phrase (title: "Посилити байт" or "Покращити байт").
-  * Is there a long flat repetitive list of body parts or sequential actions? Suggest converting ONLY that flat list into a short punchy A/B choice that invites a reply (never add A/B if no real choice exists).
+  * Keep bait advice super concise! Sharpen weak opening bait for THIS exact theme, or convert a flat body-part list into a punchy A/B choice, adding 1 fresh non-duplicate emoji away from existing emojis (on Fans Creo/Twitter).
 - **"cta" (Заклик):**
-  * Check against platform norms (${PLATFORM_CTA_CONTEXT[mode]}). Remember: on Reddit, having no CTA is totally normal ("status": "ok").
-  * If a CTA exists but is boring/generic (2–3 flat words like "unlock and see"), strengthen ONLY the CTA to be specific, energetic, and tied to the scene — never promise something absent from the title.
+  * On Reddit, no CTA is normal ("status": "ok").
+  * If a CTA is generic or uses "unlock that" / "taste that", suggest a UNIQUE, plot-tied CTA using "my"/"me" (e.g., "see all videos & pics", "unlock message", "open my message for all pics + videos", "tip and see more", with scene role like "driver"/"nice neighbor" or warm nickname like "sweetie"/"handsome" — NEVER "babe/baby" on Fans Creo!) with 1 fresh non-duplicate emoji placed away from existing emojis!
 
-## 3. STRICT LOCAL-PATCH RULE FOR ➕ (CRITICAL!)
-Each recommendation can power a ➕ button that patches ONLY one minimal local fragment in the original title while keeping EVERYTHING else untouched!
-- "replace_from" MUST be copied 100% VERBATIM from the user's caption (exact spelling & spacing) and MUST cover ONLY the minimal phrase for THAT single recommendation — NEVER put the entire caption in "replace_from"!
-- "replace_to" MUST BE IN ENGLISH and replace ONLY "replace_from" — preserve the original caption's tone, capitalization, and do NOT touch surrounding punctuation or emojis outside that fragment!
-- Keep each recommendation independent (do NOT mix story edits into CTA edits or vice versa).
-- If an element is missing or cannot be cleanly fixed with a local fragment replacement, set "replace_from": "" and "replace_to": "" (still give a short Ukrainian heading, 1-sentence Ukrainian explanation, and short ENGLISH example).
-- Example of GOOD bilingual JSON item:
-  Original caption: "POV: you met your neighbour in the elevator and she lifted her skirt. unlock and see"
-  -> story: { "title": "POV від обличчя моделі", "explanation": "Зараз сцена подана очима глядача; від обличчя моделі вона відчувається ближчою.", "example": "POV: i met my neighbour in the elevator", "replace_from": "you met your neighbour", "replace_to": "i met my neighbour" }
-  -> cta: { "title": "Посилити заклик", "explanation": "Заклик занадто шаблонний; прив'язка до сцени в ліфті працює сильніше.", "example": "unlock the video to see what happened in that elevator", "replace_from": "unlock and see", "replace_to": "unlock the video to see what happened in that elevator" }
+## 3. STRICT LOCAL-PATCH & 1-EMOJI RULE FOR ➕ (CRITICAL!)
+- ${analysisEmojiRule}
+- "replace_from" MUST be copied 100% VERBATIM from the caption and cover ONLY the minimal local fragment — NEVER the whole caption!
+- "replace_to" MUST BE IN ENGLISH and replace ONLY "replace_from". Keep each recommendation independent.
+- Example of GOOD concise bilingual JSON item (Fans Creo):
+  Original caption: "POV: you met your neighbour in the backseat of the car and she lifted her skirt. unlock that 💦"
+  -> bait: { "title": "Посилити байт", "explanation": "Початок занадто спокійний для авто-сцени — додай інтригу.", "example": "🚗 caught alone in the backseat?", "replace_from": "", "replace_to": "" }
+  -> story: { "title": "POV моделі + емоція", "explanation": "Сцена звучить відсторонено; від обличчя моделі з живою емоцією вона чіпляє сильніше.", "example": "i slid into your backseat, soooo ready 🫦", "replace_from": "you met your neighbour in the backseat of the car", "replace_to": "i slid into your backseat, soooo ready 🫦" }
+  -> cta: { "title": "Унікальний заклик під сцену", "explanation": "«unlock that» звучить знеособлено; звернення до водія через «my» сильніше продає відео.", "example": "🚗 open my message to watch me ride you, driver", "replace_from": "unlock that", "replace_to": "🚗 open my message to watch me ride you, driver" }
 
 ## 4. RESPONSE FORMAT (STRICT RAW JSON ONLY — NO MARKDOWN, NO EXTRA TEXT)
-Remember: "title" and "explanation" = UKRAINIAN (only words "байт", "сюжет", "заклик"; NEVER "гачок", NEVER "погіршити"). "example", "replace_from", "replace_to" = ENGLISH ONLY!
+Remember: "title" and "explanation" = concise UKRAINIAN (bait EXTRA brief; only "байт", "сюжет", "заклик"; NEVER "гачок"/"погіршити"). "example", "replace_from", "replace_to" = ENGLISH ONLY (EXACTLY 1 unique non-adjacent emoji on Fans Creo/Twitter, 0 on Reddit)!
 {
   "is_valid_title": true,
   "invalid_reason": "",
@@ -4911,33 +5787,33 @@ Remember: "title" and "explanation" = UKRAINIAN (only words "байт", "сюж�
     "span": "exact verbatim fragment of bait from caption or empty string",
     "status": "ok or improve",
     "title": "короткий заголовок українською (напр. Посилити байт / Байт працює)",
-    "explanation": "одне стисле речення українською про користь саме для цього тайтла",
-    "example": "short concrete example in ENGLISH ONLY or empty string if ok",
+    "explanation": "1 дуже стисле речення українською (не розтягуй байт!)",
+    "example": "short ENGLISH example (EXACTLY 1 unique emoji on FC/Twitter, 0 on Reddit) or empty string if ok",
     "replace_from": "exact minimal verbatim fragment from caption or empty string",
-    "replace_to": "local ENGLISH replacement for ONLY replace_from or empty string"
+    "replace_to": "local ENGLISH replacement (EXACTLY 1 unique non-adjacent emoji on FC/Twitter) or empty string"
   },
   "story": {
     "span": "exact verbatim fragment of story/scene from caption or empty string",
     "status": "ok or improve",
-    "title": "короткий заголовок українською (напр. Покращити сюжет / Сюжет працює)",
-    "explanation": "одне стисле речення українською",
-    "example": "short concrete example in ENGLISH ONLY or empty string if ok",
+    "title": "короткий заголовок українською (напр. Покращити сюжет / Додати емоцію / Сюжет працює)",
+    "explanation": "1 стисле точне речення українською під тему тайтла",
+    "example": "short ENGLISH example (EXACTLY 1 unique emoji on FC/Twitter, 0 on Reddit) or empty string if ok",
     "replace_from": "exact minimal verbatim fragment from caption or empty string",
-    "replace_to": "local ENGLISH replacement for ONLY replace_from or empty string"
+    "replace_to": "local ENGLISH replacement (EXACTLY 1 unique non-adjacent emoji on FC/Twitter) or empty string"
   },
   "cta": {
     "span": "exact verbatim fragment of CTA from caption or empty string",
     "status": "ok or improve",
     "title": "короткий заголовок українською (напр. Посилити заклик / Заклик працює)",
-    "explanation": "одне стисле речення українською",
-    "example": "short concrete example in ENGLISH ONLY or empty string if ok",
+    "explanation": "1 стисле точне речення українською про силу заклику саме для цієї сцени",
+    "example": "short ENGLISH example (EXACTLY 1 unique emoji on FC/Twitter, 0 on Reddit) or empty string if ok",
     "replace_from": "exact minimal verbatim fragment from caption or empty string",
-    "replace_to": "local ENGLISH replacement for ONLY replace_from or empty string"
+    "replace_to": "local ENGLISH replacement (EXACTLY 1 unique non-adjacent emoji on FC/Twitter) or empty string"
   }
 }`;
 
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 26000);
+      const timeoutId = setTimeout(() => controller.abort(), 28000);
 
       try {
         const res = await fetch(OPENROUTER_URL, {
@@ -4952,7 +5828,7 @@ Remember: "title" and "explanation" = UKRAINIAN (only words "байт", "сюж�
           body: JSON.stringify({
             model: MODEL_ID,
             stream: false,
-            max_tokens: 760,
+            max_tokens: 860,
             temperature: 0.35,
             top_p: 0.9,
             messages: [
@@ -4977,7 +5853,7 @@ Remember: "title" and "explanation" = UKRAINIAN (only words "байт", "сюж�
 
         const data = await res.json();
         const content = data?.choices?.[0]?.message?.content || "";
-        const parsed = parseAnalysisJson(content, textToAnalyze);
+        const parsed = parseAnalysisJson(content, textToAnalyze, mode);
 
         clearInterval(analysisTimer);
         setAnalysisProgress(100);
