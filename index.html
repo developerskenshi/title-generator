@@ -903,6 +903,7 @@
     }
     .card-editor {
       width: 100%;
+      min-height: 40px;
       border: 0 !important;
       background: transparent !important;
       padding: 0 !important;
@@ -911,10 +912,25 @@
       font-size: 16px;
       line-height: 1.58;
       color: var(--text);
-      resize: none;
-      overflow: hidden;
+      white-space: pre-wrap;
+      word-break: break-word;
       display: block;
       outline: none;
+    }
+    .card-editor.is-readonly {
+      cursor: default;
+    }
+    .card-editor .mono-token {
+      font-family: "SF Mono", ui-monospace, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 0.92em;
+      letter-spacing: 0.02em;
+      padding: 1px 4px;
+      background: rgba(255, 255, 255, 0.09);
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.35);
+    }
+    html:not([data-theme="dark"]) .card-editor .mono-token {
+      background: rgba(0, 0, 0, 0.07);
+      border-bottom: 1px dashed rgba(0, 0, 0, 0.32);
     }
 
     /* Floating Monochrome Magic ✨ Rewrite Button (word / line / paragraph) */
@@ -1778,13 +1794,15 @@
         <div id="resultStage" class="result-stage">
           <div id="outEmpty" class="out-empty">тут з'являться готові тексти</div>
           <div id="outActiveWrap" class="result-active-wrap hidden">
-            <textarea
+            <div
               id="activeResultEditor"
               class="card-editor"
-              rows="1"
+              contenteditable="true"
               spellcheck="false"
+              role="textbox"
+              aria-multiline="true"
               aria-label="Редагувати результат"
-            ></textarea>
+            ></div>
           </div>
           <div id="resultPeek" class="result-peek hidden" title="перемкнути на цей варіант"></div>
 
@@ -2371,7 +2389,11 @@
         { value: "off", label: "вимкнено" },
         { value: "unlock-post", label: "unlock post" },
         { value: "unlock-message", label: "unlock message" },
-        { value: "tip-post", label: "tip post" }
+        { value: "tip-post", label: "tip post" },
+        { value: "free-to-paid-short", label: "внутрішній free ➜ paid short" },
+        { value: "free-to-paid-long", label: "внутрішній free ➜ paid long" },
+        { value: "gg-swap-free", label: "gg swap free" },
+        { value: "gg-swap-paid", label: "gg swap paid" }
       ],
       "twitter": [
         { value: "off", label: "вимкнено" },
@@ -2385,6 +2407,25 @@
       ],
       "reddit": []
     };
+
+    const NO_TOPIC_OK_METAS = new Set([
+      "free-to-paid-short",
+      "free-to-paid-long",
+      "gg-swap-free",
+      "gg-swap-paid"
+    ]);
+
+    const PREMIUM_SYNONYMS = [
+      "main page",
+      "premium page",
+      "super premium page",
+      "exclusive page",
+      "page for true fans",
+      "page only for true lovers",
+      "my main profile"
+    ];
+
+    const SUBSCRIBE_SYNONYMS = ["subscribe", "join", "follow"];
 
     /* BAIT mechanics (beginning or middle of title — fresh phrasing, examples are orientation only) */
     const BAIT_INSTRUCTIONS = {
@@ -3097,6 +3138,19 @@ would u fuck a shy neighbour like me?`
       return String(text || "").replace(/,\s+(or)\b/gi, " $1");
     }
 
+    /* UPD 11.12 KOZA: Strip any accidental "free" / "FREE" on gg-swap-paid */
+    function stripFreeForPaidSwap(text) {
+      return String(text || "")
+        .replace(/(^|[\s(])free\s+(?=page|profile|of\b|onlyfans|link|pics?|videos?|photos?|dm|dms|account|vip)/gi, "$1")
+        .replace(/\bfor\s+free\b/gi, "")
+        .replace(/\bfree\b/gi, "")
+        .replace(/[ \t]{2,}/g, " ")
+        .replace(/[ \t]+([.,!?…])/g, "$1")
+        .replace(/[ \t]+\n/g, "\n")
+        .replace(/\n[ \t]+/g, "\n")
+        .trim();
+    }
+
     let activeTopMode = "create"; // "create" | "remix" | "analyze"
     let activeGenMode = "fans-creo"; // "twitter" | "reddit" | "fans-creo" | "fyp"
     let activeToolMode = null; // "emoji" | "fonts" | null
@@ -3342,6 +3396,9 @@ would u fuck a shy neighbour like me?`
           cur.text = allLowercase
             ? applyLowercasePreservingNames(cur.text, keepL1)
             : (cur.rawText && applyLowercasePreservingNames(cur.rawText, keepL1) === cur.text ? capitalizeModelNames(cur.rawText) : capitalizeModelNames(cur.text));
+          if (Array.isArray(cur.monoTokens) && cur.monoTokens.includes("name")) {
+            cur.text = cur.text.replace(/\bname\b/gi, "NAME");
+          }
           renderHistoryView();
         }
       }
@@ -3549,6 +3606,9 @@ would u fuck a shy neighbour like me?`
           cur.text = allLowercase
             ? applyLowercasePreservingNames(cur.text, keepL1)
             : (cur.rawText && applyLowercasePreservingNames(cur.rawText, keepL1) === cur.text ? capitalizeModelNames(cur.rawText) : capitalizeModelNames(cur.text));
+          if (Array.isArray(cur.monoTokens) && cur.monoTokens.includes("name")) {
+            cur.text = cur.text.replace(/\bname\b/gi, "NAME");
+          }
         }
       }
       renderHistoryView();
@@ -3829,8 +3889,11 @@ would u fuck a shy neighbour like me?`
         .replace(/[ \t]{2,}/g, " ")
         .replace(/[ \t]+([,?!])/g, "$1");
 
-      /* Strictly enforce 1st-person "my / me" ownership instead of detached "unlock that" / "taste that" */
-      out = enforceFirstPersonMy(out, mode);
+      /* Strictly enforce 1st-person "my / me" ownership instead of detached "unlock that" / "taste that" (skip for 3rd-person gg-swap promos) */
+      const isGgSwapOpt = Boolean(opts && (opts.selectedMeta === "gg-swap-free" || opts.selectedMeta === "gg-swap-paid"));
+      if (!isGgSwapOpt) {
+        out = enforceFirstPersonMy(out, mode);
+      }
 
       /* Fix English punctuation: remove erroneous commas before "or" */
       out = fixEnglishOrCommas(out);
@@ -3877,14 +3940,19 @@ would u fuck a shy neighbour like me?`
         out = replaceDigitsWithWords(out, keepClockDigits);
       }
 
+      if (opts && opts.selectedMeta === "gg-swap-paid") {
+        out = stripFreeForPaidSwap(out);
+      }
+
       if (mode === "reddit") {
         out = out
           .replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, "")
           .replace(/[ \t]{2,}/g, " ")
           .replace(/[ \t]+\n/g, "\n");
       } else {
-        /* Strictly cap total individual pictographic emojis to max 3 across the entire caption */
-        out = capTotalEmojis(out, 3);
+        /* Cap total individual pictographic emojis (default 3; 5 allowed for structured free-to-paid-long bullet lists) */
+        const emojiCap = (opts && typeof opts.maxEmojiCap === "number") ? opts.maxEmojiCap : 3;
+        out = capTotalEmojis(out, emojiCap);
       }
 
       out = out.replace(/\n{3,}/g, "\n\n").trim();
@@ -3894,14 +3962,231 @@ would u fuck a shy neighbour like me?`
     }
 
     function autoResizeEditor(el) {
+      if (!el || el.tagName !== "TEXTAREA") return;
       el.style.height = "auto";
       el.style.height = Math.max(el.scrollHeight, 40) + "px";
+    }
+
+    /* ================= PROMO PLACEHOLDERS & MONOSPACE TOKEN EDITOR ================= */
+    function getMonoTokensForMeta(selectedMeta) {
+      if (selectedMeta === "free-to-paid-short" || selectedMeta === "free-to-paid-long") return ["link"];
+      if (selectedMeta === "gg-swap-free" || selectedMeta === "gg-swap-paid") return ["link", "name"];
+      return [];
+    }
+
+    function ensurePromoPlaceholders(text, selectedMeta) {
+      let out = String(text || "").trim();
+      if (!out || !NO_TOPIC_OK_METAS.has(selectedMeta)) return out;
+
+      if (selectedMeta === "gg-swap-paid") {
+        out = stripFreeForPaidSwap(out);
+      }
+      if (selectedMeta === "gg-swap-free" || selectedMeta === "gg-swap-paid") {
+        if (!/\bname\b/i.test(out)) {
+          out = `Cute NAME\n${out}`;
+        }
+      }
+      /* Ensure standalone placeholder "link" is present at the end */
+      if (!/(^|[^/\.\w@-])link(?![/\w-])\s*$/i.test(out) && !/(^|[^/\.\w@-])link(?![/\w-])/i.test(out)) {
+        out = `${out}\nlink`;
+      }
+      return out;
+    }
+
+    function escapeEditorHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function buildEditorTokensHtml(text, monoTokens = []) {
+      let html = escapeEditorHtml(text);
+      const tokens = Array.isArray(monoTokens) ? monoTokens : [];
+      if (tokens.includes("name")) {
+        html = html.replace(/\b(name)\b/gi, '<span class="mono-token" data-token="name">$1</span>');
+      }
+      if (tokens.includes("link")) {
+        html = html.replace(/(^|[^/\.\w@-])(link)(?![/\w-])/gi, '$1<span class="mono-token" data-token="link">$2</span>');
+      }
+      return html;
+    }
+
+    function getEditorPlainText(el) {
+      if (!el) return "";
+      if (el.tagName === "TEXTAREA" || el.tagName === "INPUT") return el.value || "";
+      let out = "";
+      const walk = (node) => {
+        if (node.nodeType === Node.TEXT_NODE) {
+          out += node.nodeValue || "";
+          return;
+        }
+        if (node.nodeType !== Node.ELEMENT_NODE) return;
+        const tag = node.tagName;
+        if (tag === "BR") {
+          out += "\n";
+          return;
+        }
+        const isBlock = tag === "DIV" || tag === "P";
+        if (isBlock && out.length > 0 && !out.endsWith("\n")) {
+          out += "\n";
+        }
+        for (const child of node.childNodes) {
+          walk(child);
+        }
+      };
+      for (const child of el.childNodes) walk(child);
+      return out.replace(/\u00A0/g, " ").replace(/\r\n/g, "\n");
+    }
+
+    function getEditorSelectionOffsets(el) {
+      if (!el) return { start: 0, end: 0 };
+      if (el.tagName === "TEXTAREA" || el.tagName === "INPUT") {
+        return { start: el.selectionStart || 0, end: el.selectionEnd || 0 };
+      }
+      const sel = window.getSelection();
+      if (!sel || sel.rangeCount === 0) return { start: 0, end: 0 };
+      const range = sel.getRangeAt(0);
+      if (!el.contains(range.startContainer) || !el.contains(range.endContainer)) {
+        return { start: 0, end: 0 };
+      }
+      const measureOffset = (targetNode, targetOffset) => {
+        let count = 0;
+        let done = false;
+        const walk = (node) => {
+          if (done) return;
+          if (node === targetNode) {
+            if (node.nodeType === Node.TEXT_NODE) {
+              count += targetOffset;
+              done = true;
+              return;
+            }
+            for (let i = 0; i < targetOffset && i < node.childNodes.length; i++) {
+              walk(node.childNodes[i]);
+              if (done) return;
+            }
+            done = true;
+            return;
+          }
+          if (node.nodeType === Node.TEXT_NODE) {
+            count += (node.nodeValue || "").length;
+            return;
+          }
+          if (node.nodeType !== Node.ELEMENT_NODE) return;
+          const tag = node.tagName;
+          if (tag === "BR") {
+            count += 1;
+            return;
+          }
+          const isBlock = tag === "DIV" || tag === "P";
+          if (isBlock && count > 0) count += 1;
+          for (const child of node.childNodes) {
+            walk(child);
+            if (done) return;
+          }
+        };
+        walk(el);
+        return count;
+      };
+      const start = measureOffset(range.startContainer, range.startOffset);
+      const end = measureOffset(range.endContainer, range.endOffset);
+      return start <= end ? { start, end } : { start: end, end: start };
+    }
+
+    function setEditorSelectionOffsets(el, start, end) {
+      if (!el) return;
+      if (el.tagName === "TEXTAREA" || el.tagName === "INPUT") {
+        el.setSelectionRange(start, end);
+        return;
+      }
+      const resolvePoint = (targetOffset) => {
+        let count = 0;
+        let result = null;
+        const walk = (node) => {
+          if (result) return;
+          if (node.nodeType === Node.TEXT_NODE) {
+            const len = (node.nodeValue || "").length;
+            if (targetOffset <= count + len) {
+              result = { node, offset: Math.max(0, targetOffset - count) };
+              return;
+            }
+            count += len;
+            return;
+          }
+          if (node.nodeType !== Node.ELEMENT_NODE) return;
+          const tag = node.tagName;
+          if (tag === "BR") {
+            if (targetOffset <= count) {
+              const idx = Array.prototype.indexOf.call(node.parentNode.childNodes, node);
+              result = { node: node.parentNode, offset: idx };
+              return;
+            }
+            count += 1;
+            return;
+          }
+          const isBlock = tag === "DIV" || tag === "P";
+          if (isBlock && count > 0) count += 1;
+          for (const child of node.childNodes) {
+            walk(child);
+            if (result) return;
+          }
+        };
+        walk(el);
+        return result || { node: el, offset: el.childNodes.length };
+      };
+      const s = resolvePoint(Math.max(0, start));
+      const e = resolvePoint(Math.max(start, end));
+      const range = document.createRange();
+      range.setStart(s.node, s.offset);
+      range.setEnd(e.node, e.offset);
+      const sel = window.getSelection();
+      if (sel) {
+        sel.removeAllRanges();
+        sel.addRange(range);
+      }
+    }
+
+    function setResultEditorContent(text, monoTokens = [], readonly = false) {
+      activeResultEditor.contentEditable = readonly ? "false" : "true";
+      activeResultEditor.classList.toggle("is-readonly", readonly);
+      activeResultEditor.innerHTML = buildEditorTokensHtml(text, monoTokens);
+    }
+
+    function unwrapModifiedMonoTokens(el) {
+      if (!el) return false;
+      const spans = el.querySelectorAll(".mono-token");
+      if (!spans.length) return false;
+      let modified = false;
+      const offsets = getEditorSelectionOffsets(el);
+      spans.forEach((span) => {
+        const expected = (span.dataset.token || "").toLowerCase();
+        const actual = (span.textContent || "").toLowerCase();
+        if (actual !== expected) {
+          modified = true;
+          const txt = document.createTextNode(span.textContent || "");
+          span.parentNode.replaceChild(txt, span);
+        }
+      });
+      if (modified) {
+        el.normalize();
+        setEditorSelectionOffsets(el, offsets.start, offsets.end);
+      }
+      return modified;
     }
 
     function syncEditedText() {
       const st = getCurrentState();
       if (st.history.length > 0 && st.history[st.activeIdx]) {
-        st.history[st.activeIdx].text = activeResultEditor.value.trim();
+        const cur = st.history[st.activeIdx];
+        cur.text = getEditorPlainText(activeResultEditor).trim();
+        if (!activeResultEditor.classList.contains("is-readonly")) {
+          const remainingTokens = [];
+          activeResultEditor.querySelectorAll(".mono-token").forEach((span) => {
+            const tok = (span.dataset.token || "").toLowerCase();
+            if (tok && !remainingTokens.includes(tok)) remainingTokens.push(tok);
+          });
+          cur.monoTokens = remainingTokens;
+        }
       }
     }
 
@@ -3946,7 +4231,7 @@ would u fuck a shy neighbour like me?`
       return { start, end, scope, text: selected };
     }
 
-    function cleanMagicReplacement(raw, originalSelected, scope, mode, isFirstLineAggressive = false) {
+    function cleanMagicReplacement(raw, originalSelected, scope, mode, isFirstLineAggressive = false, isGgSwap = false) {
       let out = stripMarkdownAsterisks(String(raw || ""))
         .replace(/<think>[\s\S]*?<\/think>/gi, "")
         .replace(/<think>[\s\S]*$/gi, "")
@@ -3983,7 +4268,10 @@ would u fuck a shy neighbour like me?`
         out = out.replace(/\r\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
       }
 
-      out = enforceFirstPersonMy(fixEnglishOrCommas(out), mode);
+      out = fixEnglishOrCommas(out);
+      if (!isGgSwap) {
+        out = enforceFirstPersonMy(out, mode);
+      }
       if (mode === "fans-creo") {
         out = out.replace(/\bfucking\b/gi, "fcking").replace(/\bfuck\b/gi, "fck");
         out = stripFansCreoStalkerWords(stripFansCreoBabe(out));
@@ -4044,35 +4332,51 @@ would u fuck a shy neighbour like me?`
 
     function positionMagicPopup(editor, start, end) {
       if (!magicPopupBtn || !editor) return;
-      const mirror = ensureMagicMirror();
-      const cs = getComputedStyle(editor);
-      const editorRect = editor.getBoundingClientRect();
+      let targetRect = null;
 
-      mirror.style.width = `${editorRect.width}px`;
-      mirror.style.fontFamily = cs.fontFamily;
-      mirror.style.fontSize = cs.fontSize;
-      mirror.style.fontWeight = cs.fontWeight;
-      mirror.style.fontStyle = cs.fontStyle;
-      mirror.style.lineHeight = cs.lineHeight;
-      mirror.style.letterSpacing = cs.letterSpacing;
-      mirror.style.wordSpacing = cs.wordSpacing;
-      mirror.style.padding = cs.padding;
-      mirror.style.boxSizing = cs.boxSizing;
+      /* Direct native Range bounding rect when editor is contenteditable (pixel-accurate even with monospace tokens!) */
+      if (editor.tagName !== "TEXTAREA") {
+        const sel = window.getSelection();
+        if (sel && sel.rangeCount > 0 && editor.contains(sel.getRangeAt(0).startContainer)) {
+          const rects = sel.getRangeAt(0).getClientRects();
+          if (rects.length > 0) targetRect = rects[0];
+        }
+      }
 
-      const text = editor.value || "";
-      mirror.textContent = "";
-      mirror.appendChild(document.createTextNode(text.slice(0, start)));
-      const mark = document.createElement("span");
-      mark.textContent = text.slice(start, end) || "\u200b";
-      mirror.appendChild(mark);
-      mirror.appendChild(document.createTextNode(text.slice(end)));
+      let x, y;
+      if (targetRect && (targetRect.width > 0 || targetRect.height > 0)) {
+        x = targetRect.left + (targetRect.width / 2);
+        y = targetRect.top - 38;
+      } else {
+        const mirror = ensureMagicMirror();
+        const cs = getComputedStyle(editor);
+        const editorRect = editor.getBoundingClientRect();
 
-      const mirrorRect = mirror.getBoundingClientRect();
-      const rects = mark.getClientRects();
-      const targetRect = rects.length > 0 ? rects[0] : mark.getBoundingClientRect();
+        mirror.style.width = `${editorRect.width}px`;
+        mirror.style.fontFamily = cs.fontFamily;
+        mirror.style.fontSize = cs.fontSize;
+        mirror.style.fontWeight = cs.fontWeight;
+        mirror.style.fontStyle = cs.fontStyle;
+        mirror.style.lineHeight = cs.lineHeight;
+        mirror.style.letterSpacing = cs.letterSpacing;
+        mirror.style.wordSpacing = cs.wordSpacing;
+        mirror.style.padding = cs.padding;
+        mirror.style.boxSizing = cs.boxSizing;
 
-      let x = editorRect.left + (targetRect.left - mirrorRect.left) + (targetRect.width / 2);
-      let y = editorRect.top + (targetRect.top - mirrorRect.top) - editor.scrollTop - 38;
+        const text = getEditorPlainText(editor);
+        mirror.textContent = "";
+        mirror.appendChild(document.createTextNode(text.slice(0, start)));
+        const mark = document.createElement("span");
+        mark.textContent = text.slice(start, end) || "\u200b";
+        mirror.appendChild(mark);
+        mirror.appendChild(document.createTextNode(text.slice(end)));
+
+        const mirrorRect = mirror.getBoundingClientRect();
+        const rects = mark.getClientRects();
+        const fallbackRect = rects.length > 0 ? rects[0] : mark.getBoundingClientRect();
+        x = editorRect.left + (fallbackRect.left - mirrorRect.left) + (fallbackRect.width / 2);
+        y = editorRect.top + (fallbackRect.top - mirrorRect.top) - editor.scrollTop - 38;
+      }
 
       x = Math.max(24, Math.min(window.innerWidth - 24, x));
       y = Math.max(12, Math.min(window.innerHeight - 44, y));
@@ -4082,28 +4386,29 @@ would u fuck a shy neighbour like me?`
     }
 
     function updateMagicPopupFromSelection(expandToLineIfEmpty = false) {
-      if (isGenerating || isMagicRunning || activeResultEditor.readOnly) {
+      const isReadonly = activeResultEditor.contentEditable === "false" || activeResultEditor.classList.contains("is-readonly");
+      if (isGenerating || isMagicRunning || isReadonly) {
         hideMagicPopup();
         return;
       }
-      const text = activeResultEditor.value || "";
+      const text = getEditorPlainText(activeResultEditor);
       if (!text.trim()) {
         hideMagicPopup();
         return;
       }
+      const curOffsets = getEditorSelectionOffsets(activeResultEditor);
       const norm = normalizeSelectionRange(
         text,
-        activeResultEditor.selectionStart,
-        activeResultEditor.selectionEnd,
+        curOffsets.start,
+        curOffsets.end,
         expandToLineIfEmpty
       );
       if (!norm) {
         hideMagicPopup();
         return;
       }
-      /* Snap trimmed/expanded range cleanly in editor */
-      if (norm.start !== activeResultEditor.selectionStart || norm.end !== activeResultEditor.selectionEnd) {
-        activeResultEditor.setSelectionRange(norm.start, norm.end);
+      if (norm.start !== curOffsets.start || norm.end !== curOffsets.end) {
+        setEditorSelectionOffsets(activeResultEditor, norm.start, norm.end);
       }
       magicActiveSel = norm;
       const scopeLabels = {
@@ -4125,7 +4430,7 @@ would u fuck a shy neighbour like me?`
       }
 
       const sel = { ...magicActiveSel };
-      const fullText = activeResultEditor.value || "";
+      const fullText = getEditorPlainText(activeResultEditor);
       if (sel.end > fullText.length || fullText.slice(sel.start, sel.end) !== sel.text) {
         hideMagicPopup(true);
         return;
@@ -4142,8 +4447,17 @@ would u fuck a shy neighbour like me?`
       const prevVariants = magicRecentBySlot.get(slotKey) || [];
       const avoidList = [...new Set([sel.text, ...prevVariants])].slice(-4);
 
+      /* Preferred synonym pools from UPD 11.12 KOZA when swapping premium / subscribe */
+      let preferredSynHint = "";
+      if (/\b(premium|main|exclusive|vip|profile|super\s+premium)\b/i.test(sel.text)) {
+        preferredSynHint = `\nPREFERRED SYNONYMS FOR PREMIUM PAGE: prefer rotating naturally from [${PREMIUM_SYNONYMS.join(" / ")}] (or "main" / "super premium" / "exclusive" if replacing a single adjective).`;
+      } else if (/\b(subscribe|join|follow)\b/i.test(sel.text)) {
+        preferredSynHint = `\nPREFERRED SYNONYMS FOR SUBSCRIBE: rotate naturally between [${SUBSCRIBE_SYNONYMS.join(" / ")}].`;
+      }
+
+      const isPaidSwap = Boolean(curItem && curItem.selectedMeta === "gg-swap-paid");
       const complianceLine = mode === "fans-creo"
-        ? 'Platform rules (Fans Creo): use "fck"/"fcking", ZERO violence words, ZERO "babe"/"baby", ZERO "stalker"/"stalking"/"spying", NO commas before "or", ALWAYS "my"/"me" (never "unlock that"/"taste that"), ZERO markdown asterisks (** or *), keep any 1)/2)/3) or 7am/8pm labels intact.'
+        ? `Platform rules (Fans Creo): use "fck"/"fcking", ZERO violence words, ZERO "babe"/"baby", ZERO "stalker"/"stalking"/"spying", NO commas before "or", ALWAYS "my"/"me" (or "she"/"her" if promo is about another model NAME), ZERO markdown asterisks (** or *), keep any 1)/2)/3) or 7am/8pm labels intact.${isPaidSwap ? ' STRICTLY NEVER write the word "free" or "FREE"!' : ""}`
         : mode === "reddit"
           ? 'Platform rules (Reddit): STRICTLY ZERO emojis, simple blunt everyday English, NO commas before "or", ZERO markdown asterisks (** or *).'
           : 'Platform rules (Twitter): simple everyday American English, NO commas before "or", ALWAYS "my"/"me", ZERO markdown asterisks (** or *).';
@@ -4153,19 +4467,19 @@ would u fuck a shy neighbour like me?`
       if (sel.scope === "word") {
         maxTokens = 24;
         taskSpec = `SCOPE = SINGLE WORD SYNONYM:
-Replace ONLY the highlighted word "${sel.text}" with ONE fresh, natural everyday-English synonym (same part of speech, same slang level, fitting naturally in this exact sentence).
-Output ONLY the single replacement word — NO quotes, NO punctuation, NO asterisks, NO explanation.`;
+Replace ONLY the highlighted word "${sel.text}" with ONE fresh, natural everyday-English synonym (same part of speech, same slang level, fitting naturally in this exact sentence).${preferredSynHint}
+Output ONLY the single replacement word (or exact short phrase if swapping a page label) — NO quotes, NO punctuation, NO asterisks, NO explanation.`;
       } else if (sel.scope === "line") {
         maxTokens = 95;
         taskSpec = `SCOPE = SINGLE LINE LIGHT REWORK:
-Lightly rework ONLY the highlighted line into a slightly fresh alternative wording tied to the caption's theme using everyday synonyms${makeShorter ? " — make it a little shorter, tighter, and punchier" : ""}.
-Keep the same core meaning, perspective (I/my = model, you/your = fan), slang level, and any starting prefix (like 1), A), Before:, After:, 7am:, POV:).
+Lightly rework ONLY the highlighted line into a slightly fresh alternative wording tied to the caption's theme using everyday synonyms${makeShorter ? " — make it a little shorter, tighter, and punchier" : ""}.${preferredSynHint}
+Keep the same core meaning, perspective, slang level, and any starting prefix (like 1), A), Before:, After:, 7am:, POV:).
 Output ONLY the reworked single line — NO quotes, NO asterisks, NO extra lines or commentary.`;
       } else {
         maxTokens = 185;
         taskSpec = `SCOPE = PARAGRAPH LIGHT REWORK:
-Lightly rework ONLY the highlighted multi-line block using fresh everyday synonyms and slightly sharper wording${makeShorter ? " — tighten phrases randomly to be slightly shorter and punchier" : ""}.
-Keep the same plot, line structure, perspective (I/my = model, you/your = fan), and slang level.
+Lightly rework ONLY the highlighted multi-line block using fresh everyday synonyms and slightly sharper wording${makeShorter ? " — tighten phrases randomly to be slightly shorter and punchier" : ""}.${preferredSynHint}
+Keep the same plot, line structure, perspective, and slang level.
 Output ONLY the reworked block — NO quotes, NO asterisks, NO explanations.`;
       }
 
@@ -4232,26 +4546,30 @@ Do NOT repeat any of these previous wordings: ${avoidList.map((v) => `"${v}"`).j
         const data = await res.json();
         const rawOut = data?.choices?.[0]?.message?.content || "";
         const isFirstLineAgg = Boolean(curItem && curItem.preserveFirstLineCaps) && !fullText.slice(0, sel.start).includes("\n");
-        const replacement = cleanMagicReplacement(rawOut, sel.text, sel.scope, mode, isFirstLineAgg);
+        const isGgSwapItem = Boolean(curItem && (curItem.selectedMeta === "gg-swap-free" || curItem.selectedMeta === "gg-swap-paid"));
+        let replacement = cleanMagicReplacement(rawOut, sel.text, sel.scope, mode, isFirstLineAgg, isGgSwapItem);
+        if (isPaidSwap) replacement = stripFreeForPaidSwap(replacement);
 
         if (!replacement) throw new Error("не вдалося підібрати варіант — спробуй ще раз");
 
-        /* Apply surgical in-place replacement (supports native Cmd+Z undo when browser allows execCommand) */
+        /* Apply surgical in-place replacement (supports native Cmd+Z undo & unwraps edited monospace tokens) */
         activeResultEditor.focus();
-        activeResultEditor.setSelectionRange(sel.start, sel.end);
+        setEditorSelectionOffsets(activeResultEditor, sel.start, sel.end);
         let replacedViaExec = false;
         try {
           replacedViaExec = document.execCommand("insertText", false, replacement);
         } catch {}
         if (!replacedViaExec) {
-          activeResultEditor.setRangeText(replacement, sel.start, sel.end, "select");
+          const updated = fullText.slice(0, sel.start) + replacement + fullText.slice(sel.end);
+          setResultEditorContent(updated, curItem ? (curItem.monoTokens || []) : [], false);
+        } else {
+          unwrapModifiedMonoTokens(activeResultEditor);
         }
         const newEnd = sel.start + replacement.length;
-        activeResultEditor.setSelectionRange(sel.start, newEnd);
-        autoResizeEditor(activeResultEditor);
+        setEditorSelectionOffsets(activeResultEditor, sel.start, newEnd);
         syncEditedText();
         if (curItem) {
-          curItem.rawText = activeResultEditor.value.trim();
+          curItem.rawText = getEditorPlainText(activeResultEditor).trim();
         }
 
         const updatedPrev = [...prevVariants, sel.text, replacement].slice(-4);
@@ -4282,6 +4600,21 @@ Do NOT repeat any of these previous wordings: ${avoidList.map((v) => `"${v}"`).j
       });
     }
 
+    activeResultEditor.addEventListener("paste", (e) => {
+      e.preventDefault();
+      const plain = (e.clipboardData || window.clipboardData).getData("text/plain") || "";
+      document.execCommand("insertText", false, plain);
+      unwrapModifiedMonoTokens(activeResultEditor);
+      syncEditedText();
+    });
+
+    activeResultEditor.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.isComposing) {
+        e.preventDefault();
+        document.execCommand("insertText", false, "\n");
+      }
+    });
+
     activeResultEditor.addEventListener("dblclick", () => {
       requestAnimationFrame(() => updateMagicPopupFromSelection(true));
     });
@@ -4305,7 +4638,7 @@ Do NOT repeat any of these previous wordings: ${avoidList.map((v) => `"${v}"`).j
     document.addEventListener("mousedown", (e) => {
       if (!magicPopupBtn || !magicPopupBtn.classList.contains("is-visible")) return;
       if (e.target === magicPopupBtn || magicPopupBtn.contains(e.target)) return;
-      if (e.target === activeResultEditor) return;
+      if (e.target === activeResultEditor || activeResultEditor.contains(e.target)) return;
       hideMagicPopup();
     });
 
@@ -4323,19 +4656,17 @@ Do NOT repeat any of these previous wordings: ${avoidList.map((v) => `"${v}"`).j
 
     activeResultEditor.addEventListener("input", () => {
       hideMagicPopup();
-      autoResizeEditor(activeResultEditor);
+      unwrapModifiedMonoTokens(activeResultEditor);
       syncEditedText();
     });
 
-    function renderStreaming(text, modelLabel) {
+    function renderStreaming(text, modelLabel, monoTokens = []) {
       hideMagicPopup(true);
       const st = getCurrentState();
       outEmpty.classList.add("hidden");
       outActiveWrap.classList.remove("hidden");
       outModel.textContent = modelLabel || "";
-      activeResultEditor.readOnly = true;
-      activeResultEditor.value = text;
-      autoResizeEditor(activeResultEditor);
+      setResultEditorContent(text, monoTokens, true);
 
       /* Keep previous result softly visible as blurred peek while streaming a new variant */
       if (st.history.length > 0) {
@@ -4386,9 +4717,7 @@ Do NOT repeat any of these previous wordings: ${avoidList.map((v) => `"${v}"`).j
       const idxNote = st.history.length > 1 ? ` · ${st.activeIdx + 1}/${st.history.length}` : "";
       outModel.textContent = `${current.model || MODEL_DISPLAY}${idxNote}`;
 
-      activeResultEditor.readOnly = false;
-      activeResultEditor.value = current.text;
-      autoResizeEditor(activeResultEditor);
+      setResultEditorContent(current.text, current.monoTokens || [], false);
 
       if (st.history.length > 1) {
         resultNav.classList.remove("hidden");
@@ -4507,7 +4836,11 @@ Do NOT repeat any of these previous wordings: ${avoidList.map((v) => `"${v}"`).j
               const deltaText = extractDeltaText(json?.choices?.[0]?.delta?.content);
               if (deltaText) {
                 fullText += deltaText;
-                renderStreaming(sanitize(fullText, mode, allLowercase, slangMode, allowEmotion, opts), MODEL_DISPLAY);
+                renderStreaming(
+                  sanitize(fullText, mode, allLowercase, slangMode, allowEmotion, opts),
+                  MODEL_DISPLAY,
+                  opts && opts.monoTokens ? opts.monoTokens : []
+                );
               }
             } catch {}
           }
@@ -4515,12 +4848,21 @@ Do NOT repeat any of these previous wordings: ${avoidList.map((v) => `"${v}"`).j
 
         let rawCleaned = sanitize(fullText, mode, false, slangMode, allowEmotion, opts);
         if (!rawCleaned) throw new Error("порожня відповідь — спробуй ще раз");
-        /* Reliability guarantee: on Fans Creo / Twitter, NEVER finish with 0 or 1 emoji (always 2 to 3 emojis) */
+        if (opts && opts.selectedMeta) {
+          rawCleaned = ensurePromoPlaceholders(rawCleaned, opts.selectedMeta);
+        }
+        /* Reliability guarantee: on Fans Creo / Twitter, NEVER finish with 0 or 1 emoji (always 2 to maxCap emojis) */
+        const maxEmojiCap = (opts && typeof opts.maxEmojiCap === "number") ? opts.maxEmojiCap : 3;
         if (mode !== "reddit" && countPictographicEmojis(rawCleaned) < 2) {
-          rawCleaned = ensureMinEmojis(rawCleaned, fallbackEmojiPool, 2, 3);
+          rawCleaned = ensureMinEmojis(rawCleaned, fallbackEmojiPool, 2, maxEmojiCap);
         }
         const preserveL1 = Boolean(opts && opts.preserveFirstLineCaps);
-        const cleaned = allLowercase ? applyLowercasePreservingNames(rawCleaned, preserveL1) : capitalizeModelNames(rawCleaned);
+        let cleaned = allLowercase ? applyLowercasePreservingNames(rawCleaned, preserveL1) : capitalizeModelNames(rawCleaned);
+        /* Keep GG Swap placeholder NAME visibly capitalized even when lowercase toggle is ON */
+        if (opts && (opts.selectedMeta === "gg-swap-free" || opts.selectedMeta === "gg-swap-paid")) {
+          cleaned = cleaned.replace(/\bname\b/gi, "NAME");
+          rawCleaned = rawCleaned.replace(/\bname\b/gi, "NAME");
+        }
 
         return { text: cleaned, rawText: rawCleaned, modelLabel: MODEL_DISPLAY };
       } catch (err) {
@@ -4590,11 +4932,33 @@ Do NOT repeat any of these previous wordings: ${avoidList.map((v) => `"${v}"`).j
       let positionRule = "";
 
       if (mode === "fans-creo") {
-        positionRule = "STRICT POSITION: ALWAYS place this CTA at the VERY END (last line) of the caption.";
-        const bank = FANS_CREO_META_PHRASES[selectedMeta] || FANS_CREO_AUTO_CTA_PHRASES;
-        const p1 = bank[metaVarCounter % bank.length];
-        const p2 = bank[(metaVarCounter + 2) % bank.length];
-        actionSpec = `TARGET ACTION (ЗАКЛИК = ${selectedMeta.replace("-", " ")}): Create a fresh, catchy, non-cliché closing CTA (not too long!) inspired by phrasings like "${p1}" or "${p2}" — adapt and reshape the wording creatively so it connects directly to THIS caption's plot and MY body parts (ALWAYS use "my" / "me", NEVER "unlock that" or "taste that", and NEVER write "babe" or "baby"!).`;
+        if (selectedMeta === "free-to-paid-short") {
+          const prem1 = PREMIUM_SYNONYMS[metaVarCounter % PREMIUM_SYNONYMS.length];
+          const prem2 = PREMIUM_SYNONYMS[(metaVarCounter + 3) % PREMIUM_SYNONYMS.length];
+          const subWord = SUBSCRIBE_SYNONYMS[metaVarCounter % SUBSCRIBE_SYNONYMS.length];
+          positionRule = 'STRICT ENDING: ALWAYS end the caption with the exact lowercase placeholder word "link" (e.g., "→ link", "You can see there: link", or on its own final line "link").';
+          actionSpec = `TARGET MODE (внутрішній free -> paid short): Write a SHORT, catchy, situational promo (2–3 concise lively lines + "link" at the end) inviting him to "${subWord}" to my "${prem1}" (rotate synonyms like "${prem1}" / "${prem2}" / "main" / "super premium" / "exclusive" / "page for true fans" / "page only for true lovers" / "my main profile" and action verbs "subscribe" / "join" / "follow"). Highlight exclusive content, hotter pics & videos, spicy stories, sweeter offers, or deeper closeness for true favorites! Inspiration vibe (invent fresh wording): "👀 heeey secretly, i have my ${prem1} with the hottest content and a lot more → link" OR "👇 if you want to see me in a full lingerie set, head over to my ${prem1} 🫦\\nlink". NEVER use "babe"/"baby", NEVER use "unlock that", NEVER use markdown asterisks!`;
+        } else if (selectedMeta === "free-to-paid-long") {
+          const prem1 = PREMIUM_SYNONYMS[metaVarCounter % PREMIUM_SYNONYMS.length];
+          const prem2 = PREMIUM_SYNONYMS[(metaVarCounter + 2) % PREMIUM_SYNONYMS.length];
+          const subWord = SUBSCRIBE_SYNONYMS[metaVarCounter % SUBSCRIBE_SYNONYMS.length];
+          positionRule = 'STRICT ENDING: ALWAYS end the caption on its very last line with the exact lowercase placeholder word "link".';
+          actionSpec = `TARGET MODE (внутрішній free -> paid long): Write a LONGER, engaging, structured promo listing concrete benefits of my "${prem1}" (rotate synonyms like "${prem1}" / "${prem2}" / "main" / "super premium" / "exclusive" / "page for true fans" / "page only for true lovers" / "my main profile" and verbs "${subWord}" / "join" / "follow"). Format: catchy opening line + short teaser like "You can get there:" / "What's waiting for you:" + 2 to 4 crisp bullet benefit lines each starting with a clean fitting emoji (e.g., hundreds of private hot pics & videos, spicy stories, sweet DM chats & secrets, special gifts/lingerie sets for true lovers) + playful CTA line + final line "link". NEVER use "babe"/"baby", NEVER use "unlock that", NEVER use markdown asterisks!`;
+        } else if (selectedMeta === "gg-swap-free") {
+          const subWord = SUBSCRIBE_SYNONYMS[metaVarCounter % SUBSCRIBE_SYNONYMS.length];
+          positionRule = 'STRICT PLACEHOLDERS: MUST include the exact uppercase placeholder word "NAME" 1–2 times for the other girl, MUST mention her "FREE" page, and MUST end on the very last line with the exact lowercase placeholder word "link".';
+          actionSpec = `TARGET MODE (gg swap free — PROMO FOR ANOTHER MODEL): Write a short, lively situational shoutout (3–4 lines + "link" on the last line) inviting him to ${subWord} to ANOTHER female model's FREE page! OVERRIDE 1st-person rule: talk about HER in 3rd-person ("she" / "her") using the exact placeholder "NAME" (NEVER invent a real name instead of NAME!). Describe how cute, sweet, fun to chat with in DMs, and irresistibly sexy NAME is (e.g., "👅 if you saw NAME in a pose like that, what would you do with her? 💦\\nher ass is waiting, go get her wet on her FREE page 🍑\\nlink" OR "cute NAME 💛\\n🍒 check out her cute face and natural boobs in her DMs, she'll make you cum more than once 💦\\n${subWord} to her FREE page\\nlink"). NEVER use "babe"/"baby", NEVER use violence words, NEVER use markdown asterisks!`;
+        } else if (selectedMeta === "gg-swap-paid") {
+          const subWord = SUBSCRIBE_SYNONYMS[metaVarCounter % SUBSCRIBE_SYNONYMS.length];
+          positionRule = 'STRICT PLACEHOLDERS & ZERO-"FREE" RULE: MUST include the exact uppercase placeholder word "NAME" 1–2 times for the other girl, MUST end on the very last line with the exact lowercase placeholder word "link", and ABSOLUTELY NEVER write the word "free" or "FREE" ANYWHERE in this caption!';
+          actionSpec = `TARGET MODE (gg swap paid — PROMO FOR ANOTHER MODEL'S PAID PAGE): Identical style to gg swap — write a short, lively situational shoutout (3–4 lines + "link" on the last line) inviting him to ${subWord} to ANOTHER female model's page! OVERRIDE 1st-person rule: talk about HER in 3rd-person ("she" / "her") using the exact placeholder "NAME" (NEVER invent a real name instead of NAME!). Describe how cute, sweet, fun to chat with in DMs, and irresistibly sexy NAME is (call it "her page" / "her main page" / "her profile" / "her VIP page" — STRICTLY FORBIDDEN WORD: "free" / "FREE"!). NEVER use "babe"/"baby", NEVER use violence words, NEVER use markdown asterisks!`;
+        } else {
+          positionRule = "STRICT POSITION: ALWAYS place this CTA at the VERY END (last line) of the caption.";
+          const bank = FANS_CREO_META_PHRASES[selectedMeta] || FANS_CREO_AUTO_CTA_PHRASES;
+          const p1 = bank[metaVarCounter % bank.length];
+          const p2 = bank[(metaVarCounter + 2) % bank.length];
+          actionSpec = `TARGET ACTION (ЗАКЛИК = ${selectedMeta.replace("-", " ")}): Create a fresh, catchy, non-cliché closing CTA (not too long!) inspired by phrasings like "${p1}" or "${p2}" — adapt and reshape the wording creatively so it connects directly to THIS caption's plot and MY body parts (ALWAYS use "my" / "me", NEVER "unlock that" or "taste that", and NEVER write "babe" or "baby"!).`;
+        }
       } else if (mode === "twitter") {
         positionRule = metaVarCounter % 4 === 0
           ? "POSITION: Weave this CTA smoothly into the MIDDLE of the caption (or at the very end if it flows better)."
@@ -4629,21 +4993,25 @@ Do NOT repeat any of these previous wordings: ${avoidList.map((v) => `"${v}"`).j
     }
 
     async function runGeneration() {
-      const prompt = promptInput.value.trim();
-      if (!prompt || isGenerating) return;
-
       const mode = activeGenMode;
       const isRemix = activeTopMode === "remix";
+      const selectedMeta = mode === "reddit" ? "off" : (metaSelect.value || "off");
+      const prompt = promptInput.value.trim();
+      const allowEmptyTopic = mode === "fans-creo" && !isRemix && NO_TOPIC_OK_METAS.has(selectedMeta);
+      if ((!prompt && !allowEmptyTopic) || isGenerating) return;
+
       const st = getCurrentState();
       const isReplay = st.hasGenerated && st.lastPrompt === prompt;
       const selectedFormat = formatSelect.value;
       const selectedLength = lengthSelect.value || "shorter";
       const selectedBait = baitSelect.value || "auto";
       const selectedCta = ctaSelect.value || (mode === "reddit" ? "off" : "auto");
-      const selectedMeta = mode === "reddit" ? "off" : (metaSelect.value || "off");
       const isLonger = selectedLength === "longer";
       const isAggressiveTone = selectedCta === "aggressive";
       const isDayWithMe = selectedFormat === "day-with-me";
+      const isGgSwapMeta = selectedMeta === "gg-swap-free" || selectedMeta === "gg-swap-paid";
+      const isFreeToPaidLong = selectedMeta === "free-to-paid-long";
+      const monoTokens = getMonoTokensForMeta(selectedMeta);
 
       isGenerating = true;
       genErr.classList.add("hidden");
@@ -4654,8 +5022,8 @@ Do NOT repeat any of these previous wordings: ${avoidList.map((v) => `"${v}"`).j
       const trailingDots = mode !== "reddit" ? TRAILING_DOTS_CYCLE[trailingDotsIdx++ % TRAILING_DOTS_CYCLE.length] : null;
       /* 20% (every 5th text) natural conversational emotion/reaction, regardless of slang mode */
       const useEmotionBurst = (genCounter % 5 === 3);
-      /* Every 3rd text on Fans Creo / Twitter: multi-emoji sex story combo */
-      const useSexEmojiCombo = (mode === "fans-creo" || mode === "twitter") && (genCounter % 3 === 0);
+      /* Every 3rd text on Fans Creo / Twitter: multi-emoji sex story combo (skip on structured free-to-paid-long bullet lists) */
+      const useSexEmojiCombo = (mode === "fans-creo" || mode === "twitter") && !isFreeToPaidLong && (genCounter % 3 === 0);
       /* Every 3rd-4th text on Fans Creo / Twitter: place 1 emoji at the START of a line/paragraph */
       const useLeadingEmoji = (mode === "fans-creo" || mode === "twitter") && LEADING_EMOJI_CYCLE[leadingEmojiIdx++ % LEADING_EMOJI_CYCLE.length];
       const slangMode = getNextSlangMode();
@@ -4666,7 +5034,9 @@ Do NOT repeat any of these previous wordings: ${avoidList.map((v) => `"${v}"`).j
         slangMode === "slang"
           ? 'STRICT SLANG MODE = ON (100% SLANG — NEVER MIX): Write the ENTIRE caption in casual American texting slang & abbreviations consistently throughout (use "u", "ur", "u\'d", "rn", "fr", "ngl", "tbh", "wanna", "gonna", "ofc"). NEVER mix formal "you"/"your"/"you\'d" with "u"/"ur" inside this title!'
           : `STRICT SLANG MODE = OFF (100% ZERO TEXTING ABBREVIATIONS — NEVER MIX): Write the ENTIRE caption in clean, natural, full everyday English words ("you", "your", "you'd", "right now", "want to", "going to", "please") — STRICTLY FORBIDDEN abbreviations: "u", "ur", "u'd", "u're", "rn", "fr", "ngl", "tbh", "af", "wyd", "wanna", "gonna", "bcs", "ofc", "pls", "nah", "lowkey"!${useEmotionBurst ? " (ONLY allowed exception: the 1 natural vocal emotion expression requested below!)" : ""}`,
-        'STRICT "MY / ME" OWNERSHIP: Every action and CTA is directly with ME (the model) — NEVER write "unlock that", "taste that", "lick that", "fck/fuck that", "that pussy", "that ass"! Always say "my" / "me" / "all of me".',
+        isGgSwapMeta
+          ? 'GG SWAP 3RD-PERSON PERSPECTIVE: This promo is about ANOTHER female model ("NAME", "she" / "her") — ALWAYS use the exact placeholder "NAME" and refer to her as "she" / "her" (NOT "I/my" for her body!), and ALWAYS end with "link".'
+          : 'STRICT "MY / ME" OWNERSHIP: Every action and CTA is directly with ME (the model) — NEVER write "unlock that", "taste that", "lick that", "fck/fuck that", "that pussy", "that ass"! Always say "my" / "me" / "all of me".',
         'STRICT ENGLISH PUNCTUATION & PLAIN TEXT: NEVER put a comma before "or" (write "my pussy or my mouth?" — NEVER "my pussy, or my mouth?"). NEVER wrap any word or line in asterisks (**text** or *text*)!',
         "STRICT ZERO AGE MENTIONS: NEVER write ANY age, age number, or age label anywhere in the title (NO 18, 19, 20, 21, 18yo, 20yo, years old, year-old, teen, barely legal, underage, etc.).",
         "STRICT: ZERO animal mentions or comparisons. If any family role appears, ALWAYS use 'step-' (stepmom, stepsis, stepbro, stepdad). NEVER put dots/periods directly before or after ANY emoji."
@@ -4674,8 +5044,12 @@ Do NOT repeat any of these previous wordings: ${avoidList.map((v) => `"${v}"`).j
 
       if (isRemix) {
         extra.push("REMIX MODE: Preserve the user's original core plot, style, and vibe while making the wording livelier and sharper for this platform, strictly applying all selected format, length, bait, CTA goal, and CTA tone settings below. Remove any age mention, replace any 'unlock/taste THAT' with 'MY/ME', and on Fans Creo remove any 'babe'/'baby'/'stalker'/'stalking'/'spying'.");
-      } else {
+      } else if (!prompt && allowEmptyTopic) {
+        extra.push("NO TOPIC KEYWORDS PROVIDED: Invent a fresh, catchy, situational promo scenario completely from scratch matching the selected ЗАКЛИК mode below!");
+      } else if (!isGgSwapMeta) {
         extra.push("ONE-WORD / TOPIC -> DIRTY ADULT MINI-STORY: Turn the input (even if 1 word in Russian/Ukrainian/English) into a vivid, creative, dirty adult fantasy between an adult female model and a male fan — ALWAYS weave the word's vibe/props together with explicit sexual action & sexy body parts (sex, fck/fuck, my pussy, my boobs/boobies, my ass, my mouth, your cock/dick, cum, wet). If input mentions school/школа, frame it as an adult college/uni class or dorm WITHOUT writing any age number.");
+      } else {
+        extra.push("GG SWAP TOPIC INTEGRATION: Weave the user's topic/appearance keywords naturally into describing NAME (how cute, sweet, fun to chat with, and sexy she is) using 3rd-person she/her + NAME + link.");
       }
 
       if (isAggressiveTone) {
@@ -4803,10 +5177,11 @@ Do NOT repeat any of these previous wordings: ${avoidList.map((v) => `"${v}"`).j
       }
 
       if (allLowercase) {
+        const swapNameNote = isGgSwapMeta ? ' Keep the placeholder "NAME" in UPPERCASE.' : "";
         if (isAggressiveTone) {
-          extra.push("CASE RULE: Keep LINE 1's aggressive attention-grabbing ALL-CAPS hook in UPPERCASE regardless of lowercase mode! Write lines 2+ in lowercase letters ONLY — EXCEPT model/person names (Lola, Mari, Zoey, Kira, Amina, Mona, Emily, Marichka, Lana, Suzanna, Leia, Meri, Ritori, Trixie, Mabel, Katy, Betty, Amelia, Polly, Yasmin, Naty, Jennifer, Ivy, Yumi, Stacy, etc.), which MUST ALWAYS start with a Capital letter.");
+          extra.push(`CASE RULE: Keep LINE 1's aggressive attention-grabbing ALL-CAPS hook in UPPERCASE regardless of lowercase mode! Write lines 2+ in lowercase letters ONLY — EXCEPT model/person names (Lola, Mari, Zoey, Kira, Amina, Mona, Emily, Marichka, Lana, Suzanna, Leia, Meri, Ritori, Trixie, Mabel, Katy, Betty, Amelia, Polly, Yasmin, Naty, Jennifer, Ivy, Yumi, Stacy, etc.), which MUST ALWAYS start with a Capital letter.${swapNameNote}`);
         } else {
-          extra.push("STRICT CASE: Write the caption in lowercase letters ONLY — EXCEPT model/person names (Lola, Mari, Zoey, Kira, Amina, Mona, Emily, Marichka, Lana, Suzanna, Leia, Meri, Ritori, Trixie, Mabel, Katy, Betty, Amelia, Polly, Yasmin, Naty, Jennifer, Ivy, Yumi, Stacy, or any name from input), which MUST ALWAYS start with a Capital letter!");
+          extra.push(`STRICT CASE: Write the caption in lowercase letters ONLY — EXCEPT model/person names (Lola, Mari, Zoey, Kira, Amina, Mona, Emily, Marichka, Lana, Suzanna, Leia, Meri, Ritori, Trixie, Mabel, Katy, Betty, Amelia, Polly, Yasmin, Naty, Jennifer, Ivy, Yumi, Stacy, or any name from input), which MUST ALWAYS start with a Capital letter!${swapNameNote}`);
         }
       } else {
         extra.push("MODEL NAMES RULE: Always write any model/person name (Lola, Mari, Zoey, Kira, Amina, Mona, Emily, Marichka, Lana, Suzanna, Leia, Meri, Ritori, Trixie, Mabel, Katy, Betty, Amelia, Polly, Yasmin, Naty, Jennifer, Ivy, Yumi, Stacy, etc.) starting with a Capital letter.");
@@ -4846,10 +5221,12 @@ Do NOT repeat any of these previous wordings: ${avoidList.map((v) => `"${v}"`).j
           const propHint = propMatch
             ? `OBJECT EMOJI: Since the topic mentions "${propMatch.word}", naturally include ${propMatch.emoji} where it fits best. `
             : "";
+          const emoRangeLabel = isFreeToPaidLong ? "3 TO 5" : "2 TO 3";
+          const emoMaxLabel = isFreeToPaidLong ? "5" : "3";
           if (mergedPool.length > 0) {
-            extra.push(`${propHint}MANDATORY TARGETED EMOJIS (EXACTLY 2 TO 3 — NEVER 0 AND NEVER ONLY 1!): You MUST include 2 to 3 expressive, scene-relevant emojis spread naturally across the caption (never 0, never just 1, max 3 total), chosen from: ${propMatch ? propMatch.emoji + "  " : ""}${mergedPool.join("  ")}`);
+            extra.push(`${propHint}MANDATORY TARGETED EMOJIS (EXACTLY ${emoRangeLabel} — NEVER 0 AND NEVER ONLY 1!): You MUST include ${emoRangeLabel.toLowerCase()} expressive, scene-relevant emojis spread naturally across the caption (never 0, never just 1, max ${emoMaxLabel} total), chosen from: ${propMatch ? propMatch.emoji + "  " : ""}${mergedPool.join("  ")}`);
           } else {
-            extra.push(`${propHint}MANDATORY TARGETED EMOJIS (EXACTLY 2 TO 3 — NEVER 0 AND NEVER ONLY 1!): You MUST include 2 to 3 expressive thematic emojis matching the story (max 3 total).`);
+            extra.push(`${propHint}MANDATORY TARGETED EMOJIS (EXACTLY ${emoRangeLabel} — NEVER 0 AND NEVER ONLY 1!): You MUST include ${emoRangeLabel.toLowerCase()} expressive thematic emojis matching the story (max ${emoMaxLabel} total).`);
           }
         }
         if (useLeadingEmoji) {
@@ -4862,7 +5239,11 @@ Do NOT repeat any of these previous wordings: ${avoidList.map((v) => `"${v}"`).j
       }
 
       if (mode === "fans-creo") {
-        if (isLonger) {
+        if (isFreeToPaidLong) {
+          extra.push(isLonger
+            ? 'LENGTH = LONGER PROMO LIST: Write 6–9 structured lively lines (opener + 3–4 emoji bullet perks + playful CTA + final "link" line).'
+            : 'LENGTH = STRUCTURED PROMO LIST: Write 5–7 structured lively lines (opener + 2–3 emoji bullet perks + playful CTA + final "link" line).');
+        } else if (isLonger) {
           extra.push("LENGTH = LONGER (+2 lines): Write 4–6 short lively lines total — add literally 2 extra juicy sexy story/teasing lines (still snappy, simple English, never poetic).");
         } else {
           extra.push("LENGTH = SHORTER (normal): Keep it tight and concise (2–4 short lively lines total — snappy, no filler, never poetic).");
@@ -4893,16 +5274,25 @@ Do NOT repeat any of these previous wordings: ${avoidList.map((v) => `"${v}"`).j
       }
 
       const inputHeader = isRemix ? "Original caption to remix:" : "Theme:";
-      const userMessage = `${inputHeader}\n${prompt}\n\nNotes:\n- ${extra.join("\n- ")}`;
+      const effectivePrompt = prompt || `(auto situational promo for ${selectedMeta})`;
+      const userMessage = `${inputHeader}\n${effectivePrompt}\n\nNotes:\n- ${extra.join("\n- ")}`;
       const systemPrompt = SKILLS[mode] || SKILLS["fans-creo"];
-      const genOpts = { preserveFirstLineCaps: isAggressiveTone, keepClockDigits: isDayWithMe };
+      const maxEmojiCap = isFreeToPaidLong ? 5 : 3;
+      const genOpts = {
+        preserveFirstLineCaps: isAggressiveTone,
+        keepClockDigits: isDayWithMe,
+        selectedMeta,
+        monoTokens,
+        maxEmojiCap
+      };
+      const reqMaxTokens = isFreeToPaidLong ? (isLonger ? 520 : 460) : (isLonger ? 460 : 380);
 
       try {
         const { text, rawText, modelLabel } = await streamSingleModel(
           systemPrompt,
           userMessage,
           mode,
-          isLonger ? 460 : 380,
+          reqMaxTokens,
           slangMode,
           useEmotionBurst,
           fallbackEmojiPool,
@@ -4911,7 +5301,14 @@ Do NOT repeat any of these previous wordings: ${avoidList.map((v) => `"${v}"`).j
         if (mode !== "reddit") recordUsedEmojis(text);
         st.hasGenerated = true;
         st.lastPrompt = prompt;
-        st.history.unshift({ text, rawText, model: modelLabel, preserveFirstLineCaps: isAggressiveTone });
+        st.history.unshift({
+          text,
+          rawText,
+          model: modelLabel,
+          preserveFirstLineCaps: isAggressiveTone,
+          selectedMeta,
+          monoTokens
+        });
         if (st.history.length > 20) st.history.pop();
         st.activeIdx = 0;
         renderHistoryView();
