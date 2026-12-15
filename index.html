@@ -4726,7 +4726,7 @@ Do NOT repeat any of these previous wordings: ${avoidList.map((v) => `"${v}"`).j
       const st = getCurrentState();
       outEmpty.classList.add("hidden");
       outActiveWrap.classList.remove("hidden");
-      outModel.textContent = modelLabel || "";
+      outModel.textContent = "";
       setResultEditorContent(text, monoTokens, true);
 
       /* Keep previous result softly visible as blurred peek while streaming a new variant */
@@ -4775,8 +4775,7 @@ Do NOT repeat any of these previous wordings: ${avoidList.map((v) => `"${v}"`).j
       translateBtn.classList.remove("hidden");
       copyAllBtn.classList.remove("hidden");
 
-      const idxNote = st.history.length > 1 ? ` · ${st.activeIdx + 1}/${st.history.length}` : "";
-      outModel.textContent = `${current.model || MODEL_DISPLAY}${idxNote}`;
+      outModel.textContent = st.history.length > 1 ? `${st.activeIdx + 1}/${st.history.length}` : "";
 
       setResultEditorContent(current.text, current.monoTokens || [], false);
 
@@ -6011,7 +6010,7 @@ ${commonRules}
         fypTitleOutput.value = `генерація тайтла...\n${fypState.selected.join(" ")}`;
         fypRegenTitleBtn.classList.add("hidden");
       } else {
-        fypTitleMeta.textContent = fypState.titleText ? MODEL_DISPLAY : "";
+        fypTitleMeta.textContent = "";
         fypTitleOutput.value = fypState.titleText || "";
         fypRegenTitleBtn.classList.toggle("hidden", fypState.selected.length !== FYP_MAX_SELECT || !fypState.titleText);
       }
