@@ -2065,6 +2065,56 @@
   </main>
 
   <script>
+    /* ================= GOOGLE SHEETS LOGGER (APPS SCRIPT WEBHOOK) ================= */
+    /* Вставьте сюда URL развёрнутого веб-приложения Google Apps Script (заканчивается на /exec) */
+    const SHEETS_LOG_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbx84rb45M275cfgrHWFlNupe4gRXadLkrqChPeCjL9jTsHu-y3PaBIJWAvLO9l5N7m7SQ/exec";
+    const CLIENT_ID_STORAGE_KEY = "flair_lett_client_id_v1";
+
+    function getOrCreateClientId() {
+      try {
+        let cid = localStorage.getItem(CLIENT_ID_STORAGE_KEY);
+        if (!cid || !/^u-[a-z0-9]{6}$/.test(cid)) {
+          const chars = "abcdefghjkmnpqrstuvwxyz23456789";
+          let rnd = "";
+          for (let i = 0; i < 6; i++) {
+            rnd += chars[Math.floor(Math.random() * chars.length)];
+          }
+          cid = `u-${rnd}`;
+          localStorage.setItem(CLIENT_ID_STORAGE_KEY, cid);
+        }
+        return cid;
+      } catch {
+        return "u-anon";
+      }
+    }
+
+    function getSelectLabel(selEl) {
+      if (!selEl || !selEl.options || selEl.selectedIndex < 0) return "";
+      return (selEl.options[selEl.selectedIndex]?.textContent || selEl.value || "").trim();
+    }
+
+    function logUserGeneration(entry) {
+      try {
+        const url = (SHEETS_LOG_WEBHOOK_URL || "").trim();
+        if (!url || !/^https:\/\//i.test(url)) return;
+        const payload = {
+          clientId: getOrCreateClientId(),
+          action: String(entry.action || "").slice(0, 80),
+          platform: String(entry.platform || "").slice(0, 40),
+          settings: String(entry.settings || "").slice(0, 500),
+          input: String(entry.input || "").slice(0, 4000),
+          output: String(entry.output || "").slice(0, 4000)
+        };
+        fetch(url, {
+          method: "POST",
+          mode: "no-cors",
+          keepalive: true,
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        }).catch(() => {});
+      } catch {}
+    }
+
     const WORKER_URL_KEY = "titles_gen_emojidb_worker";
     const RECENT_EMOJI_KEY = "titles_gen_recent_emojis";
     const THEME_KEY = "titles_gen_theme_dark_v1";
@@ -4624,6 +4674,13 @@ Do NOT repeat any of these previous wordings: ${avoidList.map((v) => `"${v}"`).j
         magicActiveSel = { start: sel.start, end: newEnd, scope: sel.scope, text: replacement };
         positionMagicPopup(activeResultEditor, sel.start, newEnd);
         magicPopupBtn.classList.add("is-visible");
+        logUserGeneration({
+          action: "magic ✨",
+          platform: mode,
+          settings: `ділянка: ${sel.scope}`,
+          input: sel.text,
+          output: replacement
+        });
       } catch (err) {
         clearTimeout(timeoutId);
         genErr.textContent = err.name === "AbortError" ? "таймаут magic — спробуй ще раз" : (err.message || "помилка magic");
@@ -5607,6 +5664,27 @@ ${commonRules}
         if (st.history.length > 20) st.history.pop();
         st.activeIdx = 0;
         renderHistoryView();
+        const logParts = isPromoMeta
+          ? [
+              `заклик: ${getSelectLabel(metaSelect)}`,
+              `довжина: ${getSelectLabel(lengthSelect)}`,
+              `тон: ${getSelectLabel(ctaSelect)}`,
+              `caps: ${allLowercase ? "aa" : "Aa"}`
+            ]
+          : [
+              `формат: ${getSelectLabel(formatSelect)}`,
+              `довжина: ${getSelectLabel(lengthSelect)}`,
+              `байт: ${getSelectLabel(baitSelect)}`,
+              ...(mode !== "reddit" ? [`заклик: ${getSelectLabel(metaSelect)}`, `тон: ${getSelectLabel(ctaSelect)}`] : []),
+              `caps: ${allLowercase ? "aa" : "Aa"}`
+            ];
+        logUserGeneration({
+          action: isRemix ? "ремікс" : (isReplay ? "створити (ще варіант)" : "створити"),
+          platform: mode,
+          settings: logParts.join(" | "),
+          input: prompt || "(без теми — промо заклик)",
+          output: text
+        });
       } catch (err) {
         if (err.message !== "AUTH_REQUIRED") {
           genErr.textContent = err.message;
@@ -6165,6 +6243,13 @@ The user enters keywords (in English, Russian, or Ukrainian) describing the mode
         fypState.tags = normalizeFypHashtags(raw, prompt);
         fypState.hasGenerated = true;
         fypState.lastPrompt = prompt;
+        logUserGeneration({
+          action: "fyp хештеги",
+          platform: "fyp",
+          settings: `${fypState.tags.length} хештегів`,
+          input: prompt,
+          output: fypState.tags.join(" ")
+        });
       } catch (err) {
         clearTimeout(timeoutId);
         fypErr.textContent = err.name === "AbortError"
@@ -6267,6 +6352,13 @@ The user enters keywords (in English, Russian, or Ukrainian) describing the mode
         fypState.caption = caption;
         /* Always preserve ALL 15 unique user-selected hashtags verbatim */
         fypState.titleText = `${caption}\n${chosenTags.join(" ")}`;
+        logUserGeneration({
+          action: "fyp тайтл",
+          platform: "fyp",
+          settings: `${chosenTags.length}/15 хештегів`,
+          input: topicText ? `${topicText}\n${chosenTags.join(" ")}` : chosenTags.join(" "),
+          output: fypState.titleText
+        });
       } catch {
         clearTimeout(timeoutId);
         if (reqId !== fypTitleReqId) return;
@@ -7085,6 +7177,18 @@ Remember: "title" and "explanation" = concise UKRAINIAN (bait EXTRA brief; only 
           aState.result = parsed;
           aState.status = "result";
         }
+        logUserGeneration({
+          action: "аналіз",
+          platform: mode,
+          settings: parsed.isValid ? "валідний тайтл" : "відхилено",
+          input: textToAnalyze,
+          output: parsed.isValid
+            ? [parsed.bait, parsed.story, parsed.cta]
+                .filter(Boolean)
+                .map((p) => `${p.title} (${p.status === "good" ? "OK" : "покращити"}): ${p.explanation}`)
+                .join("\n")
+            : `Відхилено: ${parsed.invalidReason || ""}`
+        });
         isAnalyzing = false;
         if (activeTopMode === "analyze" && activeGenMode === mode) {
           syncAnalysisUI();
