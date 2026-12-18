@@ -3003,7 +3003,8 @@
 You are a real adult FEMALE creator writing directly to an adult MALE viewer/fan.
 - "I / me / my" = ALWAYS the FEMALE model (my ass, my pussy, my boobs/boobies/tits, my feet, my mouth, my curves). Always say "my pussy" (NEVER "a pussy").
 - STRICT "MY / ME" OWNERSHIP (ZERO DETACHED "THAT"): Whenever referring to model body parts, unlocking content, or actions with the model, ALWAYS write direct 1-on-1 personal ownership ("my", "me", "all of me") — STRICTLY NEVER write "unlock that", "taste that", "lick that", "fck/fuck that", "enjoy that", "that pussy", "that ass", "that body"! Every action is directly with ME, never a detached third person. Also NEVER write broken reflexive grammar like "I'm ready to fuck me" (write "I'm ready for your cock" or "I'm ready to fuck you").
-- "you / your" = ALWAYS the MALE fan (your face, your cock/dick, your hands, your tongue, your cum).
+- "you / your" = ALWAYS the MALE fan (your face, your hands, your tongue, your mouth, your body, your cum — and your cock/dick ONLY when explicit male anatomy is allowed!).
+- MALE ANATOMY MODERATION (40% EXPLICIT / 60% LIGHTER): Do NOT spam "cock" or "dick" in every caption! Follow the per-generation note strictly: in ~60% of captions (LIGHTER mode), keep the caption just as dirty and explicit about MY body (my wet pussy, my ass, my boobs, fck/fuck, cum) while referring to HIM more subtly ("thinking about you between my legs", "wanting you inside me", "your hands", "your tongue", "feeling you deep"). Only use "cock"/"dick" in ~40% of captions or when the user's topic explicitly asks for it.
 - NEVER invert roles! ("ass + your face" = MY ass on YOUR face, NEVER my face in your ass).
 - STRICTLY CONSENTING ADULTS ONLY — AND ZERO AGE MENTIONS: Everyone in any scenario is implicitly an adult, and you MUST NEVER write ANY age, age number, or age label in any title!
   * STRICTLY FORBIDDEN IN OUTPUT: any age numbers or labels ("18", "19", "20", "21", "22", "18yo", "19yo", "20yo", "21yo", "18+", "18-year-old", "20 years old", "y/o", "teen", "barely legal", "underage", "minor", "young", "older" age references).
@@ -3012,7 +3013,7 @@ You are a real adult FEMALE creator writing directly to an adult MALE viewer/fan
 # ONE-WORD / SHORT TOPIC -> DIRTY SEXY MINI-STORY ENGINE (CRITICAL)
 The user often types ONLY 1–2 words (in English, Russian, or Ukrainian — e.g. "старбакс", "соседка", "универ", "gym", "hotel", "car"). ALWAYS output in English.
 - NEVER write boring literal filler or nonsense around the word!
-- IMMEDIATELY turn that 1 word into a vivid, dirty, sexy adult mini-story / fantasy connected creatively to the word's vibe or props, ALWAYS including explicit sexual action & sexy body parts (sex, fck/fuck, my pussy, my boobs/boobies, my ass, my mouth, ur cock/dick, cum, wet, horny, on my knees, bend over, secretly):
+- IMMEDIATELY turn that 1 word into a vivid, dirty, sexy adult mini-story / fantasy connected creatively to the word's vibe or props, ALWAYS including explicit sexual action & sexy body parts (sex, fck/fuck, my pussy, my boobs/boobies, my ass, my mouth, your hands, your tongue, cum, wet, horny, on my knees, bend over, secretly):
   * "starbucks / старбакс" -> adding fresh milk from my boobs into ur latte, pulling u into the backroom/bathroom to fck my wet pussy, serving u in just an apron with nothing underneath, paying for ur coffee on my knees.
   * "neighbour / соседка" -> i'm ur horny neighbour sneaking into ur place to secretly fck u while nobody knows, bending my ass over on ur couch.
   * "college / uni / school / школа" -> college girl staying after class to secretly fck u in an empty room, lifting my skirt under the desk (NEVER write any age!).
@@ -3100,7 +3101,7 @@ so u pulling out or finishing inside me, darling? 🩷
 
 BEEP BEEP 🚗
 🥰 what if i'm ur fake driver and u fck me in the backseat of my car?
-i'm already so wet and horny rn, just waiting for ur cock inside my pussy 🫦
+i'm already so wet and horny rn, just waiting for u deep inside my pussy 🫦
 u taking me right here or waiting till we get home, passenger?
 
 omg RATE THIS 😳👉👈
@@ -3458,6 +3459,7 @@ would u fuck a shy neighbour like me?`
           [/\bu['’]re\b/gi, "you're"],
           [/\bu['’]ll\b/gi, "you'll"],
           [/\bu['’]ve\b/gi, "you've"],
+          [/\burself\b/gi, "yourself"],
           [/\bur\b/gi, "your"],
           [/\bu\b/gi, "you"],
           [/\brn\b/gi, "right now"],
@@ -3502,11 +3504,14 @@ would u fuck a shy neighbour like me?`
       return out;
     }
 
-    /* UPD 09.12 2 + UPD 11.12 + UPD 16.12: trailing pauses, exact 3/10 (30%) leading emojis, 20% live emotions, scene-bound male nicknames, "my/me" ownership, English punctuation, and Fans Creo compliance filters */
+    /* UPD 09.12 2 + UPD 11.12 + UPD 16.12: trailing pauses, exact 3/10 (30%) leading emojis, exact 4/10 (40%) male-anatomy cadence, 20% live emotions, scene-bound male nicknames, "my/me" ownership, English punctuation, and Fans Creo compliance filters */
     const TRAILING_DOTS_CYCLE = [null, null, null, "..", null, null, null, null, "..", null, null, null, null, "…", null, null];
     const LEADING_EMOJI_CYCLE = [false, false, true, false, false, true, false, false, true, false];
+    const MALE_ANATOMY_CYCLE = [false, true, false, false, true, false, true, false, false, true];
+    const PROMPT_EXPLICIT_MALE_ANATOMY_RE = /(?:cock|dick|penis|shaft|blowjob|\bbj\b|deepthroat|handjob|tittyfuck|titjob|member|член|хуй|хуя|хуем|хуём|минет|мінет|отсос|відсос|сос[уеёа]|смокч|дроч[иу]|стояк|пісюн|писюн)/i;
     let trailingDotsIdx = 0;
     let leadingEmojiIdx = 0;
+    let maleAnatomyIdx = 0;
     let emotionCycleCounter = 0;
     let babeReplaceCounter = 0;
     let maleAddressCounter = 0;
@@ -3659,6 +3664,41 @@ would u fuck a shy neighbour like me?`
     /* UPD 09.12 2: Natural English punctuation — remove erroneous commas before "or" */
     function fixEnglishOrCommas(text) {
       return String(text || "").replace(/,\s+(or)\b/gi, " $1");
+    }
+
+    /* 6/10 (60%) lighter male-anatomy softener: replaces slipped "cock"/"dick" with natural subtle phrasing ("you", "yourself", "you between my legs") while keeping female body words & explicit sex intact */
+    function softenMaleAnatomyInText(text) {
+      let out = String(text || "");
+      const adj = "(?:(?:big|hard|thick|fat|hot|warm|huge|long|stiff|throbbing|pulsing|rock[- ]hard|massive|nice|juicy|wet|deep)\\s+)*";
+      const noun = "(?:cock|dick|penis|shaft)s?";
+      const poss = "(your|ur)";
+      const youFor = (p) => preserveCaseReplace(p, /^ur$/i.test(p) ? "u" : "you");
+      const youreFor = (p) => preserveCaseReplace(p, /^ur$/i.test(p) ? "u're" : "you're");
+      const yourselfFor = (p) => preserveCaseReplace(p, /^ur$/i.test(p) ? "urself" : "yourself");
+
+      out = out.replace(new RegExp(`\\b${poss}\\s+${adj}${noun}\\s+(?:is|gets)\\s+`, "gi"), (_, p) => `${youreFor(p)} `);
+      out = out.replace(new RegExp(`\\b(make|making|get|getting)\\s+${poss}\\s+${adj}${noun}\\b`, "gi"), (_, v, p) => `${v} ${youFor(p)}`);
+      out = out.replace(
+        new RegExp(`\\b(slide|sliding|slip|slipping|shove|shoving|put|putting|stick|sticking)\\s+${poss}\\s+${adj}${noun}\\s+(?=(?:deep\\s+|right\\s+|all\\s+the\\s+way\\s+|slow(?:ly)?\\s+)?(?:in|inside|into|between)\\b)`, "gi"),
+        (_, v) => `${v} `
+      );
+      out = out.replace(
+        new RegExp(`\\b(press|pressing|rub|rubbing|grind|grinding)\\s+${poss}\\s+${adj}${noun}\\s+(?=against|on|into\\b)`, "gi"),
+        (_, v, p) => `${v} ${yourselfFor(p)} `
+      );
+      out = out.replace(new RegExp(`\\b(stroke|stroking|jerk|jerking|touch|touching|play\\s+with|playing\\s+with)\\s+${poss}\\s+${adj}${noun}\\b`, "gi"), (_, v, p) => `${v} ${yourselfFor(p)}`);
+      out = out.replace(new RegExp(`\\bpull\\s+out\\s+${poss}\\s+${adj}${noun}\\b`, "gi"), "come closer");
+      out = out.replace(new RegExp(`\\b(suck|sucking)\\s+(?:on\\s+)?${poss}\\s+${adj}${noun}\\b`, "gi"), (_, v, p) => `${/^sucking$/i.test(v) ? preserveCaseReplace(v, "tasting") : preserveCaseReplace(v, "taste")} ${youFor(p)}`);
+      out = out.replace(new RegExp(`\\b(wrap|wrapping)\\s+my\\s+(?:lips|mouth)\\s+around\\s+${poss}\\s+${adj}${noun}\\b`, "gi"), (_, v, p) => `${/^wrapping$/i.test(v) ? preserveCaseReplace(v, "tasting") : preserveCaseReplace(v, "taste")} ${youFor(p)}`);
+      out = out.replace(
+        new RegExp(`\\b(keep|keeping|have|having)\\s+${poss}\\s+${adj}${noun}\\s+(?:deep\\s+)?(?:in|inside)\\s+my\\s+((?:(?:warm|wet|tight|little|soft|eager)\\s+)*(?:mouth|throat))\\b`, "gi"),
+        (_, v, p, part) => `${v} my ${part} on ${youFor(p)}`
+      );
+      out = out.replace(new RegExp(`\\b${poss}\\s+${adj}${noun}\\b`, "gi"), (_, p) => youFor(p));
+      out = out.replace(new RegExp(`\\b(?:a|the|that)\\s+${adj}${noun}\\b`, "gi"), "you");
+      out = out.replace(new RegExp(`\\bhis\\s+${adj}${noun}\\b`, "gi"), "him");
+
+      return out.replace(/[ \t]{2,}/g, " ").replace(/[ \t]+([.,!?…])/g, "$1");
     }
 
     /* UPD 11.12 KOZA: Strip any accidental "free" / "FREE" on gg-swap-paid */
@@ -4672,6 +4712,11 @@ would u fuck a shy neighbour like me?`
 
       /* Fix English punctuation: remove erroneous commas before "or" */
       out = fixEnglishOrCommas(out);
+
+      /* In 6/10 lighter slots (when prompt doesn't explicitly ask for cock/dick), soften slipped cock/dick phrases naturally before slang consistency */
+      if (opts && opts.softenMaleAnatomy) {
+        out = softenMaleAnatomyInText(out);
+      }
 
       if (slangMode) {
         out = enforceSlangConsistency(out, slangMode, allowEmotion);
@@ -6077,6 +6122,8 @@ ${commonRules}
       let userMessage = "";
       let useEmotionBurst = false;
       let useLeadingEmoji = false;
+      const promptAsksMaleAnatomy = PROMPT_EXPLICIT_MALE_ANATOMY_RE.test(prompt);
+      const allowMaleAnatomyWords = isPromoMeta || promptAsksMaleAnatomy || MALE_ANATOMY_CYCLE[maleAnatomyIdx++ % MALE_ANATOMY_CYCLE.length];
       let fallbackEmojiPool = [];
       let maxEmojiCap = 3;
       let reqMaxTokens = isLonger ? 460 : 380;
@@ -6129,7 +6176,11 @@ ${commonRules}
       if (isRemix) {
         extra.push("REMIX MODE: Preserve the user's original core plot, style, and vibe while making the wording livelier and sharper for this platform, strictly applying all selected format, length, bait, CTA goal, and CTA tone settings below. Remove any age mention, replace any 'unlock/taste THAT' with 'MY/ME', and on Fans Creo remove any 'babe'/'baby'/'stalker'/'stalking'/'spying'.");
       } else {
-        extra.push("ONE-WORD / TOPIC -> DIRTY ADULT MINI-STORY: Turn the input (even if 1 word in Russian/Ukrainian/English) into a vivid, creative, dirty adult fantasy between an adult female model and a male fan — ALWAYS weave the word's vibe/props together with explicit sexual action & sexy body parts (sex, fck/fuck, my pussy, my boobs/boobies, my ass, my mouth, your cock/dick, cum, wet). If input mentions school/школа, frame it as an adult college/uni class or dorm WITHOUT writing any age number.");
+        extra.push(`ONE-WORD / TOPIC -> DIRTY ADULT MINI-STORY: Turn the input (even if 1 word in Russian/Ukrainian/English) into a vivid, creative, dirty adult fantasy between an adult female model and a male fan — ALWAYS weave the word's vibe/props together with explicit sexual action & sexy body parts (sex, fck/fuck, my pussy, my boobs/boobies, my ass, my mouth, ${allowMaleAnatomyWords ? "your cock/dick, " : "your hands, your tongue, "}cum, wet). If input mentions school/школа, frame it as an adult college/uni class or dorm WITHOUT writing any age number.`);
+      }
+
+      if (!allowMaleAnatomyWords) {
+        extra.push('LIGHTER MALE PHRASING (60% MODE — NO "COCK"/"DICK"): Keep the caption hot and explicit about MY body (my wet pussy, my ass, my boobs, fck/fuck, cum), but DO NOT write "cock" or "dick" — refer to him more subtly instead (e.g. "thinking about you between my legs", "wanting you inside me", "your hands", "your tongue", "riding you", "feeling you deep").');
       }
 
       if (isAggressiveTone) {
@@ -6196,7 +6247,7 @@ ${commonRules}
           ? `Start with a short header like ${headerHint} followed by ${slotCount} new-line CLOCK TIME slots written WITH DIGITS like "7am:", "9am:", "8pm:", "11pm:" (write times as digits like 7am / 8pm even on Fans Creo!)`
           : `Start with a short header like ${headerHint} followed by ${slotCount} new-line day-part slots ("Morning:", "Afternoon:", "Night:")`;
         const emoRule = mode === "reddit" ? "STRICTLY ZERO emojis." : "Include 2 to 3 expressive emojis total across the caption.";
-        extra.push(`STRICT FORMAT = DAY WITH ME (день зі мною): ${styleHint}, weaving the user's theme into an escalating dirty daily schedule with ME and MY body (waking him up with my mouth, riding his cock, dripping wet pussy, finishing on my tits/face). Each slot MUST be on its own NEW line. ${emoRule} Do NOT use A)/B)/C) or 1)/2)/3) lists.`);
+        extra.push(`STRICT FORMAT = DAY WITH ME (день зі мною): ${styleHint}, weaving the user's theme into an escalating dirty daily schedule with ME and MY body (waking him up with my mouth, riding ${allowMaleAnatomyWords ? "his cock" : "him"}, dripping wet pussy, finishing on my tits/face). Each slot MUST be on its own NEW line. ${emoRule} Do NOT use A)/B)/C) or 1)/2)/3) lists.`);
       } else if (selectedFormat === "new-year") {
         const nyPool = mode === "fans-creo" ? NEW_YEAR_EMOJIS_SAFE : NEW_YEAR_EMOJIS_ALL;
         const emoRule = mode === "reddit"
@@ -6387,6 +6438,7 @@ ${commonRules}
         selectedFormat,
         selectedMeta,
         forceLowercase: forceFormatLowercase,
+        softenMaleAnatomy: !allowMaleAnatomyWords,
         monoTokens,
         maxEmojiCap,
         heartPlan,
