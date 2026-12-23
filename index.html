@@ -480,7 +480,7 @@
       transition: max-width 0.48s cubic-bezier(0.22, 1, 0.36, 1);
     }
     nav.mode-bar.is-analysis-bar {
-      max-width: 760px;
+      max-width: 860px;
     }
     nav.mode-bar.is-analysis-bar .mode-pill.active {
       background: var(--mode-active-bg);
@@ -498,10 +498,10 @@
       background: transparent;
       color: var(--text);
       opacity: 0.45;
-      padding: 10px 14px;
+      padding: 10px 10px;
       min-height: 44px;
       font-family: "Benzin", "Helvetica Neue", Helvetica, Arial, sans-serif;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       letter-spacing: 0.01em;
       border-radius: 0;
@@ -521,20 +521,20 @@
         transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .mode-pill.mode-secondary {
-      flex: 0.72 1 0%;
+      flex: 0.68 1 0%;
       opacity: 0.42;
     }
     .mode-pill:hover:not(.active) {
       opacity: 0.82;
     }
     .mode-pill.active {
-      flex: 2.15 1 0%;
+      flex: 1.85 1 0%;
       opacity: 1;
       background: var(--btn-bg);
       color: var(--btn-text);
       border-color: var(--btn-bg);
       box-shadow: none;
-      padding: 10px 24px;
+      padding: 10px 20px;
     }
     .mode-pill.mode-secondary.active {
       flex: 1.65 1 0%;
@@ -1012,6 +1012,7 @@
       justify-content: space-between;
       gap: 12px;
       min-height: 30px;
+      flex-wrap: wrap;
     }
     .out-title-group {
       display: flex;
@@ -1023,7 +1024,59 @@
     .out-actions {
       display: flex;
       align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Sharp НЮД / ЛАЙФ Content Mode Toggle (UPD 23.12 — matches прототип.png & caps-track geometry) */
+    .content-mode-switch {
+      display: inline-flex;
+      align-items: center;
       gap: 8px;
+      padding: 2px 0;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+      outline: none;
+    }
+    .content-mode-switch:focus-visible .cm-track {
+      outline: 1px solid var(--border-focus);
+      outline-offset: 2px;
+    }
+    .content-mode-switch .cm-label {
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      line-height: 1;
+      transition: color 0.18s ease, opacity 0.18s ease;
+    }
+    .content-mode-switch:not(.is-life) .cm-nude,
+    .content-mode-switch.is-life .cm-life {
+      color: var(--text);
+      opacity: 1;
+    }
+    .content-mode-switch:not(.is-life) .cm-life,
+    .content-mode-switch.is-life .cm-nude {
+      color: var(--text-soft);
+      opacity: 0.55;
+    }
+    .content-mode-switch:not(.is-locked):hover .cm-label {
+      opacity: 0.92;
+    }
+    .content-mode-switch.is-life .caps-knob {
+      transform: translateX(13px);
+    }
+    .content-mode-switch.is-locked {
+      cursor: default;
+    }
+    .content-mode-switch.is-locked .cm-nude {
+      opacity: 0.32;
+    }
+    .content-mode-switch.is-locked .cm-track {
+      opacity: 0.72;
     }
 
     .result-stage {
@@ -1899,6 +1952,7 @@
       <button type="button" class="mode-pill" data-mode="twitter">twitter</button>
       <button type="button" class="mode-pill" data-mode="reddit">reddit</button>
       <button type="button" class="mode-pill active" data-mode="fans-creo">fans creo</button>
+      <button type="button" class="mode-pill" data-mode="telegram">telegram</button>
       <button id="fypPill" type="button" class="mode-pill" data-mode="fyp">fyp</button>
       <button id="emojiPill" type="button" class="mode-pill mode-secondary" data-mode="emoji">emoji</button>
       <button id="fontsPill" type="button" class="mode-pill mode-secondary" data-mode="fonts">fonts</button>
@@ -1985,6 +2039,19 @@
             <div id="outModel" class="out-model"></div>
           </div>
           <div class="out-actions">
+            <div
+              id="contentModeToggle"
+              class="content-mode-switch"
+              role="switch"
+              aria-checked="false"
+              aria-label="Режим контенту: НЮД або ЛАЙФ"
+              tabindex="0"
+              title="Режим контенту: НЮД / ЛАЙФ"
+            >
+              <span class="cm-label cm-nude" data-cm="nude">НЮД</span>
+              <span class="caps-track cm-track"><span class="caps-knob"></span></span>
+              <span class="cm-label cm-life" data-cm="life">ЛАЙФ</span>
+            </div>
             <button id="translateBtn" type="button" class="btn-ghost hidden">переклад</button>
             <button id="copyAllBtn" type="button" class="btn-ghost btn-copy hidden">скопіювати</button>
           </div>
@@ -2358,8 +2425,24 @@
       { keys: ["bed", "bedroom", "pillow", "кровать", "кровати", "кровате", "ліжко", "ліжку", "спальня"], emojis: ["🛏️", "🧸"], generic: true },
       { keys: ["glasses", "очки", "окуляри"], emojis: ["👓"] },
       { keys: ["gift", "present", "birthday", "подарок", "подарунок"], emojis: ["🎁", "🎀"] },
-      { keys: ["message", "dm", "secret", "секрет", "сообщение", "повідомлення"], emojis: ["💌", "🔓"] }
+      { keys: ["message", "dm", "secret", "секрет", "сообщение", "повідомлення"], emojis: ["💌", "🔓"] },
+      { keys: ["sun", "sunlight", "sunny", "sunset", "tan", "солнце", "сонце", "сонячн", "закат", "загар"], emojis: ["☀️", "🌤️", "🤍"] },
+      { keys: ["selfie", "selfies", "photo", "pics", "селфи", "селфі", "фото"], emojis: ["📸", "🪞", "🩷"] },
+      { keys: ["croissant", "french", "paris", "круасан", "круассан", "франц", "париж"], emojis: ["🥐", "☕", "🩵"] },
+      { keys: ["mountain", "mountains", "travel", "trip", "nature", "view", "горы", "гори", "путешеств", "подорож", "природа"], emojis: ["🏔️", "🌊", "🥹"] },
+      { keys: ["cosplay", "makeup", "art", "creative", "косплей", "макияж", "макіяж", "грим"], emojis: ["🎨", "✨", "🎭"] },
+      { keys: ["dance", "dancing", "song", "sing", "танец", "танець", "танц", "песня", "пісня"], emojis: ["💃🏻", "🎶", "✨"] },
+      { keys: ["outfit", "look", "dress", "style", "fashion", "образ", "лук", "платье", "сукня", "одежда"], emojis: ["👗", "✨", "😍"] },
+      { keys: ["flower", "flowers", "bouquet", "цветы", "квіти", "букет"], emojis: ["🌸", "💐", "🌷"] }
     ];
+
+    /* UPD 23.12: Clean lifestyle / light-flirt emoji pools for ЛАЙФ & Telegram modes (zero explicit sex emoji spam) */
+    const LIFE_DEFAULT_EMOJIS = [
+      "🥹", "😋", "🩷", "☀️", "🤍", "🤭", "😍", "😏", "✨", "🫶🏻",
+      "🎀", "💌", "🧸", "🫠", "🙃", "💋", "🥰", "💛", "💜", "💙",
+      "💞", "💓", "🌸", "🫧", "📸", "💃🏻", "☕", "🥐", "🌊", "🎨"
+    ];
+    const LIFE_EXPLICIT_EMOJI_SET = new Set(["🍆", "🍑", "🥵", "🫦", "🤤", "😩", "💦", "👅", "👉👌", "👉🏼👌🏼", "🍑🫲🏼"]);
 
     /* UPD 16.12: Diverse randomized hearts pool & fresh general accent emojis (all auto modes everywhere) */
     const DIVERSE_HEARTS = ["🩷", "💞", "💙", "💜", "💛", "💗", "💖", "❤️", "💓"];
@@ -2544,7 +2627,7 @@
         .replace(/[ \t]+\n/g, "\n");
     }
 
-    function ensureMinEmojis(text, fallbackPool = [], minCount = 2, maxCount = 3) {
+    function ensureMinEmojis(text, fallbackPool = [], minCount = 2, maxCount = 3, isLifeMode = false) {
       const str = String(text || "").trim();
       if (!str) return str;
       const existing = str.match(EMOJI_GRAPHEME_RE) || [];
@@ -2556,10 +2639,14 @@
         return parts.length >= 1 && parts.length <= 2 && parts.join("") === String(s || "").trim();
       };
 
-      const defaultSafe = ["🥵", "🫦", "💦", "💋", "🤭", "👀", "🍑", "🍒", "🥰", "🫣", "🫠", "🥹", "🫶🏻", "🎀", "💌", "🤌🏻", "🩷", "💜", "💛", "💙", "💞", "💓", "✨", "🔓"];
+      const defaultSafe = isLifeMode
+        ? LIFE_DEFAULT_EMOJIS
+        : ["🥵", "🫦", "💦", "💋", "🤭", "👀", "🍑", "🍒", "🥰", "🫣", "🫠", "🥹", "🫶🏻", "🎀", "💌", "🤌🏻", "🩷", "💜", "💛", "💙", "💞", "💓", "✨", "🔓"];
       const candidates = [...fallbackPool, ...defaultSafe].filter((e) => {
         if (!isSingleStd(e)) return false;
+        if (isLifeMode && LIFE_EXPLICIT_EMOJI_SET.has(String(e).trim())) return false;
         const parts = e.match(EMOJI_GRAPHEME_RE) || [];
+        if (isLifeMode && parts.some((p) => LIFE_EXPLICIT_EMOJI_SET.has(p))) return false;
         return !parts.some((p) => existingSet.has(p));
       });
 
@@ -2650,9 +2737,13 @@
       const existing = str.match(EMOJI_GRAPHEME_RE) || [];
       if (existing.length < maxCap) {
         const existingSet = new Set(existing);
-        const defaults = ["🫦", "👀", "🥵", "🫠", "🥹", "🤭", "✨", "🫶🏻", "💌", "🩷", "💜", "💛", "💦", "🍑"];
+        const isLifeMode = Boolean(opts && opts.isLifeMode);
+        const defaults = isLifeMode
+          ? LIFE_DEFAULT_EMOJIS
+          : ["🫦", "👀", "🥵", "🫠", "🥹", "🤭", "✨", "🫶🏻", "💌", "🩷", "💜", "💛", "💦", "🍑"];
         for (const cand of [...fallbackPool, ...defaults]) {
           const parts = String(cand || "").match(EMOJI_GRAPHEME_RE) || [];
+          if (isLifeMode && (LIFE_EXPLICIT_EMOJI_SET.has(String(cand).trim()) || parts.some((p) => LIFE_EXPLICIT_EMOJI_SET.has(p)))) continue;
           if (parts.length === 1 && parts[0] === String(cand).trim() && !existingSet.has(parts[0])) {
             const targetIdx = eligibleIndices[0];
             lines[targetIdx] = `${parts[0]} ${lines[targetIdx].trim()}`;
@@ -2862,6 +2953,17 @@
         { value: "new-year", label: "новорічний" },
         { value: "stalker", label: "сталкер" },
         ...ARCHETYPE_FORMAT_OPTIONS
+      ],
+      "telegram": [
+        { value: "auto", label: "авто" },
+        { value: "interactive-ab", label: "інтерактив a/b" },
+        { value: "interactive-12", label: "інтерактив 1/2" },
+        { value: "pov", label: "pov:" },
+        { value: "before-after", label: "до/після" },
+        { value: "day-with-me", label: "день зі мною" },
+        { value: "new-year", label: "новорічний" },
+        { value: "stalker", label: "сталкер" },
+        ...ARCHETYPE_FORMAT_OPTIONS
       ]
     };
 
@@ -2890,10 +2992,18 @@
         { value: "light", label: "легкий" },
         { value: "teasing", label: "тізінг" },
         { value: "reverse", label: "реверсійний" }
+      ],
+      "telegram": [
+        { value: "auto", label: "авто" },
+        { value: "aggressive", label: "агресивний" },
+        { value: "off", label: "вимкнено" },
+        { value: "light", label: "легкий" },
+        { value: "teasing", label: "тізінг" },
+        { value: "reverse", label: "реверсійний" }
       ]
     };
 
-    /* Platform-aware META (target action) options — ONLY for Fans Creo & Twitter (hidden on Reddit) */
+    /* Platform-aware META (target action) options — Fans Creo, Twitter & Telegram (hidden on Reddit) */
     const META_OPTIONS = {
       "fans-creo": [
         { value: "off", label: "вимкнено" },
@@ -2915,6 +3025,15 @@
         { value: "sub-free-of", label: "subscribe to my free OF" },
         { value: "sub-fansly", label: "subscribe to my Fansly" }
       ],
+      "telegram": [
+        { value: "off", label: "вимкнено" },
+        { value: "drop-reaction", label: "drop reaction" },
+        { value: "swap-channel", label: "swap channel" },
+        { value: "dm-me", label: "dm me" },
+        { value: "sub-free-of", label: "subscribe to my free OF" },
+        { value: "sub-premium-of", label: "subscribe to my premium OF" },
+        { value: "sub-fansly", label: "subscribe to my Fansly" }
+      ],
       "reddit": []
     };
 
@@ -2922,7 +3041,8 @@
       "free-to-paid-short",
       "free-to-paid-long",
       "gg-swap-free",
-      "gg-swap-paid"
+      "gg-swap-paid",
+      "swap-channel"
     ]);
 
     const PREMIUM_SYNONYMS = [
@@ -2971,7 +3091,8 @@
     const PLATFORM_CTA_CONTEXT = {
       "fans-creo": 'STRICT NO UNREQUESTED ACTION CTA (Fans Creo): Because no specific ЗАКЛИК action is selected, ABSOLUTELY NEVER write "unlock", "unlock post", "unlock message", "msg", "open my message", "see all videos & pics", "tip", "tip post", "subscribe", or "DM me"! Finish ONLY with a simple, lively, plot-tied bait question with light improvisation (fck/fcking spelling, ZERO violence, ZERO "babe"/"baby").',
       "twitter": 'STRICT NO UNREQUESTED ACTION CTA (Twitter): Because no specific ЗАКЛИК action is selected, ABSOLUTELY NEVER write "rt", "retweet", "like", "comment", "reply", "subscribe", "OF", "Fansly", "unlock", or "tip"! Finish ONLY with a simple, lively, plot-tied bait question with light improvisation tied to THIS scene and MY body.',
-      "reddit": 'STRICT NO UNREQUESTED ACTION CTA (Reddit): NEVER write "unlock", "message", "tip", "rt", or "subscribe" — finish ONLY with a simple, blunt, plot-tied question tied to THIS scene (ZERO emojis).'
+      "reddit": 'STRICT NO UNREQUESTED ACTION CTA (Reddit): NEVER write "unlock", "message", "tip", "rt", or "subscribe" — finish ONLY with a simple, blunt, plot-tied question tied to THIS scene (ZERO emojis).',
+      "telegram": 'STRICT NO UNREQUESTED ACTION CTA (Telegram LIFE): Because no specific МЕТА БАЙТУ action is selected, ABSOLUTELY NEVER write "drop reaction", "tap reaction", "dm me", "subscribe", "OF", "Fansly", "link", "unlock", or "tip"! Finish ONLY with a warm, playful, lifestyle/light-flirty question tied directly to THIS topic (ZERO nudity or explicit sex words).'
     };
 
     const BAIT_ANGLES = [
@@ -3147,6 +3268,212 @@ simple girl with nice boobies uh?
 would u fuck a shy neighbour like me?`
     };
 
+    /* ================= UPD 23.12: DEDICATED SEPARATED ЛАЙФ (LIFE) & TELEGRAM SKILL SYSTEM ================= */
+    /* Completely isolated from НЮД skills above — zero hardcore sex/nudity words, warm everyday lifestyle + light teasing, identical slang/emoji/filter mechanics */
+    const LIFE_ARCHETYPE_PROFILES = {
+      innocent: {
+        name: "INNOCENT / SHY SWEET GIRL — LIFE MODE (невинна)",
+        emojis: ["👉👈", "🤭", "🥹", "🫠", "🤍", "🫣", "🥺", "🩷", "🎀", "🧸", "🫶🏻", "💌"],
+        forceLowercase: false,
+        angles: [
+          "bashful cute confession (a little shy posting this selfie/outfit/moment, hoping you think it looks pretty on me)",
+          "adorably flustered light tease (blushing while wondering what you'd notice first about my look or smile)",
+          "cozy sweet first-impression vibe (warm butterflies, nervous giggles, asking if you'd spend a quiet afternoon with me)",
+          "innocent everyday charm (sunlight, coffee, cozy sweater or mirror selfie, playfully shy asking for your honest opinion)"
+        ],
+        voiceRule: (mode) => `Write as a genuinely shy, sweet, blushing adult girl sharing a cozy lifestyle moment or cute outfit — ZERO explicit sex or anatomical nudity words! Start slightly timid/cute ("kinda shy posting this..", "hope u like this look"), keep it bright, warm, and very lightly flirty. Improvise naturally around the user's topic.${mode === "fans-creo" ? ' ZERO "babe"/"baby", ZERO violence, ZERO digits in prose.' : ""}`
+      },
+      dominant: {
+        name: "DOMINANT / PLAYFUL CONFIDENT QUEEN — LIFE MODE (домінантна)",
+        emojis: ["😏", "👠", "👑", "🤌🏻", "💅🏻", "🖤", "💋", "✨", "🙂‍↕️", "🩷"],
+        forceLowercase: false,
+        angles: [
+          "confident playful queen demand telling him to pay attention, hype up her outfit/figure, and spoil her mood",
+          "high-standards teasing checklist (be charming, bring her favorite coffee/treats, earn her undivided attention)",
+          "amused cocky confidence knowing she looks irresistible in this look/place without even trying",
+          "playful bossy flirting using punchy UPPERCASE emphasis ('NOW', 'OBVIOUSLY', 'TELL ME') and cheeky charm"
+        ],
+        voiceRule: (mode) => `Write as a bold, confident, playfully bossy adult woman ("Mommy" or queen swagger welcome) sharing a lifestyle/outfit/vibe post — ZERO explicit sex or hardcore nudity words! Use witty confident teasing, playful demands for attention or compliments on her look/figure, and crisp everyday English.${mode === "fans-creo" ? ' Consensual playful teasing ONLY (ZERO violence words, ZERO "babe"/"baby", ZERO digits in prose).' : ""}`
+      },
+      submissive: {
+        name: "SUBMISSIVE / SWEET DEVOTED GIRL — LIFE MODE (підлегла)",
+        emojis: ["🥹", "🥺", "🎀", "🩷", "🤍", "🫶🏻", "👑", "🫠", "💌", "💗"],
+        forceLowercase: false,
+        angles: [
+          "sweet devoted eagerness ('whatever you pick today, I'm in'): asking him to choose her outfit, date plan, or vibe",
+          "adorably obedient good-girl mood: dressed up just to make him smile and hoping he approves of her look",
+          "warm clingy affection: wanting him to take the lead on our weekend plans while she curls up right next to him",
+          "playful 'did I do good?' lifestyle post waiting eagerly for his compliment or attention"
+        ],
+        voiceRule: (mode) => `Write as a super sweet, devoted, eager-to-please adult woman who loves letting him take the lead — ZERO explicit sex or hardcore nudity words! Keep it warm, affectionate, lightly flirty, and focused on the user's topic (outfit, date, selfie, mood, weekend).${mode === "fans-creo" ? ' ZERO violence words, ZERO "babe"/"baby", ZERO digits in prose.' : ""}`
+      },
+      gentle: {
+        name: "GENTLE / WARM COZY STORYTELLER — LIFE MODE (ніжна)",
+        emojis: ["🥰", "💛", "🎀", "🩷", "🫶🏻", "🫠", "🤍", "✨", "💋", "💞", "💜", "🧸", "🫧", "🥹"],
+        forceLowercase: false,
+        angles: [
+          "warm cozy everyday details: golden sunlight, soft breeze, favorite coffee or quiet evening vibes shared with you",
+          "sweet affectionate pillow-talk: sending soft kisses, enjoying peaceful moments, wishing you were right here beside me",
+          "delicate romantic mood: feeling pretty and relaxed in this place/outfit and inviting him to stay close and chat",
+          "soft heartfelt appreciation: sharing something she genuinely loves (food, travel, art, music) with a gentle flirty spark"
+        ],
+        voiceRule: (mode) => `Write as a warm, tender, deeply affectionate adult woman sharing cozy everyday moments, sunlight, outfits, food, or soft romantic thoughts in ultra-simple everyday English — ZERO explicit sex words and ZERO cheesy AI poetry (NO velvet, symphony, silhouette, ignite).${mode === "fans-creo" ? ' ZERO "babe"/"baby", ZERO digits in prose.' : ""}`
+      },
+      anime: {
+        name: "ANIME GIRL / PLAYFUL GEN-Z E-GIRL — LIFE MODE (анімешниця)",
+        emojis: ["🌸", "🙃", "🎀", "🥹", "🥺", "🧸", "🫠", "🫶🏻", "💌", "🫰🏻", "🫪", "🙂‍↔️", "🙂‍↕️", "🍓", "🩷", "💜", "✨", "🤭"],
+        forceLowercase: true,
+        angles: [
+          "cute zoomer excitement ('waittt why is this vibe so good rn', 'obsessed w this place') with playful cheeky charm",
+          "cozy e-girl selfie/cosplay/cafe post in all-lowercase with bubbly Gen-Z energy ('ehehe', 'lowkey', 'ngl', 'plsss')",
+          "playful late-night texting vibe wondering what he's up to and teasing him lightly to keep her company",
+          "adorable chaotic cute mood sharing snacks, music, outfits, or sunny selfies with light flirty energy"
+        ],
+        voiceRule: (mode) => `Write as a cute, bubbly, cheeky Gen-Z e-girl texting in ALL LOWERCASE English (except capitalized model names!) about lifestyle, selfies, cosplay, outfits, coffee, or cozy moods — ZERO explicit sex or nudity words! Use 100% REAL READABLE everyday English with 1–2 light Gen-Z touches ("pls", "lowkey", "ngl", "rn", "ehehe", "obsessed") — NEVER output backslashes or weird ASCII gibberish! Optionally use AT MOST ONE clean face ONLY from: >ᴗ<  :3  ^^  >_< (or none).${mode === "fans-creo" ? ' ZERO "babe"/"baby", ZERO digits in prose.' : ""}`
+      }
+    };
+
+    const LIFE_BAIT_ANGLES = [
+      'warm everyday invitation question (e.g., "no plans for today, wanna spend the day together?", "wyd this weekend?")',
+      'playful outfit / look opinion hook (e.g., "what do you say about this look?", "rate this vibe out of ten, be honest?")',
+      'cheeky light-flirty guessing hook (e.g., "what do you think I\'m doing when no one\'s watching?", "guess what mood I\'m in today?")',
+      'cute figure / aesthetic curiosity hook (e.g., "what do you like most about my figure?", "this sunlight is unreal right?")',
+      'cozy date / food / coffee hook (e.g., "did you order a coffee delivery or just missed my smile?", "coffee date or cozy night in?")',
+      'fun playful reaction hook (e.g., "be honest, cute or secretly a little trouble?", "tell me what caught your eye first?")'
+    ];
+
+    const LIFE_INTERACTIVE_BRIDGES = [
+      '"what would you pick with me today?" OR "how would you spend the day with me?"',
+      '"which vibe are you choosing?" OR "tell me which one you\'d pick:"',
+      '"if we had zero plans today, what would we do?" OR "what\'s our move today?"',
+      '"pick your favorite mood for me:" OR "be honest, which one wins?"',
+      '"if I showed up like this right now, what would you do?"'
+    ];
+
+    const LIFE_CTA_INSTRUCTIONS = {
+      light: 'CLOSING TONE = LIGHT (ALWAYS at the very END): End with a warm, sweet, inviting lifestyle/flirty question tied directly to THIS topic (vibe inspiration — invent fresh wording: "wanna spend the day together, sweetie?", "wyd this weekend, cutie?", "would you grab coffee with me like this, darling?"). ZERO explicit sex words!',
+      teasing: 'CLOSING TONE = TEASING (ALWAYS at the very END): End with a playful, cheeky, lightly flirty question tied directly to THIS topic (vibe inspiration — invent fresh wording: "what do you think I\'m doing when no one\'s watching?", "what do you like most about my figure, handsome?", "bet you can\'t stop smiling at this look, right?"). ZERO explicit sex words!',
+      aggressive: 'CLOSING TONE = AGGRESSIVE ATTENTION-GRABBER (SCROLL-STOPPING FIRST LINE + BOLD PLAYFUL QUESTION): Grab instant attention on LINE 1 using punchy ALL-CAPS callouts, bold expressions, expressive punctuation ("!", "??"), and emojis — REGARDLESS of lowercase mode! Start LINE 1 with a short explosive theme-matched lifestyle hook (2–5 words on its own top line, e.g., "WAIT FOR IT ✨", "STOP SCROLLING 👀", "RATE THIS LOOK 😍", "OKAY HEAR ME OUT 🤭", "GUESS WHERE I AM 🏔️" — always invent fresh!), then flow into the lively lifestyle/light-flirty caption and end with a bold playful question! ZERO explicit sex words!',
+      reverse: 'CLOSING TONE = REVERSE PSYCHOLOGY (ALWAYS at the very END): End with a cheeky, playful reverse-psychology lifestyle question tied directly to THIS topic (vibe inspiration — invent fresh wording: "probably too much sunshine for your feed anyway, right?", "bet you wouldn\'t even last five minutes on a coffee date with me?", "guess you\'re too busy to keep me company today, huh?"). ZERO explicit sex words!'
+    };
+
+    const LIFE_PLATFORM_CTA_CONTEXT = {
+      "fans-creo": 'STRICT NO UNREQUESTED ACTION CTA (Fans Creo LIFE): Because no specific МЕТА БАЙТУ action is selected, ABSOLUTELY NEVER write "unlock", "unlock post", "unlock message", "msg", "open my message", "see all videos & pics", "tip", "tip post", "subscribe", or "DM me"! Finish ONLY with a warm, lively lifestyle or lightly flirty question tied to THIS topic (ZERO explicit sex words, ZERO violence, ZERO "babe"/"baby", ZERO digits in prose).',
+      "twitter": 'STRICT NO UNREQUESTED ACTION CTA (Twitter LIFE): Because no specific МЕТА БАЙТУ action is selected, ABSOLUTELY NEVER write "rt", "retweet", "like", "comment", "reply", "subscribe", "OF", "Fansly", "unlock", or "tip"! Finish ONLY with a lively lifestyle or lightly flirty question tied to THIS topic (ZERO explicit sex words).',
+      "reddit": 'STRICT NO UNREQUESTED ACTION CTA (Reddit LIFE): NEVER write "unlock", "message", "tip", "rt", or "subscribe" — finish ONLY with a simple, natural, clean lifestyle/flirty question tied to THIS topic (ZERO emojis, ZERO explicit sex words).',
+      "telegram": 'STRICT NO UNREQUESTED ACTION CTA (Telegram LIFE): Because no specific МЕТА БАЙТУ action is selected, ABSOLUTELY NEVER write "drop reaction", "tap reaction", "dm me", "subscribe", "OF", "Fansly", "link", "unlock", or "tip"! Finish ONLY with a warm, personal Telegram-style lifestyle or lightly flirty question tied to THIS topic (ZERO explicit sex words).'
+    };
+
+    const CORE_LIFE_VOICE_RULES = `# STRICT LIFE MODE — SUPER-LIGHT LIFESTYLE & SOFT TEASING (NEVER VIOLATE)
+You are a real adult FEMALE creator writing a clean, lively, super-light LIFESTYLE post directly to your audience/fans (for OnlyFans life posts, Telegram channels, Twitter, or Reddit).
+- ZERO HARDCORE SEX OR NUDITY WORDS (ABSOLUTE RULE):
+  * STRICTLY FORBIDDEN: fuck, fck, fucking, fcking, pussy, cock, dick, cum, cumming, boobs, boobies, tits, titties, nipples, ass, booty, butt, blowjob, bj, oral, anal, squirt, creampie, horny, wet pussy, naked, nude, nudes, dildo, vibrator, breed, doggy, on my knees, swallow, lick my pussy, ride your cock.
+  * NEVER force explicit sexual acts or crude body-part talk onto the user's prompt!
+  * Instead, focus genuinely on the USER'S PROMPT (place, coffee, food, outfit, selfie, sunlight, travel, dance, cosplay, music, cozy bed, weekend mood, holiday, aesthetic) with bright, warm, human charm and ONLY optional very light, classy flirting/teasing ("hotter mood", "super sexy look", "my figure", "my forms", "my curves", "things might get pretty hot too", "what do you think I'm doing when no one's watching?", "wanna spend the day together?").
+- PERSPECTIVE & OWNERSHIP:
+  * "I / me / my" = ALWAYS the FEMALE creator (my day, my look, my outfit, my vibe, my figure, my forms, my smile, my page).
+  * "you / your" = ALWAYS the viewer/fan. Always use direct personal wording ("my", "me") — NEVER detached "unlock that" or "enjoy that".
+- STRICT SAFETY & COMPLIANCE:
+  * ZERO AGE MENTIONS anywhere (no 18, 19, 20, 21, 18yo, years old, teen, etc.).
+  * ZERO ANIMALS (no dog, puppy, cat, kitty, pet, bunny, etc.).
+  * FAMILY = STEP ONLY (if any family role appears, strictly use "step-").
+- MODEL NAMES CAPITALIZATION (NEVER VIOLATE):
+  * Always capitalize any model/person name (Lola, Mari, Zoey, Kira, Amina, Mona, Emily, Marichka, Lana, Suzanna, Leia, Meri, Ritori, Trixie, Mabel, Katy, Betty, Amelia, Polly, Yasmin, Naty, Jennifer, Ivy, Yumi, Stacy, etc.) — EVEN when lowercase-only mode is ON!
+- SIMPLE EVERYDAY AMERICAN ENGLISH & SLANG CONSISTENCY:
+  * Write like a real girl texting friends or fans — 100% simple everyday English. Follow the per-generation SLANG MODE strictly (either 100% consistent casual US texting slang OR 100% clean full English — NEVER mix inside one caption!).
+  * ZERO weird/niche/foreign words, ZERO cheesy AI poetry (NO velvet, symphony, silhouette, ignite, ecstasy, intoxicating, canvas).
+  * STRICT ENGLISH PUNCTUATION: NEVER put a comma before "or" in simple choices. ZERO markdown asterisks (**text** / *text*), ZERO em-dashes (—), ZERO "(Note: ...)" commentary. Output ONLY the finished caption!
+- EMOJI ACCURACY & DIVERSITY (FANS CREO / TWITTER / TELEGRAM — 0 ON REDDIT):
+  * ALWAYS include 2 to 3 clean, plot-accurate lifestyle emojis matched directly to the prompt/mood (coffee -> ☕🧋, sun -> ☀️🤍, selfie -> 📸🪞, food/croissant -> 🥐🍰🍓, travel/mountains/sea -> 🏔️🌊, cosplay/art/makeup -> 🎨✨, dance/song -> 💃🏻🎶, cozy/relax -> 🫠🧸, cute/flirty -> 🥹😋🤭😍😏🫶🏻🎀💌🫧) + diverse heart colors (🩷💞💙💜💛💗💖❤️💓).
+  * NEVER spam explicit sex emojis (NO 🍆 🍑 🥵 🫦 🤤 😩 👉👌) and NEVER use banned emojis (😈 🍌 🔥 🦇).
+  * NEVER put dots (".", "..", "...") directly before OR directly after ANY emoji!
+  * Place 1 emoji at the START of a line/paragraph whenever LEADING EMOJI is requested (~30%).
+- STRICT STRUCTURE SEPARATION:
+  * BAIT (if enabled): beginning or middle.
+  * FORMAT (if interactive): middle; if POV, always starts at the very beginning.
+  * CTA / МЕТА БАЙТУ (if enabled): always at the very end (or naturally woven in middle on Twitter/Telegram).
+  * NEVER add A)/B)/C) or 1)/2)/3) choice lists unless explicitly requested by an Interactive format.`;
+
+    const SKILLS_LIFE = {
+      "fans-creo": `${CORE_LIFE_VOICE_RULES}
+
+${FANS_CREO_NO_VIOLENCE_RULE}
+
+${FANS_CREO_NO_DIGITS_RULE}
+
+${FANS_CREO_NO_BABE_RULE}
+
+${FANS_CREO_NO_STALKER_RULE}
+
+# FANS CREO — LIFE MODE RULES
+- Bright, warm, natural OnlyFans LIFE post built around the user's topic — super-light aesthetic/lifestyle vibe with optional gentle playful teasing (ZERO hardcore sex words, ZERO nudity words, ZERO "babe"/"baby", ZERO violence, ZERO digits in prose).
+- Follow the per-generation SLANG MODE strictly (never mix "u"/"ur" with "you"/"your").
+- STRICT ACTION-CTA RULE: ONLY write "unlock", "open my message", "tip", "tip post", or "subscribe" when a specific МЕТА БАЙТУ action is EXPLICITLY requested in Notes! Otherwise finish with a warm, lively lifestyle or lightly flirty question tied to the topic (unless CTA is OFF).
+- MANDATORY EMOJIS (ALWAYS 2 TO 3): Clean lifestyle & plot-accurate emojis + diverse hearts; NEVER exceed 3 total, NEVER use 😈 🍌 🔥 🦇 🍆 🍑 🥵 🫦, NEVER put dots next to emojis. Place 1 emoji at the START of a line whenever LEADING EMOJI is requested (~30%).
+
+# GOLD STANDARD LIFE EXAMPLES (FANS CREO — ORIENTATION ONLY, NEVER COPY VERBATIM)
+the sunlight looks sooo pretty on me today ☀️🤍
+no plans at all, wanna spend the afternoon together? 🤭
+
+☕️ did u order a starbucks delivery?
+i brought u hot coffee and an even hotter mood 😏
+what would u say if i showed up at ur door like this? 🩷
+
+✨ one of my favorite cozy outfits lately 😍
+what do you like most about my figure, sweetie?`,
+
+      "twitter": `${CORE_LIFE_VOICE_RULES}
+
+# TWITTER / X — LIFE MODE RULES
+- Short, breezy, catchy lifestyle & light-flirty post like a real girl posting selfies, travel, outfits, or cozy moments on X/Twitter — ZERO explicit sex or nudity words, NO hashtags, NO poetry.
+- Follow the per-generation SLANG MODE strictly.
+- STRICT ACTION-CTA RULE: ONLY write "rt", "retweet", "like", "comment", "reply", "subscribe", "OF", or "Fansly" when a specific МЕТА БАЙТУ action is EXPLICITLY requested in Notes!
+- MANDATORY EMOJIS (ALWAYS 2 TO 3): Clean lifestyle & plot-accurate emojis + diverse hearts; NEVER exceed 3 total, NEVER use 😈 🍌 🔥 🦇 🍆 🍑 🥵 🫦, NEVER put dots next to emojis. Place 1 emoji at the START of a line whenever LEADING EMOJI is requested (~30%).
+
+# EXAMPLES (TWITTER LIFE)
+☀️ caught some sun today hehe 🤍
+wyd this weekend?
+
+📸 there's no such thing as too many mirror selfies 🩷
+be honest, does this outfit suit me or nah? 🤭`,
+
+      "reddit": `${CORE_LIFE_VOICE_RULES}
+
+# REDDIT — LIFE MODE RULES (STRICT)
+- ULTRA SHORT, SIMPLE, NATURAL (1–2 very short lines, max 10–12 words total unless longer is requested).
+- ZERO EMOJIS! NEVER put ANY emoji or kaomoji in Reddit titles.
+- Clean everyday lifestyle / selfie / outfit / cute light-flirty vibe — ZERO explicit sex or nudity words, NO hashtags, NO "unlock", NO poetry.
+
+# EXAMPLES (REDDIT LIFE)
+caught some sun today, how does this look on me?
+
+no plans for today, wanna keep me company?
+
+one of my favorite outfits lately, thoughts?`,
+
+      "telegram": `${CORE_LIFE_VOICE_RULES}
+
+# TELEGRAM CHANNEL — LIFE MODE RULES (ALWAYS LIFE, ZERO NUDITY)
+- Warm, personal, direct Telegram channel voice — feels like texting your favorite people directly on your personal channel!
+- ALWAYS 100% LIFE MODE: ZERO nudity and ZERO hardcore sex words! Focus on everyday moments, aesthetics, cozy updates, cute selfies, outfits, moods, fun thoughts, and optional light playful flirting/teasing.
+- Follow the per-generation SLANG MODE strictly (100% consistent casual slang OR 100% clean full English — never mix!).
+- STRICT ACTION-CTA RULE: ONLY write reaction requests ("drop/tap/pick ... reaction"), "dm me", "subscribe to OF/Fansly", or "link" when a specific МЕТА БАЙТУ action is EXPLICITLY requested in Notes! When МЕТА БАЙТУ is OFF, end naturally with a warm lifestyle or lightly flirty question tied to the topic (unless tone is OFF).
+- MANDATORY EMOJIS (ALWAYS 2 TO 3): Clean lifestyle & plot-accurate emojis + diverse hearts; NEVER exceed 3 total, NEVER use 😈 🍌 🔥 🦇 🍆 🍑 🥵 🫦, NEVER put dots next to emojis. Place 1 emoji at the START of a line whenever LEADING EMOJI is requested (~30%).
+
+# GOLD STANDARD TELEGRAM EXAMPLES (ORIENTATION ONLY — INVENT FRESH WORDING)
+🥰 a little cozy morning aesthetic for your scroll
+caught the prettiest sunlight by my window today ☀️
+
+heyy can i tell u something? 🥹
+i kinda love sharing my random cozy moments with u on here..
+what are u up to today? 🩷
+
+✨ tried out a new outfit and honestly i'm obsessed 😍
+be honest, would u take me out for coffee in this?`
+    };
+
+    SKILLS["telegram"] = SKILLS_LIFE["telegram"];
+
     const REPLAY_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36" /><polyline points="21 3 21 9 15 9" /></svg>`;
     const CHECK_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>`;
 
@@ -3204,6 +3531,7 @@ would u fuck a shy neighbour like me?`
 
     const outCount = document.getElementById("outCount");
     const outModel = document.getElementById("outModel");
+    const contentModeToggle = document.getElementById("contentModeToggle");
     const translateBtn = document.getElementById("translateBtn");
     const copyAllBtn = document.getElementById("copyAllBtn");
     const outEmpty = document.getElementById("outEmpty");
@@ -3249,9 +3577,10 @@ would u fuck a shy neighbour like me?`
 
     function createPlatformStateMap() {
       return {
-        "twitter": { history: [], activeIdx: 0, hasGenerated: false, lastPrompt: "", promptDraft: "", format: "auto", length: "shorter", bait: "auto", cta: "auto", meta: "off" },
-        "reddit": { history: [], activeIdx: 0, hasGenerated: false, lastPrompt: "", promptDraft: "", format: "auto", length: "shorter", bait: "auto", cta: "off", meta: "off" },
-        "fans-creo": { history: [], activeIdx: 0, hasGenerated: false, lastPrompt: "", promptDraft: "", format: "auto", length: "shorter", bait: "auto", cta: "auto", meta: "off" }
+        "twitter": { history: [], activeIdx: 0, hasGenerated: false, lastPrompt: "", promptDraft: "", format: "auto", length: "shorter", bait: "auto", cta: "auto", meta: "off", contentMode: "nude" },
+        "reddit": { history: [], activeIdx: 0, hasGenerated: false, lastPrompt: "", promptDraft: "", format: "auto", length: "shorter", bait: "auto", cta: "off", meta: "off", contentMode: "nude" },
+        "fans-creo": { history: [], activeIdx: 0, hasGenerated: false, lastPrompt: "", promptDraft: "", format: "auto", length: "shorter", bait: "auto", cta: "auto", meta: "off", contentMode: "nude" },
+        "telegram": { history: [], activeIdx: 0, hasGenerated: false, lastPrompt: "", promptDraft: "", format: "auto", length: "shorter", bait: "auto", cta: "auto", meta: "off", contentMode: "life" }
       };
     }
 
@@ -3263,13 +3592,15 @@ would u fuck a shy neighbour like me?`
     const analysisStates = {
       "twitter": { inputText: "", currentText: "", status: "idle", result: null, invalidReason: "" },
       "reddit": { inputText: "", currentText: "", status: "idle", result: null, invalidReason: "" },
-      "fans-creo": { inputText: "", currentText: "", status: "idle", result: null, invalidReason: "" }
+      "fans-creo": { inputText: "", currentText: "", status: "idle", result: null, invalidReason: "" },
+      "telegram": { inputText: "", currentText: "", status: "idle", result: null, invalidReason: "" }
     };
 
     const PLATFORM_LABELS = {
       "twitter": "TWITTER",
       "reddit": "REDDIT",
-      "fans-creo": "FANS CREO"
+      "fans-creo": "FANS CREO",
+      "telegram": "TELEGRAM"
     };
 
     const fypState = {
@@ -3714,8 +4045,36 @@ would u fuck a shy neighbour like me?`
         .trim();
     }
 
+    /* UPD 23.12: Surgical safety net for ЛАЙФ & Telegram modes — removes any slipped hardcore sex words/emojis without touching clean lifestyle text */
+    function stripExplicitSexForLife(text) {
+      let out = softenMaleAnatomyInText(String(text || ""));
+      /* Strip overtly explicit emojis/combos in LIFE mode */
+      out = out
+        .replace(/👉🏼?👌🏼?|🍑🫲🏼?|[🍆🥵🫦🤤😩]/gu, "")
+        .replace(/\b(?:tittyfuck(?:ing)?|titjob|blowjob|deepthroat(?:ing)?|handjob|creampie|squirt(?:ing)?|masturbat(?:e|ing|ion)|fingering|orgasm(?:s|ing)?|dildo|vibrator|anal|doggy)\b/gi, (m) => preserveCaseReplace(m, "flirting"))
+        .replace(/\b(?:fck|fuck)(?:ing|ed)?\s+(?:me|you|u|her|him|my\s+\w+)\b/gi, (m) => preserveCaseReplace(m, "tease me"))
+        .replace(/\b(?:fcking|fucking)\b/gi, (m) => preserveCaseReplace(m, "so"))
+        .replace(/\b(?:fck|fuck)s?\b/gi, (m) => preserveCaseReplace(m, "tease"))
+        .replace(/\b(?:my|her)\s+(?:(?:wet|tight|pink|juicy|horny|soaked|dripping|bare|little|sweet|warm)\s+)*pussy\b/gi, (m) => preserveCaseReplace(m, "my vibe"))
+        .replace(/\b(?:wet|tight|pink|juicy|horny|soaked)\s+pussy\b/gi, (m) => preserveCaseReplace(m, "my vibe"))
+        .replace(/\bpussy\b/gi, (m) => preserveCaseReplace(m, "vibe"))
+        .replace(/\b(?:(?:big|huge|soft|nice|perky|natural|juicy|bare|naked|round|heavy)\s+)*(?:boobies|boobs|titties|tits|nipples)\b/gi, (m) => preserveCaseReplace(m, "figure"))
+        .replace(/\b(?:(?:big|fat|juicy|soft|round|tight|bare|naked|nice|thick)\s+)*(?:ass|booty|butt)\b/gi, (m) => preserveCaseReplace(m, "curves"))
+        .replace(/\b(?:super\s+|so+\s+|really\s+)?horny\b/gi, (m) => preserveCaseReplace(m, "playful"))
+        .replace(/\b(?:cumming|cum)\b/gi, (m) => preserveCaseReplace(m, "smiling"))
+        .replace(/\b(?:nudes)\b/gi, (m) => preserveCaseReplace(m, "cute pics"))
+        .replace(/\b(?:naked|nude)\b/gi, (m) => preserveCaseReplace(m, "cozy"))
+        .replace(/\b(?:cock|dick|penis|shaft)s?\b/gi, (m) => preserveCaseReplace(m, "you"));
+      return out
+        .replace(/[ \t]{2,}/g, " ")
+        .replace(/[ \t]+([.,!?…])/g, "$1")
+        .replace(/[ \t]+\n/g, "\n")
+        .replace(/\n[ \t]+/g, "\n")
+        .trim();
+    }
+
     let activeTopMode = "create"; // "create" | "remix" | "analyze" | "tz"
-    let activeGenMode = "fans-creo"; // "twitter" | "reddit" | "fans-creo" | "fyp"
+    let activeGenMode = "fans-creo"; // "twitter" | "reddit" | "fans-creo" | "telegram" | "fyp"
     let activeToolMode = null; // "emoji" | "fonts" | null
     let povCounter = 0;
     let baitCounter = 0;
@@ -3837,7 +4196,7 @@ would u fuck a shy neighbour like me?`
       localStorage.setItem(RECENT_EMOJI_KEY, JSON.stringify(batches.slice(-2)));
     }
 
-    async function getEmojiDbCandidates(promptText, mode) {
+    async function getEmojiDbCandidates(promptText, mode, isLifeMode = false) {
       const recentSet = getRecentEmojisSet();
       const words = promptText
         .toLowerCase()
@@ -3874,19 +4233,31 @@ would u fuck a shy neighbour like me?`
       }
 
       if (matchedKeys.size === 0) {
-        matchedKeys.add("horny");
-        matchedKeys.add("wet");
-        matchedKeys.add("cute");
+        if (isLifeMode) {
+          matchedKeys.add("cute");
+          matchedKeys.add("kiss");
+        } else {
+          matchedKeys.add("horny");
+          matchedKeys.add("wet");
+          matchedKeys.add("cute");
+        }
       }
 
       for (const k of matchedKeys) {
+        if (isLifeMode && (k === "horny" || k === "pussy" || k === "ass" || k === "boobs")) continue;
         candidates.push(...(EMOJIDB_REAL[k] || []));
       }
-      candidates.push(...EMOJIDB_REAL.horny, ...EMOJIDB_REAL.wet, ...EMOJIDB_REAL.kiss, ...EMOJIDB_REAL.cute);
+      if (isLifeMode) {
+        candidates.push(...LIFE_DEFAULT_EMOJIS, ...EMOJIDB_REAL.cute, ...EMOJIDB_REAL.kiss);
+      } else {
+        candidates.push(...EMOJIDB_REAL.horny, ...EMOJIDB_REAL.wet, ...EMOJIDB_REAL.kiss, ...EMOJIDB_REAL.cute);
+      }
 
       const fresh = [...new Set(candidates)].filter((e) => {
         if (!e || recentSet.has(e)) return false;
+        if (isLifeMode && LIFE_EXPLICIT_EMOJI_SET.has(String(e).trim())) return false;
         const parts = e.match(EMOJI_GRAPHEME_RE) || [];
+        if (isLifeMode && parts.some((p) => LIFE_EXPLICIT_EMOJI_SET.has(p))) return false;
         return !parts.some((p) => recentSet.has(p));
       });
 
@@ -4364,6 +4735,68 @@ would u fuck a shy neighbour like me?`
       }
     }
 
+    function isEffectiveLifeMode(mode = activeGenMode, st = getCurrentState()) {
+      if (mode === "telegram") return true;
+      return Boolean(st && st.contentMode === "life");
+    }
+
+    function syncContentModeUI() {
+      if (!contentModeToggle) return;
+      const st = getCurrentState();
+      const lockedToLife = activeGenMode === "telegram";
+      if (lockedToLife && st) st.contentMode = "life";
+      const isLife = isEffectiveLifeMode(activeGenMode, st);
+
+      contentModeToggle.classList.toggle("is-life", isLife);
+      contentModeToggle.classList.toggle("is-locked", lockedToLife);
+      contentModeToggle.setAttribute("aria-checked", isLife ? "true" : "false");
+      if (lockedToLife) {
+        contentModeToggle.setAttribute("aria-disabled", "true");
+        contentModeToggle.title = "telegram працює тільки в режимі ЛАЙФ";
+      } else {
+        contentModeToggle.removeAttribute("aria-disabled");
+        contentModeToggle.title = "Режим контенту: НЮД / ЛАЙФ";
+      }
+
+      if (activeTopMode === "create" && activeGenMode !== "fyp") {
+        promptInput.placeholder = isLife
+          ? "пишіть тут ключові слова або тему лайф-тайтла на будь-якій мові\nнаприклад: кава в старбакс / сонячне селфі в дзеркалі / новий образ для прогулянки / плани на вихідні"
+          : "пишіть тут ключові слова або тему тайтла на будь-якій мові\nнаприклад: секс в машині / щоб ти трахнув кіску чи мій рот? / подруга мами на кухні / чия попа краща, моя чи Стейсі?";
+      }
+    }
+
+    function setContentMode(nextMode) {
+      if (activeGenMode === "telegram") return;
+      const st = getCurrentState();
+      if (!st) return;
+      const target = nextMode === "life" ? "life" : "nude";
+      if (st.contentMode === target) return;
+      st.contentMode = target;
+      syncContentModeUI();
+      resetGenBtnAfterControlChange();
+    }
+
+    if (contentModeToggle) {
+      contentModeToggle.addEventListener("click", (e) => {
+        if (activeGenMode === "telegram") return;
+        const label = e.target && e.target.closest ? e.target.closest("[data-cm]") : null;
+        if (label) {
+          setContentMode(label.dataset.cm);
+          return;
+        }
+        const st = getCurrentState();
+        setContentMode(st && st.contentMode === "life" ? "nude" : "life");
+      });
+      contentModeToggle.addEventListener("keydown", (e) => {
+        if (activeGenMode === "telegram") return;
+        if (e.key === " " || e.key === "Enter") {
+          e.preventDefault();
+          const st = getCurrentState();
+          setContentMode(st && st.contentMode === "life" ? "nude" : "life");
+        }
+      });
+    }
+
     function syncCreateRemixWorkspace() {
       if (activeTopMode === "tz") {
         generatorGrid.classList.add("hidden");
@@ -4387,8 +4820,8 @@ would u fuck a shy neighbour like me?`
         promptInput.placeholder = "вставте свій тайтл та отримайте оновлену або покращену версію";
       } else {
         promptLabel.textContent = "ТЕМА ТАЙТЛА";
-        promptInput.placeholder = "пишіть тут ключові слова або тему тайтла на будь-якій мові\nнаприклад: секс в машині / щоб ти трахнув кіску чи мій рот? / подруга мами на кухні / чия попа краща, моя чи Стейсі?";
       }
+      syncContentModeUI();
       promptInput.value = st.promptDraft || "";
       renderFormatOptions(activeGenMode, st);
       renderCtaOptions(activeGenMode, st);
@@ -4704,8 +5137,8 @@ would u fuck a shy neighbour like me?`
         .replace(/[ \t]{2,}/g, " ")
         .replace(/[ \t]+([,?!])/g, "$1");
 
-      /* Strictly enforce 1st-person "my / me" ownership instead of detached "unlock that" / "taste that" (skip for 3rd-person gg-swap promos) */
-      const isGgSwapOpt = Boolean(opts && (opts.selectedMeta === "gg-swap-free" || opts.selectedMeta === "gg-swap-paid"));
+      /* Strictly enforce 1st-person "my / me" ownership instead of detached "unlock that" / "taste that" (skip for 3rd-person gg-swap / swap-channel promos) */
+      const isGgSwapOpt = Boolean(opts && (opts.selectedMeta === "gg-swap-free" || opts.selectedMeta === "gg-swap-paid" || opts.selectedMeta === "swap-channel"));
       if (!isGgSwapOpt) {
         out = enforceFirstPersonMy(out, mode);
       }
@@ -4713,8 +5146,10 @@ would u fuck a shy neighbour like me?`
       /* Fix English punctuation: remove erroneous commas before "or" */
       out = fixEnglishOrCommas(out);
 
-      /* In 6/10 lighter slots (when prompt doesn't explicitly ask for cock/dick), soften slipped cock/dick phrases naturally before slang consistency */
-      if (opts && opts.softenMaleAnatomy) {
+      /* In ЛАЙФ / Telegram mode, strictly strip any slipped explicit sex words/emojis; in НЮД 6/10 lighter slots, soften cock/dick */
+      if (opts && opts.isLifeMode) {
+        out = stripExplicitSexForLife(out);
+      } else if (opts && opts.softenMaleAnatomy) {
         out = softenMaleAnatomyInText(out);
       }
 
@@ -4798,20 +5233,24 @@ would u fuck a shy neighbour like me?`
     }
 
     /* ================= PROMO PLACEHOLDERS & MONOSPACE TOKEN EDITOR ================= */
-    function getMonoTokensForMeta(selectedMeta) {
+    const TELEGRAM_LINK_METAS = new Set(["swap-channel", "dm-me", "sub-free-of", "sub-premium-of", "sub-fansly"]);
+
+    function getMonoTokensForMeta(selectedMeta, mode = "") {
       if (selectedMeta === "free-to-paid-short" || selectedMeta === "free-to-paid-long") return ["link"];
-      if (selectedMeta === "gg-swap-free" || selectedMeta === "gg-swap-paid") return ["link", "name"];
+      if (selectedMeta === "gg-swap-free" || selectedMeta === "gg-swap-paid" || selectedMeta === "swap-channel") return ["link", "name"];
+      if (mode === "telegram" && TELEGRAM_LINK_METAS.has(selectedMeta)) return ["link"];
       return [];
     }
 
-    function ensurePromoPlaceholders(text, selectedMeta) {
+    function ensurePromoPlaceholders(text, selectedMeta, mode = "") {
       let out = String(text || "").trim();
-      if (!out || !NO_TOPIC_OK_METAS.has(selectedMeta)) return out;
+      const needsTelegramLink = mode === "telegram" && TELEGRAM_LINK_METAS.has(selectedMeta);
+      if (!out || (!NO_TOPIC_OK_METAS.has(selectedMeta) && !needsTelegramLink)) return out;
 
       if (selectedMeta === "gg-swap-paid") {
         out = stripFreeForPaidSwap(out);
       }
-      if (selectedMeta === "gg-swap-free" || selectedMeta === "gg-swap-paid") {
+      if (selectedMeta === "gg-swap-free" || selectedMeta === "gg-swap-paid" || selectedMeta === "swap-channel") {
         if (!/\bname\b/i.test(out)) {
           out = `Cute NAME\n${out}`;
         }
@@ -5075,7 +5514,7 @@ would u fuck a shy neighbour like me?`
       return { start, end, scope, text: selected };
     }
 
-    function cleanMagicReplacement(raw, originalSelected, scope, mode, isFirstLineAggressive = false, isGgSwap = false) {
+    function cleanMagicReplacement(raw, originalSelected, scope, mode, isFirstLineAggressive = false, isGgSwap = false, isLifeMode = false) {
       let out = stripLeakedMetaNotes(stripMarkdownAsterisks(String(raw || "")))
         .replace(/<think>[\s\S]*?<\/think>/gi, "")
         .replace(/<think>[\s\S]*$/gi, "")
@@ -5094,6 +5533,9 @@ would u fuck a shy neighbour like me?`
           out = out.replace(/[.,!?;:…]+$/g, "");
         }
         out = out.replace(/^["'«»„“”`.,!?;:\s]+/, "").trim();
+        if (isLifeMode || mode === "telegram") {
+          out = stripExplicitSexForLife(out);
+        }
         if (mode === "fans-creo") {
           out = stripFansCreoStalkerWords(stripFansCreoBabe(out.replace(/\bfucking\b/gi, "fcking").replace(/\bfuck\b/gi, "fck")));
         }
@@ -5115,6 +5557,9 @@ would u fuck a shy neighbour like me?`
       out = fixEnglishOrCommas(out);
       if (!isGgSwap) {
         out = enforceFirstPersonMy(out, mode);
+      }
+      if (isLifeMode || mode === "telegram") {
+        out = stripExplicitSexForLife(out);
       }
       if (mode === "fans-creo") {
         out = out.replace(/\bfucking\b/gi, "fcking").replace(/\bfuck\b/gi, "fck");
@@ -5287,14 +5732,15 @@ would u fuck a shy neighbour like me?`
         return;
       }
 
-      const mode = activeGenMode === "twitter" || activeGenMode === "reddit" || activeGenMode === "fans-creo"
+      const mode = activeGenMode === "twitter" || activeGenMode === "reddit" || activeGenMode === "fans-creo" || activeGenMode === "telegram"
         ? activeGenMode
         : "fans-creo";
       const st = getCurrentState();
       const curItem = st.history[st.activeIdx];
+      const isLifeMagic = mode === "telegram" || Boolean(curItem && typeof curItem.isLifeMode === "boolean" ? curItem.isLifeMode : (st && st.contentMode === "life"));
       const topic = (st.lastPrompt || promptInput.value || "").trim();
       const makeShorter = sel.scope !== "word" && Math.random() < 0.55;
-      const slotKey = `${mode}:${sel.scope}:${sel.start}`;
+      const slotKey = `${mode}:${isLifeMagic ? "life" : "nude"}:${sel.scope}:${sel.start}`;
       const prevVariants = magicRecentBySlot.get(slotKey) || [];
       const avoidList = [...new Set([sel.text, ...prevVariants])].slice(-4);
 
@@ -5307,11 +5753,14 @@ would u fuck a shy neighbour like me?`
       }
 
       const isPaidSwap = Boolean(curItem && curItem.selectedMeta === "gg-swap-paid");
+      const lifeNote = isLifeMagic ? ' STRICT LIFE MODE (ZERO NUDITY / ZERO EXPLICIT SEX): NEVER add hardcore sex words (NO fck/fuck, pussy, cock, dick, boobs, tits, ass, cum, horny, naked) — keep wording light, warm, lifestyle/flirty!' : "";
       const complianceLine = mode === "fans-creo"
-        ? `Platform rules (Fans Creo): use "fck"/"fcking", ZERO violence words, ZERO "babe"/"baby", ZERO "stalker"/"stalking"/"spying", NO commas before "or", ALWAYS "my"/"me" (or "she"/"her" if promo is about another model NAME), ZERO markdown asterisks (** or *), keep any 1)/2)/3) or 7am/8pm labels intact.${isPaidSwap ? ' STRICTLY NEVER write the word "free" or "FREE"!' : ""}`
+        ? `Platform rules (Fans Creo): ${isLifeMagic ? "clean lifestyle wording (ZERO explicit sex words)" : 'use "fck"/"fcking"'}, ZERO violence words, ZERO "babe"/"baby", ZERO "stalker"/"stalking"/"spying", NO commas before "or", ALWAYS "my"/"me" (or "she"/"her" if promo is about another model NAME), ZERO markdown asterisks (** or *), keep any 1)/2)/3) or 7am/8pm labels intact.${isPaidSwap ? ' STRICTLY NEVER write the word "free" or "FREE"!' : ""}${lifeNote}`
         : mode === "reddit"
-          ? `Platform rules (Reddit): STRICTLY ZERO emojis, simple blunt everyday English, NO commas before "or", ZERO markdown asterisks (** or *).`
-          : `Platform rules (Twitter): simple everyday American English, NO commas before "or", ALWAYS "my"/"me", ZERO markdown asterisks (** or *).`;
+          ? `Platform rules (Reddit): STRICTLY ZERO emojis, simple blunt everyday English, NO commas before "or", ZERO markdown asterisks (** or *).${lifeNote}`
+          : mode === "telegram"
+            ? `Platform rules (Telegram LIFE): warm personal Telegram channel English, NO commas before "or", ALWAYS "my"/"me" (or "she"/"her" on swap channel), ZERO markdown asterisks (** or *).${lifeNote}`
+            : `Platform rules (Twitter): simple everyday American English, NO commas before "or", ALWAYS "my"/"me", ZERO markdown asterisks (** or *).${lifeNote}`;
 
       let taskSpec = "";
       let maxTokens = 95;
@@ -5397,8 +5846,8 @@ Do NOT repeat any of these previous wordings: ${avoidList.map((v) => `"${v}"`).j
         const data = await res.json();
         const rawOut = data?.choices?.[0]?.message?.content || "";
         const isFirstLineAgg = Boolean(curItem && curItem.preserveFirstLineCaps) && !fullText.slice(0, sel.start).includes("\n");
-        const isGgSwapItem = Boolean(curItem && (curItem.selectedMeta === "gg-swap-free" || curItem.selectedMeta === "gg-swap-paid"));
-        let replacement = cleanMagicReplacement(rawOut, sel.text, sel.scope, mode, isFirstLineAgg, isGgSwapItem);
+        const isGgSwapItem = Boolean(curItem && (curItem.selectedMeta === "gg-swap-free" || curItem.selectedMeta === "gg-swap-paid" || curItem.selectedMeta === "swap-channel"));
+        let replacement = cleanMagicReplacement(rawOut, sel.text, sel.scope, mode, isFirstLineAgg, isGgSwapItem, isLifeMagic);
         if (isPaidSwap) replacement = stripFreeForPaidSwap(replacement);
 
         if (!replacement) throw new Error("не вдалося підібрати варіант — спробуй ще раз");
@@ -5432,7 +5881,7 @@ Do NOT repeat any of these previous wordings: ${avoidList.map((v) => `"${v}"`).j
         logUserGeneration({
           action: "magic ✨",
           platform: mode,
-          settings: `ділянка: ${sel.scope}`,
+          settings: `режим: ${isLifeMagic ? "лайф" : "нюд"} | ділянка: ${sel.scope}`,
           input: sel.text,
           output: replacement
         });
@@ -5723,21 +6172,21 @@ Do NOT repeat any of these previous wordings: ${avoidList.map((v) => `"${v}"`).j
         let rawCleaned = sanitize(fullText, mode, false, slangMode, allowEmotion, opts);
         if (!rawCleaned) throw new Error("порожня відповідь — спробуй ще раз");
         if (opts && opts.selectedMeta) {
-          rawCleaned = ensurePromoPlaceholders(rawCleaned, opts.selectedMeta);
+          rawCleaned = ensurePromoPlaceholders(rawCleaned, opts.selectedMeta, mode);
         }
-        /* Reliability guarantee: on Fans Creo / Twitter, NEVER finish with 0 or 1 emoji (always 2 to maxCap emojis) */
+        /* Reliability guarantee: on Fans Creo / Twitter / Telegram, NEVER finish with 0 or 1 emoji (always 2 to maxCap emojis) */
         const maxEmojiCap = (opts && typeof opts.maxEmojiCap === "number") ? opts.maxEmojiCap : 3;
         if (mode !== "reddit" && countPictographicEmojis(rawCleaned) < 2) {
-          rawCleaned = ensureMinEmojis(rawCleaned, fallbackEmojiPool, 2, maxEmojiCap);
+          rawCleaned = ensureMinEmojis(rawCleaned, fallbackEmojiPool, 2, maxEmojiCap, Boolean(opts && opts.isLifeMode));
         }
-        /* Exact 3/10 leading emoji guarantee on Fans Creo / Twitter */
+        /* Exact 3/10 leading emoji guarantee on Fans Creo / Twitter / Telegram */
         if (mode !== "reddit" && opts && opts.requireLeadingEmoji) {
           rawCleaned = ensureLeadingEmoji(rawCleaned, fallbackEmojiPool, opts);
         }
         const preserveL1 = Boolean(opts && opts.preserveFirstLineCaps);
         let cleaned = useLower ? applyLowercasePreservingNames(rawCleaned, preserveL1) : capitalizeModelNames(rawCleaned);
-        /* Keep GG Swap placeholder NAME visibly capitalized even when lowercase toggle is ON */
-        if (opts && (opts.selectedMeta === "gg-swap-free" || opts.selectedMeta === "gg-swap-paid")) {
+        /* Keep GG Swap / Swap Channel placeholder NAME visibly capitalized even when lowercase toggle is ON */
+        if (opts && (opts.selectedMeta === "gg-swap-free" || opts.selectedMeta === "gg-swap-paid" || opts.selectedMeta === "swap-channel")) {
           cleaned = cleaned.replace(/\bname\b/gi, "NAME");
           rawCleaned = rawCleaned.replace(/\bname\b/gi, "NAME");
         }
@@ -5790,17 +6239,23 @@ Do NOT repeat any of these previous wordings: ${avoidList.map((v) => `"${v}"`).j
       "tip and see more"
     ];
 
-    function buildMetaInstruction(mode, selectedMeta, selectedCta) {
+    function buildMetaInstruction(mode, selectedMeta, selectedCta, isLifeMode = false) {
       if (!selectedMeta || selectedMeta === "off" || mode === "reddit") return "";
       metaVarCounter++;
 
       const toneMap = {
         light: "LIGHT warm, sweet, inviting low-pressure tone (gentle & welcoming, e.g. 'sweetie', 'handsome', 'darling')",
-        teasing: "TEASING coquettish, flirty sexting-dare tone (playful & tempting — e.g. 'bet you won\\'t...', 'mwah cutie...', 'if you think you can handle all of me')",
-        aggressive: mode === "fans-creo"
-          ? "AGGRESSIVE ATTENTION-GRABBER tone: grab instant attention on LINE 1 with punchy ALL-CAPS callouts/punctuation/emojis (REGARDLESS of lowercase mode!), and finish with a bold, hungry, direct consensual CTA focused on MY body (ZERO violence/force words!)"
-          : "AGGRESSIVE ATTENTION-GRABBER tone: grab instant attention on LINE 1 with punchy ALL-CAPS callouts/punctuation/emojis (REGARDLESS of lowercase mode!), and finish with a bold, direct explicit CTA focused on MY body",
-        reverse: "REVERSE PSYCHOLOGY cheeky forbidden tone (e.g. 'don\\'t ... at work unless you want to get hard', 'definitely don\\'t ... if your wife checks your phone')",
+        teasing: isLifeMode
+          ? "TEASING playful, cheeky, lightly flirty tone (cute & tempting — e.g. 'bet you can\\'t guess...', 'curious to see more?' — ZERO explicit sex words!)"
+          : "TEASING coquettish, flirty sexting-dare tone (playful & tempting — e.g. 'bet you won\\'t...', 'mwah cutie...', 'if you think you can handle all of me')",
+        aggressive: isLifeMode
+          ? "AGGRESSIVE ATTENTION-GRABBER tone: grab instant attention on LINE 1 with punchy ALL-CAPS callouts/punctuation/emojis (REGARDLESS of lowercase mode!), and finish with a bold, energetic lifestyle/flirty CTA (ZERO explicit sex words, ZERO violence!)"
+          : (mode === "fans-creo"
+            ? "AGGRESSIVE ATTENTION-GRABBER tone: grab instant attention on LINE 1 with punchy ALL-CAPS callouts/punctuation/emojis (REGARDLESS of lowercase mode!), and finish with a bold, hungry, direct consensual CTA focused on MY body (ZERO violence/force words!)"
+            : "AGGRESSIVE ATTENTION-GRABBER tone: grab instant attention on LINE 1 with punchy ALL-CAPS callouts/punctuation/emojis (REGARDLESS of lowercase mode!), and finish with a bold, direct explicit CTA focused on MY body"),
+        reverse: isLifeMode
+          ? "REVERSE PSYCHOLOGY cheeky playful forbidden tone (e.g. 'definitely don\\'t click unless you want your mood ruined in the best way' — ZERO explicit sex words!)"
+          : "REVERSE PSYCHOLOGY cheeky forbidden tone (e.g. 'don\\'t ... at work unless you want to get hard', 'definitely don\\'t ... if your wife checks your phone')",
         auto: "vivid, catchy organic tone matching the caption's scene",
         off: "vivid, catchy organic tone matching the caption's scene"
       };
@@ -5815,27 +6270,37 @@ Do NOT repeat any of these previous wordings: ${avoidList.map((v) => `"${v}"`).j
           const prem2 = PREMIUM_SYNONYMS[(metaVarCounter + 3) % PREMIUM_SYNONYMS.length];
           const subWord = SUBSCRIBE_SYNONYMS[metaVarCounter % SUBSCRIBE_SYNONYMS.length];
           positionRule = 'STRICT ENDING: ALWAYS end with the exact lowercase placeholder word "link" (e.g., "→ link", "You can see there: link", or on its own final line "link").';
-          actionSpec = `TARGET MODE (внутрішній free -> paid short — STRICT ZERO-PLOT PROMO): NEVER invent a story, roleplay, or POV plot! Write ONLY a crisp 1–2 line direct promo inviting him to "${subWord}" to my "${prem1}" (rotate "${prem1}" / "${prem2}" / "main" / "super premium" / "exclusive" / "page for true fans" / "page only for true lovers" / "my main profile" and verbs "subscribe" / "join" / "follow") with ONE fresh motivational hook (exclusive hotter pics & videos, full lingerie sets, spicy DMs, horny vibes, closer connection). NEVER use "babe"/"baby", NEVER use "unlock that", NEVER use markdown asterisks!`;
+          actionSpec = isLifeMode
+            ? `TARGET MODE (внутрішній free -> paid short — LIFE ZERO-PLOT PROMO): NEVER invent a story, roleplay, or explicit sex! Write ONLY a crisp 1–2 line clean lifestyle promo inviting him to "${subWord}" to my "${prem1}" (rotate "${prem1}" / "${prem2}" / "main" / "exclusive" / "page for true fans") with ONE fresh clean motivational hook (exclusive photosets, cozy looks, behind-the-scenes, warm DMs). NEVER use "babe"/"baby", NEVER use explicit sex words, NEVER use markdown asterisks!`
+            : `TARGET MODE (внутрішній free -> paid short — STRICT ZERO-PLOT PROMO): NEVER invent a story, roleplay, or POV plot! Write ONLY a crisp 1–2 line direct promo inviting him to "${subWord}" to my "${prem1}" (rotate "${prem1}" / "${prem2}" / "main" / "super premium" / "exclusive" / "page for true fans" / "page only for true lovers" / "my main profile" and verbs "subscribe" / "join" / "follow") with ONE fresh motivational hook (exclusive hotter pics & videos, full lingerie sets, spicy DMs, horny vibes, closer connection). NEVER use "babe"/"baby", NEVER use "unlock that", NEVER use markdown asterisks!`;
         } else if (selectedMeta === "free-to-paid-long") {
           const prem1 = PREMIUM_SYNONYMS[metaVarCounter % PREMIUM_SYNONYMS.length];
           const prem2 = PREMIUM_SYNONYMS[(metaVarCounter + 2) % PREMIUM_SYNONYMS.length];
           const subWord = SUBSCRIBE_SYNONYMS[metaVarCounter % SUBSCRIBE_SYNONYMS.length];
           positionRule = 'STRICT ENDING: ALWAYS end on the very last line with the exact lowercase placeholder word "link".';
-          actionSpec = `TARGET MODE (внутрішній free -> paid long — STRICT ZERO-PLOT PERK LIST): NEVER invent a story, roleplay, or POV plot! Write ONLY a structured promo perk list for my "${prem1}" (rotate "${prem1}" / "${prem2}" / "main" / "super premium" / "exclusive" / "page for true fans" / "page only for true lovers" / "my main profile" and verbs "${subWord}" / "join" / "follow"): catchy 1–2 line opener + optional "You can get there:" / "YOU WILL GET THERE:" + 2 to 3 emoji-prefixed bullet benefits (hundreds of private hot pics & videos, special DM gifts/lingerie sets, sweet chats & secrets) + optional short CTA line + final line "link". NEVER use "babe"/"baby", NEVER use "unlock that", NEVER use markdown asterisks!`;
+          actionSpec = isLifeMode
+            ? `TARGET MODE (внутрішній free -> paid long — LIFE ZERO-PLOT PERK LIST): NEVER invent a story, roleplay, or explicit sex! Write ONLY a structured clean lifestyle promo perk list for my "${prem1}" (rotate "${prem1}" / "${prem2}" and "${subWord}" / "join" / "follow"): catchy 1–2 line opener + 2 to 3 emoji-prefixed clean lifestyle benefits (exclusive aesthetic photosets, outfit sets, cozy DM chats & secrets) + final line "link". NEVER use "babe"/"baby", NEVER use explicit sex words, NEVER use markdown asterisks!`
+            : `TARGET MODE (внутрішній free -> paid long — STRICT ZERO-PLOT PERK LIST): NEVER invent a story, roleplay, or POV plot! Write ONLY a structured promo perk list for my "${prem1}" (rotate "${prem1}" / "${prem2}" / "main" / "super premium" / "exclusive" / "page for true fans" / "page only for true lovers" / "my main profile" and verbs "${subWord}" / "join" / "follow"): catchy 1–2 line opener + optional "You can get there:" / "YOU WILL GET THERE:" + 2 to 3 emoji-prefixed bullet benefits (hundreds of private hot pics & videos, special DM gifts/lingerie sets, sweet chats & secrets) + optional short CTA line + final line "link". NEVER use "babe"/"baby", NEVER use "unlock that", NEVER use markdown asterisks!`;
         } else if (selectedMeta === "gg-swap-free") {
           const subWord = SUBSCRIBE_SYNONYMS[metaVarCounter % SUBSCRIBE_SYNONYMS.length];
           positionRule = 'STRICT PLACEHOLDERS: MUST include the exact uppercase placeholder word "NAME" 1–2 times for the other girl, MUST mention her "FREE" page, and MUST end on the very last line with the exact lowercase placeholder word "link".';
-          actionSpec = `TARGET MODE (gg swap free — STRICT ZERO-PLOT MODEL SHOUTOUT): NEVER invent a story, roleplay, or plot! Write ONLY a short 2–3 line shoutout inviting him to ${subWord} to ANOTHER female model's FREE page! OVERRIDE 1st-person rule: talk about HER in 3rd-person ("she" / "her") using the exact placeholder "NAME" (NEVER invent a real name instead of NAME!). Focus purely on describing NAME's charm, cute face, sweet/shy-with-dirty-thoughts vibe, natural sexy body, and how fun she is in DM + her FREE page + final line "link". NEVER use "babe"/"baby", NEVER use violence words, NEVER use markdown asterisks!`;
+          actionSpec = isLifeMode
+            ? `TARGET MODE (gg swap free — LIFE ZERO-PLOT MODEL SHOUTOUT): NEVER invent a story, roleplay, or explicit sex! Write ONLY a short 2–3 line clean lifestyle shoutout in 3rd-person ("she"/"her") using exact placeholder "NAME" praising her cute smile, bold aesthetics, fun chats, and her FREE page + "${subWord}" + final line "link". NEVER use "babe"/"baby", NEVER use explicit sex words!`
+            : `TARGET MODE (gg swap free — STRICT ZERO-PLOT MODEL SHOUTOUT): NEVER invent a story, roleplay, or plot! Write ONLY a short 2–3 line shoutout inviting him to ${subWord} to ANOTHER female model's FREE page! OVERRIDE 1st-person rule: talk about HER in 3rd-person ("she" / "her") using the exact placeholder "NAME" (NEVER invent a real name instead of NAME!). Focus purely on describing NAME's charm, cute face, sweet/shy-with-dirty-thoughts vibe, natural sexy body, and how fun she is in DM + her FREE page + final line "link". NEVER use "babe"/"baby", NEVER use violence words, NEVER use markdown asterisks!`;
         } else if (selectedMeta === "gg-swap-paid") {
           const subWord = SUBSCRIBE_SYNONYMS[metaVarCounter % SUBSCRIBE_SYNONYMS.length];
           positionRule = 'STRICT PLACEHOLDERS & ZERO-"FREE" RULE: MUST include the exact uppercase placeholder word "NAME" 1–2 times for the other girl, MUST end on the very last line with the exact lowercase placeholder word "link", and ABSOLUTELY NEVER write the word "free" or "FREE" ANYWHERE in this caption!';
-          actionSpec = `TARGET MODE (gg swap paid — STRICT ZERO-PLOT MODEL SHOUTOUT): 100% identical to gg swap free, EXCEPT STRICTLY FORBIDDEN WORD: NEVER write "free" or "FREE"! NEVER invent a story, roleplay, or plot! Write ONLY a short 2–3 line shoutout in 3rd-person ("she" / "her") using exact placeholder "NAME" describing her cute face, sweet/dirty vibe, sexy body, and fun DM chats + inviting him to ${subWord} to her page + final line "link". NEVER use "babe"/"baby", NEVER use violence words, NEVER use markdown asterisks!`;
+          actionSpec = isLifeMode
+            ? `TARGET MODE (gg swap paid — LIFE ZERO-PLOT MODEL SHOUTOUT): 100% identical to gg swap free LIFE mode, EXCEPT STRICTLY FORBIDDEN WORD: NEVER write "free" or "FREE"! Talk about HER in 3rd-person ("she"/"her") using exact placeholder "NAME" praising her cute vibe, bold aesthetics, and warm DM chats + inviting him to ${subWord} to her page + final line "link". NEVER use "babe"/"baby", NEVER use explicit sex words!`
+            : `TARGET MODE (gg swap paid — STRICT ZERO-PLOT MODEL SHOUTOUT): 100% identical to gg swap free, EXCEPT STRICTLY FORBIDDEN WORD: NEVER write "free" or "FREE"! NEVER invent a story, roleplay, or plot! Write ONLY a short 2–3 line shoutout in 3rd-person ("she" / "her") using exact placeholder "NAME" describing her cute face, sweet/dirty vibe, sexy body, and fun DM chats + inviting him to ${subWord} to her page + final line "link". NEVER use "babe"/"baby", NEVER use violence words, NEVER use markdown asterisks!`;
         } else {
           positionRule = "STRICT POSITION: ALWAYS place this CTA at the VERY END (last line) of the caption.";
           const bank = FANS_CREO_META_PHRASES[selectedMeta] || FANS_CREO_AUTO_CTA_PHRASES;
           const p1 = bank[metaVarCounter % bank.length];
           const p2 = bank[(metaVarCounter + 2) % bank.length];
-          actionSpec = `TARGET ACTION (ЗАКЛИК = ${selectedMeta.replace("-", " ")}): Create a fresh, catchy, non-cliché closing CTA (not too long!) inspired by phrasings like "${p1}" or "${p2}" — adapt and reshape the wording creatively so it connects directly to THIS caption's plot and MY body parts (ALWAYS use "my" / "me", NEVER "unlock that" or "taste that", and NEVER write "babe" or "baby"!).`;
+          actionSpec = isLifeMode
+            ? `TARGET ACTION (МЕТА БАЙТУ = ${selectedMeta.replace("-", " ")} — LIFE MODE): Create a fresh, warm, lightly flirty closing CTA inspired by "${p1}" or "${p2}" (e.g. "send me a tip if you think so too", "unlock my message to see the full set & my favorite look", "tip if you want to make all my wishes come true") — tied directly to THIS lifestyle topic using "my"/"me" (ZERO explicit sex words, ZERO "babe"/"baby", ZERO digits in prose!).`
+            : `TARGET ACTION (ЗАКЛИК = ${selectedMeta.replace("-", " ")}): Create a fresh, catchy, non-cliché closing CTA (not too long!) inspired by phrasings like "${p1}" or "${p2}" — adapt and reshape the wording creatively so it connects directly to THIS caption's plot and MY body parts (ALWAYS use "my" / "me", NEVER "unlock that" or "taste that", and NEVER write "babe" or "baby"!).`;
         }
       } else if (mode === "twitter") {
         positionRule = metaVarCounter % 4 === 0
@@ -5844,30 +6309,75 @@ Do NOT repeat any of these previous wordings: ${avoidList.map((v) => `"${v}"`).j
         if (selectedMeta === "rt") {
           const rtPool = ["rt", "retweet", "hit rt", "rt this"];
           const rtWord = rtPool[metaVarCounter % rtPool.length];
-          actionSpec = `TARGET ACTION (ЗАКЛИК = rt): Build a fresh, punchy, scene-connected call to retweet using "${rtWord}" (e.g. with reverse: "don't ${rtWord} if you don't want your wife to see my ass"), tied directly to MY body/scene.`;
+          actionSpec = isLifeMode
+            ? `TARGET ACTION (МЕТА БАЙТУ = rt — LIFE MODE): Build a fresh, catchy, lifestyle-connected call to retweet using "${rtWord}" (e.g. "${rtWord} if you love this look", "${rtWord} if you'd spend the afternoon with me") — ZERO explicit sex words!`
+            : `TARGET ACTION (ЗАКЛИК = rt): Build a fresh, punchy, scene-connected call to retweet using "${rtWord}" (e.g. with reverse: "don't ${rtWord} if you don't want your wife to see my ass"), tied directly to MY body/scene.`;
         } else if (selectedMeta === "comment") {
           const cPool = ["drop a comment", "tell me in comments", "comment below", "leave a comment"];
-          actionSpec = `TARGET ACTION (ЗАКЛИК = comment): Build a fresh, tempting scene-connected CTA around "${cPool[metaVarCounter % cPool.length]}", tied directly to MY body/scene (never "that").`;
+          actionSpec = isLifeMode
+            ? `TARGET ACTION (МЕТА БАЙТУ = comment — LIFE MODE): Build a fresh, friendly lifestyle CTA around "${cPool[metaVarCounter % cPool.length]}", tied directly to THIS topic (ZERO explicit sex words!).`
+            : `TARGET ACTION (ЗАКЛИК = comment): Build a fresh, tempting scene-connected CTA around "${cPool[metaVarCounter % cPool.length]}", tied directly to MY body/scene (never "that").`;
         } else if (selectedMeta === "reply") {
           const rPool = ["reply right now", "drop a reply", "tell me in replies", "reply if you'd do it"];
-          actionSpec = `TARGET ACTION (ЗАКЛИК = reply): Build a fresh, punchy scene-connected CTA around "${rPool[metaVarCounter % rPool.length]}", tied directly to MY body/scene.`;
+          actionSpec = isLifeMode
+            ? `TARGET ACTION (МЕТА БАЙТУ = reply — LIFE MODE): Build a fresh, playful lifestyle CTA around "${rPool[metaVarCounter % rPool.length]}", tied directly to THIS topic (ZERO explicit sex words!).`
+            : `TARGET ACTION (ЗАКЛИК = reply): Build a fresh, punchy scene-connected CTA around "${rPool[metaVarCounter % rPool.length]}", tied directly to MY body/scene.`;
         } else if (selectedMeta === "like") {
-          const lPool = ["like this", "tap like", "drop a like", "like if you want my pussy"];
-          actionSpec = `TARGET ACTION (ЗАКЛИК = like): Build a fresh, catchy scene-connected CTA around "${lPool[metaVarCounter % lPool.length]}", tied directly to MY body/scene.`;
+          const lPool = isLifeMode
+            ? ["like this", "tap like", "drop a like", "like if you love this vibe"]
+            : ["like this", "tap like", "drop a like", "like if you want my pussy"];
+          actionSpec = isLifeMode
+            ? `TARGET ACTION (МЕТА БАЙТУ = like — LIFE MODE): Build a fresh, catchy lifestyle CTA around "${lPool[metaVarCounter % lPool.length]}", tied directly to THIS look/topic (ZERO explicit sex words!).`
+            : `TARGET ACTION (ЗАКЛИК = like): Build a fresh, catchy scene-connected CTA around "${lPool[metaVarCounter % lPool.length]}", tied directly to MY body/scene.`;
         } else if (selectedMeta === "sub-premium-of") {
           const verb = metaVarCounter % 2 === 0 ? "join my VIP OF" : "subscribe to my premium OF";
-          actionSpec = `TARGET ACTION (ЗАКЛИК = subscribe to my premium OF): Build a fresh, tempting CTA inviting him to "${verb}" to see the full uncensored scene with ME.`;
+          actionSpec = isLifeMode
+            ? `TARGET ACTION (МЕТА БАЙТУ = subscribe to my premium OF — LIFE MODE): Build a fresh, lightly flirty lifestyle CTA inviting him to "${verb}" to see the full photoset and chat with ME (ZERO explicit sex words!).`
+            : `TARGET ACTION (ЗАКЛИК = subscribe to my premium OF): Build a fresh, tempting CTA inviting him to "${verb}" to see the full uncensored scene with ME.`;
         } else if (selectedMeta === "sub-free-of") {
           const verb = metaVarCounter % 2 === 0 ? "join my free OF" : "subscribe to my free OF";
-          actionSpec = `TARGET ACTION (ЗАКЛИК = subscribe to my free OF): Build a fresh, tempting CTA inviting him to "${verb}", tied directly to THIS scene and MY body.`;
+          actionSpec = isLifeMode
+            ? `TARGET ACTION (МЕТА БАЙТУ = subscribe to my free OF — LIFE MODE): Build a fresh, warm lifestyle CTA inviting him to "${verb}", tied directly to THIS look/vibe (ZERO explicit sex words!).`
+            : `TARGET ACTION (ЗАКЛИК = subscribe to my free OF): Build a fresh, tempting CTA inviting him to "${verb}", tied directly to THIS scene and MY body.`;
         } else if (selectedMeta === "sub-fansly") {
           const verb = metaVarCounter % 2 === 0 ? "join my Fansly" : "subscribe to my Fansly";
-          actionSpec = `TARGET ACTION (ЗАКЛИК = subscribe to my Fansly): Build a fresh, tempting CTA inviting him to "${verb}", tied directly to THIS scene and MY body.`;
+          actionSpec = isLifeMode
+            ? `TARGET ACTION (МЕТА БАЙТУ = subscribe to my Fansly — LIFE MODE): Build a fresh, warm lifestyle CTA inviting him to "${verb}", tied directly to THIS look/vibe (ZERO explicit sex words!).`
+            : `TARGET ACTION (ЗАКЛИК = subscribe to my Fansly): Build a fresh, tempting CTA inviting him to "${verb}", tied directly to THIS scene and MY body.`;
+        }
+      } else if (mode === "telegram") {
+        if (selectedMeta === "drop-reaction") {
+          positionRule = metaVarCounter % 4 === 0
+            ? "POSITION: Weave this reaction CTA smoothly into the MIDDLE of the post (or at the very end if it flows better)."
+            : "POSITION: Place this reaction CTA at the VERY END of the post (most common for Telegram).";
+          const reactVerbs = ["drop", "tap", "pick"];
+          const reactEmojis = ["🩷", "🥰", "😍", "🤭", "✨", "🫶🏻", "💋", "🍓", "🤍"];
+          const verb = reactVerbs[metaVarCounter % reactVerbs.length];
+          const rEmoji = reactEmojis[metaVarCounter % reactEmojis.length];
+          actionSpec = `TARGET ACTION (МЕТА БАЙТУ = drop reaction — TELEGRAM LIFE): Build a fresh, catchy Telegram post-reaction CTA (same mechanics as Twitter rt/reply) rotating "drop" / "tap" / "pick" with ONE clean fitting reaction emoji — e.g. "${verb} ${rEmoji} reaction on this post if you..." or "${verb} ${rEmoji} if you love this vibe..." (pick an actual fitting clean emoji like ${rEmoji}, NOT literal text "«emoji»"!). Tie the "if you..." condition directly to THIS topic (ZERO nudity or explicit sex words!).`;
+        } else if (selectedMeta === "swap-channel") {
+          positionRule = 'STRICT PLACEHOLDERS: MUST include exact uppercase placeholder "NAME" 1–2 times, refer to her Telegram "channel" (NOT "page"), include 2–4 clean emojis, and end with exact lowercase "link".';
+          actionSpec = 'TARGET MODE (swap channel — TELEGRAM LIFE ZERO-PLOT SHOUTOUT): 1:1 mechanics with gg swap, promoting ANOTHER girl\'s Telegram channel in 3rd-person ("she"/"her", placeholder "NAME") — cute aesthetics, fun personal DMs, behind-the-scenes photos, ZERO nudity/hardcore sex, ends with "link".';
+        } else if (selectedMeta === "dm-me") {
+          positionRule = 'STRICT ENDING: Place the personal DM invitation near the end and ALWAYS finish with the exact lowercase placeholder word "link" on the final line.';
+          actionSpec = 'TARGET ACTION (МЕТА БАЙТУ = dm me — TELEGRAM LIFE): Write a warm, personal, direct Telegram invitation asking him to DM/message you here directly (vibe inspiration — invent fresh wording: "so pls dm me, even just a hi would make me smile", "text me in my dms and tell me about your day", "wanna flirt with u on here too, send me a hi in dm") tied naturally to THIS topic, finishing with "link". ZERO nudity or explicit sex words!';
+        } else if (selectedMeta === "sub-free-of") {
+          const verb = metaVarCounter % 2 === 0 ? "join my free OF" : "subscribe to my free OF";
+          positionRule = 'STRICT ENDING: ALWAYS include the exact lowercase placeholder word "link" at the bottom (optionally followed by 1 super-short energetic line on aggressive tone).';
+          actionSpec = `TARGET ACTION (МЕТА БАЙТУ = subscribe to my free OF — TELEGRAM LIFE): Identical goal to Twitter's subscribe to free OF, interpreted in Telegram LIFE mode (ZERO nudity/hardcore sex!). Playfully tease the full look/photo proof/more behind-the-scenes waiting for him and invite him to "${verb}" via the link below, ending with "link".`;
+        } else if (selectedMeta === "sub-premium-of") {
+          const verb = metaVarCounter % 2 === 0 ? "join my VIP OF" : "subscribe to my premium OF";
+          positionRule = 'STRICT ENDING: ALWAYS include the exact lowercase placeholder word "link" at the bottom (optionally followed by 1 super-short energetic line on aggressive tone).';
+          actionSpec = `TARGET ACTION (МЕТА БАЙТУ = subscribe to my premium OF — TELEGRAM LIFE): Identical goal to Twitter's subscribe to premium OF, interpreted in Telegram LIFE mode (ZERO nudity/hardcore sex!). Playfully tease the full exclusive set/hotter mood waiting on your VIP page and invite him to "${verb}" via the link below, ending with "link".`;
+        } else if (selectedMeta === "sub-fansly") {
+          const verb = metaVarCounter % 2 === 0 ? "join my Fansly" : "subscribe to my Fansly";
+          positionRule = 'STRICT ENDING: ALWAYS include the exact lowercase placeholder word "link" at the bottom (optionally followed by 1 super-short energetic line on aggressive tone).';
+          actionSpec = `TARGET ACTION (МЕТА БАЙТУ = subscribe to my Fansly — TELEGRAM LIFE): Identical goal to Twitter's subscribe to Fansly, interpreted in Telegram LIFE mode (ZERO nudity/hardcore sex!). Playfully tease the full photoset/extra cozy exclusives waiting there and invite him to "${verb}" via the link below, ending with "link".`;
         }
       }
 
       if (!actionSpec) return "";
-      return `${actionSpec} STRONGLY RESHAPE phrasing & energy to match ТОН ЗАКЛИКА: ${toneDesc}. Keep the caption's plot and style, weaving ONE unified organic CTA (never stack two separate CTAs). ${positionRule}`;
+      return `${actionSpec} STRONGLY RESHAPE phrasing & energy to match ТОН БАЙТУ: ${toneDesc}. Keep the caption's plot and style, weaving ONE unified organic CTA (never stack two separate CTAs). ${positionRule}`;
     }
 
     /* ================= UPD 11.12 DEBCHIK: DEDICATED ZERO-PLOT PROMO BLUEPRINTS ================= */
@@ -5929,24 +6439,96 @@ Do NOT repeat any of these previous wordings: ${avoidList.map((v) => `"${v}"`).j
           structure: 'Line 1: short playful compliment/question about a cute sweet girl with dirty thoughts + 1 emoji.\nLine 2: 1 short contrast line about NAME looking shy/sweet on the outside while being super naughty inside.\nLine 3: warm inviting CTA ("{SUB_PAGE_CAP}") to get to know her better + 1 emoji.\nFinal line: standalone "link".',
           example: "Cute girl with dirty thoughts… what do you think she does after college? 📚\nNAME looks so shy and sweet, but her mind is somewhere else entirely\n{SUB_PAGE_CAP} if you want to get to know this shy one better 🤭\nlink"
         }
+      ],
+      "swap-channel": [
+        {
+          name: "Bestie gatekeep opener + what's waiting for you bullets + say hi: link",
+          structure: 'Line 1: warm conversational opener saying you\'re not gonna gatekeep NAME anymore — your bestie finally opened her personal Telegram channel/DMs and is super sweet to text with, sharing cute photos & bold aesthetics + 1 clean emoji.\nLine 2: "what\'s waiting for you:"\nLines 3–5: 3 concise lifestyle/flirty channel perks (fast personal replies, private cute aesthetic photos, exclusive playful tiktoks/vids) with 1–2 clean emojis across the list (NEVER 0 emojis!).\nFinal line: "say hi: link" (or "join her channel: link").',
+          example: "not gonna gatekeep NAME anymore 🤭 my bestie finally opened her personal telegram channel and she's actually super sweet to text with, full of cute photos and bold aesthetics\nwhat's waiting for you:\n💌 fast replies in personal messages\n✨ private photos you won't see anywhere else hehe\n🎬 cute behind-the-scenes clips only for her channel\nsay hi: link"
+        },
+        {
+          name: "Cute NAME channel header + warm charm & aesthetics + JOIN HER CHANNEL + link",
+          structure: 'Line 1: ultra-short header praising NAME (e.g. "Cute NAME 💛" or "Sweet NAME 🩷").\nLine 2: 1 lively sentence starting with 1 clean emoji praising NAME\'s cute smile, bold aesthetics, cozy updates, and how fun she is to chat with on her Telegram channel + 1 clean emoji.\nLine 3: short punchy CTA line ("{SUB_CHANNEL_UPPER}").\nFinal line: standalone "link".',
+          example: "Cute NAME 💛\n✨ You can check out her cozy daily aesthetics, favorite outfits, and super sweet vibe right in her telegram channel 💌 she's honestly the best to text with hehe\n{SUB_CHANNEL_UPPER}\nlink"
+        },
+        {
+          name: "Sweet aesthetic vibe hook + NAME contrast + warm channel invite + link",
+          structure: 'Line 1: short playful hook about a super cute girl with bold aesthetics and cozy energy + 1 clean emoji.\nLine 2: 1 short line praising NAME\'s charming personality, exclusive photos, and warm replies in her Telegram channel.\nLine 3: inviting CTA ("{SUB_CHANNEL_CAP}") + 1 clean emoji.\nFinal line: standalone "link".',
+          example: "Sweetest girl with the boldest aesthetics on telegram ✨\nNAME looks super shy at first, but her channel is packed with cute daily photos and fun late-night chats\n{SUB_CHANNEL_CAP} if you want to get to know her better 🤭\nlink"
+        }
+      ],
+      "life-free-to-paid-short": [
+        {
+          name: "Secret 1-line lifestyle whisper + arrow link",
+          structure: '1 single crisp lifestyle line starting with 1 clean emoji introducing {MY_PREM} and ONE clean benefit (exclusive photosets, favorite outfits, behind-the-scenes, cozy DMs) + "→ link" at the end.',
+          example: "👀 heeey secretly, I have {MY_OWN_PREM} with my favorite exclusive photosets and cozy daily vibes → link"
+        },
+        {
+          name: "Desire conditional lifestyle + blank line + link",
+          structure: '1 concise inviting lifestyle line starting with 1 clean emoji ("If you want to see/get [fresh outfit/aesthetic tease], head over to {MY_PREM} [2 clean emojis]") followed by a blank line and standalone "link".',
+          example: "👇 If you want to see the full photoshoot and all my favorite outfits, head over to {MY_PREM} ✨🩷\n\nlink"
+        },
+        {
+          name: "2-line lifestyle hook + inline You can see there: link",
+          structure: 'Line 1: ultra-short lifestyle personal hook (4–7 words + 1 clean emoji, NO plot/story!).\nLine 2: direct invite ("{SUB_MY_PREM_CAP}") + fresh clean benefit + 1 clean emoji + "You can see there: link".',
+          example: "You know how much I love cozy photoshoots.. 📸\n{SUB_MY_PREM_CAP} and see my favorite looks up close! ✨ You can see there: link"
+        }
+      ],
+      "life-free-to-paid-long": [
+        {
+          name: "Lifestyle intro + You can get there: + 3 clean emoji bullets + link",
+          structure: 'Line 1: short catchy lifestyle intro about {MY_PREM}.\nLine 2: "You can get there:"\nLines 3–5: 3 short clean benefit bullets each starting with 1 clean emoji (exclusive aesthetic photosets, behind-the-scenes clips, cozy personal DMs).\nFinal line: standalone "link".',
+          example: "I have {MY_OWN_PREM} with my favorite aesthetic sets and cozy everyday vibes\nYou can get there:\n📸 Access to hundreds of exclusive photos and clips.\n🎀 Sweet surprises, new outfits, and special behind-the-scenes.\n💌 Fun personal chats whenever you want to say hi hehe\nlink"
+        },
+        {
+          name: "Gift/special lifestyle opener + YOU WILL GET THERE: + 3 clean bullets + CTA + link",
+          structure: 'Lines 1–2: playful short gift opener + {MY_PREM} + 1 clean emoji.\nLine 3: "YOU WILL GET THERE:"\nLines 4–6: 3 concise clean perk bullets each starting with 1 clean emoji.\nLine 7: punchy short CTA line ("⬇️ {SUB_UPPER}, SWEETIE 🎀").\nFinal line: standalone "link".',
+          example: "oops little treats just for you\n{MY_PREM_CAP} ⭐️\nYOU WILL GET THERE:\n📸 SPECIAL PICS: send me a secret message in DM and get my favorite exclusive set!\n✨ Full access to my cozy lifestyle looks and playful behind-the-scenes.\n🌸 Warm daily chats where we can talk about anything… 🫠\n⬇️ {SUB_UPPER}, SWEETIE 🎀\nlink"
+        }
+      ],
+      "life-gg-swap": [
+        {
+          name: "Cute NAME lifestyle header + aesthetic charm + CTA + link",
+          structure: 'Line 1: ultra-short header praising NAME (e.g., "Cute NAME 💛").\nLine 2: 1 lively sentence starting with 1 clean emoji praising NAME\'s cute smile, bold aesthetics, and warm DM energy + 1 clean emoji.\nLine 3: short punchy CTA line ("{SUB_PAGE_UPPER}").\nFinal line: standalone "link".',
+          example: "Cute NAME 💛\n✨ You can check out her prettiest looks, cozy daily vibes, and sweet energy in DM 💌 she's honestly so fun to chat with hehe\n{SUB_PAGE_UPPER}\nlink"
+        },
+        {
+          name: "Sweet aesthetic girl + NAME contrast + warm CTA + link",
+          structure: 'Line 1: short playful compliment about a cute sweet girl with bold aesthetics + 1 clean emoji.\nLine 2: 1 short line about NAME looking shy and adorable with the best outfits and fun DM vibes.\nLine 3: warm inviting CTA ("{SUB_PAGE_CAP}") + 1 clean emoji.\nFinal line: standalone "link".',
+          example: "Sweetest girl with the cutest aesthetic vibes ✨\nNAME looks so shy and innocent, yet her photoshoots and cozy chats are impossible to ignore\n{SUB_PAGE_CAP} if you want to get to know her better 🤭\nlink"
+        }
       ]
     };
 
-    function buildPromoSystemPrompt(selectedMeta) {
-      const isGgSwap = selectedMeta === "gg-swap-free" || selectedMeta === "gg-swap-paid";
+    function buildPromoSystemPrompt(selectedMeta, isLifeMode = false) {
+      const isSwapChannel = selectedMeta === "swap-channel";
+      const isGgSwap = selectedMeta === "gg-swap-free" || selectedMeta === "gg-swap-paid" || isSwapChannel;
       const isPaidSwap = selectedMeta === "gg-swap-paid";
       const isLong = selectedMeta === "free-to-paid-long";
+      const effectiveLife = isLifeMode || isSwapChannel;
 
       const commonRules = `STRICT COMPLIANCE & OUTPUT RULES:
 - Output ONLY the final promo text — NO intro, NO commentary, NO quotes around the text, NO Markdown asterisks (**text** or *text*), NO em-dashes (—).
 - CRITICAL ZERO-PLOT RULE: NEVER invent a fictional story, roleplay scene, POV scenario, dialogue, or multi-event plot! Do NOT invent neighbors, bosses, cars, showers, step-family, or dramatic stories!
 - Use simple, lively, natural everyday American English. NEVER put a comma before "or". NEVER put dots directly before or after an emoji.
-- Fans Creo safety: ALWAYS spell "fck"/"fcking" (never "fuck"/"fucking"), ZERO violence/force words, ZERO "babe"/"baby", ZERO "stalker"/"stalking"/"spying", ZERO age numbers or age labels (no 18/19/20/21/teen), ZERO animals, ZERO banned emojis (😈🍌🔥🦇🐱🐈🐾🕷🕊🦢🐇). Spell numbers in prose out as English words.
+${effectiveLife
+  ? '- STRICT LIFE MODE (ZERO NUDITY / ZERO EXPLICIT SEX): NEVER use hardcore sex or anatomical nudity words (NO fck/fuck, pussy, cock, dick, boobs, tits, ass, cum, horny, naked, nude)! Keep it bright, aesthetic, cute, and lightly playful.'
+  : '- Fans Creo safety: ALWAYS spell "fck"/"fcking" (never "fuck"/"fucking"), ZERO violence/force words, ZERO "babe"/"baby", ZERO "stalker"/"stalking"/"spying", ZERO age numbers or age labels (no 18/19/20/21/teen), ZERO animals, ZERO banned emojis (😈🍌🔥🦇🐱🐈🐾🕷🕊🦢🐇). Spell numbers in prose out as English words.'}
+${!isSwapChannel ? '- Fans Creo compliance: ZERO "babe"/"baby", ZERO violence words, ZERO digits in prose, ZERO age numbers, ZERO animals, ZERO banned emojis (😈🍌🔥🦇🐱🐈🐾🕷🕊🦢🐇).' : '- Telegram compliance: ZERO age numbers, ZERO animals, ZERO banned emojis (😈🍌🔥🦇🐱🐈🐾🕷🕊🦢🐇). ALWAYS include 2 to 4 clean lively emojis!'}
 - ALWAYS end with the exact lowercase placeholder word "link" (NEVER replace "link" with a URL!).`;
+
+      if (isSwapChannel) {
+        return `You write short, warm, lively Telegram channel shoutout promos ("swap channel") promoting ANOTHER female creator's Telegram channel.
+Your ONLY job is to closely mirror the EXACT structure, brevity, and rhythm of the given blueprint while inventing fresh compliments describing another girl (NAME) — her cute photos, bold aesthetics, sweet vibe, and fun personal Telegram DMs!
+
+${commonRules}
+- STRICT 3RD-PERSON + "NAME" PLACEHOLDER + "CHANNEL": Talk about the other girl ONLY in 3rd-person ("she" / "her"), ALWAYS insert the exact uppercase placeholder "NAME" 1–2 times (NEVER invent a real girl's name instead of NAME!), and ALWAYS invite him to join her Telegram **channel** (NOT "page"!).
+- Rotate action verbs naturally between: subscribe / join / follow / say hi.`;
+      }
 
       if (isGgSwap) {
         return `You write short, lively OnlyFans/Fansly shoutout promos ("gg swap") promoting ANOTHER female model's page.
-Your ONLY job is to closely mirror the EXACT structure, brevity, and rhythm of the given blueprint while inventing fresh, lively compliments describing another girl (NAME) — how cute, sweet, charming, fun to chat with in DMs, and irresistibly sexy her face/body/vibe is!
+Your ONLY job is to closely mirror the EXACT structure, brevity, and rhythm of the given blueprint while inventing fresh, lively compliments describing another girl (NAME) — ${effectiveLife ? "her cute smile, bold aesthetics, cozy photosets, and how warm & fun she is to chat with in DMs!" : "how cute, sweet, charming, fun to chat with in DMs, and irresistibly sexy her face/body/vibe is!"}
 
 ${commonRules}
 - STRICT 3RD-PERSON + "NAME" PLACEHOLDER: Talk about the other girl ONLY in 3rd-person ("she" / "her") and ALWAYS insert the exact uppercase placeholder "NAME" 1–2 times (NEVER invent a real girl's name like Chloe, Mia, or Emily instead of NAME!).
@@ -5958,7 +6540,7 @@ ${isPaidSwap
 
       if (isLong) {
         return `You write structured OnlyFans/Fansly free-to-paid promotional perk posts inviting fans from a model's free page to her paid/main page.
-Your ONLY job is to closely mirror the EXACT structured bullet-list format and rhythm of the given blueprint while generating fresh, tempting motivational perks & reasons to subscribe (hundreds of private hot pics & videos, exclusive lingerie sets, close personal DM chats, spicy secrets, sweet offers/bonuses for true favorites) — ZERO fictional stories or roleplay plots!
+Your ONLY job is to closely mirror the EXACT structured bullet-list format and rhythm of the given blueprint while generating fresh, tempting motivational perks & reasons to subscribe (${effectiveLife ? "exclusive aesthetic photosets, favorite outfits, cozy behind-the-scenes clips, close personal DM chats, sweet treats" : "hundreds of private hot pics & videos, exclusive lingerie sets, close personal DM chats, spicy secrets, sweet offers/bonuses for true favorites"}) — ZERO fictional stories or roleplay plots!
 
 ${commonRules}
 - STRICT 1ST-PERSON: Speak as the model ("I" / "my" / "me"), NEVER "unlock that".
@@ -5968,7 +6550,7 @@ ${commonRules}
       }
 
       return `You write ultra-short, catchy OnlyFans/Fansly free-to-paid promo hooks inviting fans from a model's free page to her paid/main page.
-Your ONLY job is to closely mirror the EXACT 1–2 line structure and rhythm of the given blueprint while generating a fresh, tempting motivational thesis or catchy invitation to subscribe (exclusive hotter pics & videos, full lingerie sets, spicy secrets, hot & horny DM vibes, deeper closeness for true favorites) — ZERO fictional stories or roleplay plots!
+Your ONLY job is to closely mirror the EXACT 1–2 line structure and rhythm of the given blueprint while generating a fresh, tempting motivational thesis or catchy invitation to subscribe (${effectiveLife ? "exclusive aesthetic photosets, cozy looks, behind-the-scenes clips, warm DM chats, closer connection" : "exclusive hotter pics & videos, full lingerie sets, spicy secrets, hot & horny DM vibes, deeper closeness for true favorites"}) — ZERO fictional stories or roleplay plots!
 
 ${commonRules}
 - STRICT 1ST-PERSON: Speak as the model ("I" / "my" / "me"), NEVER "unlock that".
@@ -5977,11 +6559,13 @@ ${commonRules}
   - Rotate subscription verbs naturally from: subscribe / join / follow.`;
     }
 
-    function buildPromoUserPrompt({ selectedMeta, prompt, isRemix, isLonger, selectedCta, slangMode, allLowercase, isReplay, previousText, heartPlan = null }) {
+    function buildPromoUserPrompt({ selectedMeta, prompt, isRemix, isLonger, selectedCta, slangMode, allLowercase, isReplay, previousText, heartPlan = null, isLifeMode = false }) {
       const idx = promoBlueprintCounter++;
-      const isGgSwap = selectedMeta === "gg-swap-free" || selectedMeta === "gg-swap-paid";
+      const isSwapChannel = selectedMeta === "swap-channel";
+      const isGgSwap = selectedMeta === "gg-swap-free" || selectedMeta === "gg-swap-paid" || isSwapChannel;
       const isPaidSwap = selectedMeta === "gg-swap-paid";
       const isLong = selectedMeta === "free-to-paid-long";
+      const effectiveLife = isLifeMode || isSwapChannel;
 
       const prem = PREMIUM_SYNONYMS[idx % PREMIUM_SYNONYMS.length];
       const premAlt = PREMIUM_SYNONYMS[(idx + 3) % PREMIUM_SYNONYMS.length];
@@ -5990,7 +6574,10 @@ ${commonRules}
       const subUpper = sub.toUpperCase();
 
       const paidPageLabels = ["her page", "her main page", "her exclusive page", "her VIP page"];
-      const pageLabel = isPaidSwap ? paidPageLabels[idx % paidPageLabels.length] : "her FREE page";
+      const channelLabels = ["her telegram channel", "her personal channel", "her channel"];
+      const pageLabel = isSwapChannel
+        ? channelLabels[idx % channelLabels.length]
+        : (isPaidSwap ? paidPageLabels[idx % paidPageLabels.length] : "her FREE page");
       const pageLabelUpper = pageLabel.toUpperCase();
       const premPhrase = /^my\b/i.test(prem) ? prem : `my ${prem}`;
       const premPhraseCap = premPhrase.charAt(0).toUpperCase() + premPhrase.slice(1);
@@ -6000,8 +6587,16 @@ ${commonRules}
       const subPage = sub === "subscribe" ? `subscribe to ${pageLabel}` : `${sub} ${pageLabel}`;
       const subPageCap = subPage.charAt(0).toUpperCase() + subPage.slice(1);
       const subPageUpper = subPage.toUpperCase();
+      const channelLabel = channelLabels[idx % channelLabels.length];
+      const subChannel = sub === "subscribe" ? `subscribe to ${channelLabel}` : `${sub} ${channelLabel}`;
+      const subChannelCap = subChannel.charAt(0).toUpperCase() + subChannel.slice(1);
+      const subChannelUpper = subChannel.toUpperCase();
 
-      const bank = isGgSwap ? PROMO_BLUEPRINTS["gg-swap"] : PROMO_BLUEPRINTS[selectedMeta];
+      const bank = isSwapChannel
+        ? PROMO_BLUEPRINTS["swap-channel"]
+        : (isGgSwap
+          ? (effectiveLife ? PROMO_BLUEPRINTS["life-gg-swap"] : PROMO_BLUEPRINTS["gg-swap"])
+          : (effectiveLife ? (PROMO_BLUEPRINTS[`life-${selectedMeta}`] || PROMO_BLUEPRINTS[selectedMeta]) : PROMO_BLUEPRINTS[selectedMeta]));
       const bp = bank[idx % bank.length];
       const fillTokens = (str) => str
         .replace(/\{MY_OWN_PREM\}/g, premOwnPhrase)
@@ -6015,14 +6610,18 @@ ${commonRules}
         .replace(/\{PAGE_LABEL\}/g, pageLabel)
         .replace(/\{PAGE_LABEL_UPPER\}/g, pageLabelUpper)
         .replace(/\{SUB_PAGE_CAP\}/g, subPageCap)
-        .replace(/\{SUB_PAGE_UPPER\}/g, subPageUpper);
+        .replace(/\{SUB_PAGE_UPPER\}/g, subPageUpper)
+        .replace(/\{SUB_CHANNEL_CAP\}/g, subChannelCap)
+        .replace(/\{SUB_CHANNEL_UPPER\}/g, subChannelUpper);
 
       const notes = [
         `BLUEPRINT TO MIRROR EXACTLY (${bp.name}):\nStructure: ${fillTokens(bp.structure)}\nReference example (mirror THIS EXACT structure, line count, and vibe, but invent FRESH wording & motivational angle — do NOT copy word-for-word!):\n"""\n${fillTokens(bp.example)}\n"""`,
         "STRICT ZERO-STORY CHECK: Do NOT invent any fictional scene, storyline, roleplay, or plot! Keep it purely promotional just like the reference example above."
       ];
 
-      if (isGgSwap) {
+      if (isSwapChannel) {
+        notes.push(`Use exact uppercase placeholder "NAME" (1–2 times) + 3rd-person "she"/"her" + invite him to her Telegram CHANNEL (NOT "page"!) using "${sub}" / "join" / "say hi" + ALWAYS include 2 to 4 clean lively emojis + end with lowercase "link". ZERO nudity or hardcore sex words!`);
+      } else if (isGgSwap) {
         notes.push(`Use exact uppercase placeholder "NAME" (1–2 times) + 3rd-person "she"/"her" + action verb "${sub}" (or synonym from subscribe/join/follow) + end on the last line with "link".`);
         if (isPaidSwap) {
           notes.push('STRICTLY FORBIDDEN WORD: NEVER write "free" or "FREE" anywhere in this promo!');
@@ -6034,8 +6633,8 @@ ${commonRules}
       }
 
       if (isLonger) {
-        notes.push(isLong
-          ? "LENGTH = LONGER: Add literally 1 extra short emoji-prefixed benefit bullet (3–4 bullets total) — still ZERO story/plot!"
+        notes.push((isLong || isSwapChannel)
+          ? "LENGTH = LONGER: Add literally 1 extra short emoji-prefixed benefit bullet/line — still ZERO story/plot!"
           : "LENGTH = LONGER: Add literally 1 extra short motivational/compliment line — still concise and ZERO story/plot!");
       } else {
         notes.push("LENGTH = STANDARD: Match the EXACT short line count of the reference example above (do NOT bloat or add extra paragraphs!).");
@@ -6063,12 +6662,16 @@ ${commonRules}
         notes.push("REMIX MODE: Rewrite and tighten the user's promo text below to fit the EXACT blueprint structure above (strip any extra plot/story, enforce exact placeholders and rules).");
       } else if (prompt) {
         notes.push(isGgSwap
-          ? `OPTIONAL TRAIT KEYWORDS PROVIDED: Weave the user's keywords naturally as a quick look/personality detail about NAME (e.g., hair/body/vibe) — DO NOT turn it into a story or roleplay!`
-          : `OPTIONAL KEYWORDS PROVIDED: Weave the user's keywords lightly as a 1-phrase motivational hook or perk (like "yoga" or "lingerie" in the examples) — DO NOT turn it into a story or roleplay!`);
+          ? `OPTIONAL TRAIT KEYWORDS PROVIDED: Weave the user's keywords naturally as a quick look/personality detail about NAME (e.g., hair/style/vibe) — DO NOT turn it into a story or roleplay!`
+          : `OPTIONAL KEYWORDS PROVIDED: Weave the user's keywords lightly as a 1-phrase motivational hook or perk (like "yoga" or "outfits" in the examples) — DO NOT turn it into a story or roleplay!`);
       } else {
         notes.push(isGgSwap
-          ? "NO KEYWORDS PROVIDED: Pick fresh appealing traits for NAME (cute face, sweet smile, natural curves, shy-but-dirty vibe, fun DM chats)."
-          : "NO KEYWORDS PROVIDED: Pick fresh enticing benefits/motivations (exclusive hotter pics & videos, full lingerie sets, private DM chats, sweet gifts/offers, closer connection for true lovers).");
+          ? (effectiveLife
+            ? "NO KEYWORDS PROVIDED: Pick fresh appealing clean traits for NAME (cute smile, bold aesthetics, cozy photos, fun personal DM chats)."
+            : "NO KEYWORDS PROVIDED: Pick fresh appealing traits for NAME (cute face, sweet smile, natural curves, shy-but-dirty vibe, fun DM chats).")
+          : (effectiveLife
+            ? "NO KEYWORDS PROVIDED: Pick fresh enticing clean benefits/motivations (exclusive aesthetic photosets, favorite outfits, cozy behind-the-scenes clips, warm personal DM chats)."
+            : "NO KEYWORDS PROVIDED: Pick fresh enticing benefits/motivations (exclusive hotter pics & videos, full lingerie sets, private DM chats, sweet gifts/offers, closer connection for true lovers)."));
       }
 
       if (heartPlan) {
@@ -6090,14 +6693,16 @@ ${commonRules}
       const isRemix = activeTopMode === "remix";
       const selectedMeta = mode === "reddit" ? "off" : (metaSelect.value || "off");
       const prompt = promptInput.value.trim();
-      const isPromoMeta = mode === "fans-creo" && NO_TOPIC_OK_METAS.has(selectedMeta);
+      const isPromoMeta = (mode === "fans-creo" && NO_TOPIC_OK_METAS.has(selectedMeta)) || (mode === "telegram" && selectedMeta === "swap-channel");
       const allowEmptyTopic = isPromoMeta && !isRemix;
       if ((!prompt && !allowEmptyTopic) || isGenerating) return;
 
       const st = getCurrentState();
+      const isLifeMode = isEffectiveLifeMode(mode, st);
       const isReplay = st.hasGenerated && st.lastPrompt === prompt;
       const selectedFormat = formatSelect.value;
-      const archetypeProfile = ARCHETYPE_FORMAT_PROFILES[selectedFormat] || null;
+      const activeArchetypeMap = isLifeMode ? LIFE_ARCHETYPE_PROFILES : ARCHETYPE_FORMAT_PROFILES;
+      const archetypeProfile = activeArchetypeMap[selectedFormat] || null;
       const isArchetypeFormat = Boolean(archetypeProfile);
       const selectedLength = lengthSelect.value || "shorter";
       const selectedBait = baitSelect.value || "auto";
@@ -6105,9 +6710,9 @@ ${commonRules}
       const isLonger = selectedLength === "longer";
       const isAggressiveTone = selectedCta === "aggressive";
       const isDayWithMe = selectedFormat === "day-with-me";
-      const isGgSwapMeta = selectedMeta === "gg-swap-free" || selectedMeta === "gg-swap-paid";
+      const isGgSwapMeta = selectedMeta === "gg-swap-free" || selectedMeta === "gg-swap-paid" || selectedMeta === "swap-channel";
       const isFreeToPaidLong = selectedMeta === "free-to-paid-long";
-      const monoTokens = getMonoTokensForMeta(selectedMeta);
+      const monoTokens = getMonoTokensForMeta(selectedMeta, mode);
       const forceFormatLowercase = Boolean(archetypeProfile && archetypeProfile.forceLowercase);
 
       isGenerating = true;
@@ -6122,16 +6727,16 @@ ${commonRules}
       let userMessage = "";
       let useEmotionBurst = false;
       let useLeadingEmoji = false;
-      const promptAsksMaleAnatomy = PROMPT_EXPLICIT_MALE_ANATOMY_RE.test(prompt);
-      const allowMaleAnatomyWords = isPromoMeta || promptAsksMaleAnatomy || MALE_ANATOMY_CYCLE[maleAnatomyIdx++ % MALE_ANATOMY_CYCLE.length];
+      const promptAsksMaleAnatomy = !isLifeMode && PROMPT_EXPLICIT_MALE_ANATOMY_RE.test(prompt);
+      const allowMaleAnatomyWords = isLifeMode ? false : (isPromoMeta || promptAsksMaleAnatomy || MALE_ANATOMY_CYCLE[maleAnatomyIdx++ % MALE_ANATOMY_CYCLE.length]);
       let fallbackEmojiPool = [];
       let maxEmojiCap = 3;
       let reqMaxTokens = isLonger ? 460 : 380;
       let reqTemp = 0.78;
 
       if (isPromoMeta) {
-        /* Dedicated zero-plot promo pipeline (UPD 11.12 DEBCHIK): mirrors user's exact promo blueprints without story bloat */
-        systemPrompt = buildPromoSystemPrompt(selectedMeta);
+        /* Dedicated zero-plot promo pipeline (UPD 11.12 DEBCHIK + UPD 23.12 swap-channel & LIFE support) */
+        systemPrompt = buildPromoSystemPrompt(selectedMeta, isLifeMode);
         userMessage = buildPromoUserPrompt({
           selectedMeta,
           prompt,
@@ -6142,31 +6747,34 @@ ${commonRules}
           allLowercase: allLowercase || forceFormatLowercase,
           isReplay,
           previousText: isReplay && st.history.length > 0 ? st.history[0].text : "",
-          heartPlan
+          heartPlan,
+          isLifeMode
         });
-        fallbackEmojiPool = PROMO_FALLBACK_EMOJIS;
+        fallbackEmojiPool = isLifeMode ? LIFE_DEFAULT_EMOJIS : PROMO_FALLBACK_EMOJIS;
         maxEmojiCap = isFreeToPaidLong ? 7 : 4;
-        reqMaxTokens = isFreeToPaidLong ? (isLonger ? 400 : 340) : (isGgSwapMeta ? (isLonger ? 260 : 210) : (isLonger ? 230 : 180));
+        reqMaxTokens = isFreeToPaidLong ? (isLonger ? 400 : 340) : (isGgSwapMeta ? (isLonger ? 280 : 230) : (isLonger ? 230 : 180));
         reqTemp = 0.72;
       } else {
       /* 15-20% (~18.75%, every 4-5 texts) line-ending ".." or occasionally "…" */
       const trailingDots = mode !== "reddit" ? TRAILING_DOTS_CYCLE[trailingDotsIdx++ % TRAILING_DOTS_CYCLE.length] : null;
       /* 20% (every 5th text) natural conversational emotion/reaction, regardless of slang mode */
       useEmotionBurst = genCounter % 5 === 3;
-      /* Every 3rd text on Fans Creo / Twitter: multi-emoji sex story combo */
-      const useSexEmojiCombo = (mode === "fans-creo" || mode === "twitter") && (genCounter % 3 === 0);
-      /* Exact 3/10 (30%) on Fans Creo / Twitter: place 1 emoji at the START of a line/paragraph */
-      useLeadingEmoji = (mode === "fans-creo" || mode === "twitter") && LEADING_EMOJI_CYCLE[leadingEmojiIdx++ % LEADING_EMOJI_CYCLE.length];
+      /* Every 3rd text on Fans Creo / Twitter (НЮД mode ONLY): multi-emoji sex story combo */
+      const useSexEmojiCombo = !isLifeMode && (mode === "fans-creo" || mode === "twitter") && (genCounter % 3 === 0);
+      /* Exact 3/10 (30%) on Fans Creo / Twitter / Telegram: place 1 emoji at the START of a line/paragraph */
+      useLeadingEmoji = (mode === "fans-creo" || mode === "twitter" || mode === "telegram") && LEADING_EMOJI_CYCLE[leadingEmojiIdx++ % LEADING_EMOJI_CYCLE.length];
       const hasExplicitActionCta = Boolean(selectedMeta && selectedMeta !== "off");
       const hasActiveCta = hasExplicitActionCta || (selectedCta && selectedCta !== "off");
 
       const extra = [
-        "Write ONLY 1 single human, lively, natural everyday-English title — NEVER use weird/niche/foreign words or literary idioms ('on the line', 'cave to'), and never repeat the same body word in every line.",
+        "Write ONLY 1 single human, lively, natural everyday-English title — NEVER use weird/niche/foreign words or literary idioms ('on the line', 'cave to'), and never repeat the same word in every line.",
         slangMode === "slang"
           ? 'STRICT SLANG MODE = ON (100% SLANG — NEVER MIX): Write the ENTIRE caption in casual American texting slang & abbreviations consistently throughout (use "u", "ur", "u\'d", "rn", "fr", "ngl", "tbh", "wanna", "gonna", "ofc"). NEVER mix formal "you"/"your"/"you\'d" with "u"/"ur" inside this title!'
           : `STRICT SLANG MODE = OFF (100% ZERO TEXTING ABBREVIATIONS — NEVER MIX): Write the ENTIRE caption in clean, natural, full everyday English words ("you", "your", "you'd", "right now", "want to", "going to", "please") — STRICTLY FORBIDDEN abbreviations: "u", "ur", "u'd", "u're", "rn", "fr", "ngl", "tbh", "af", "wyd", "wanna", "gonna", "bcs", "ofc", "pls", "nah", "lowkey"!${useEmotionBurst ? " (ONLY allowed exception: the 1 natural vocal emotion expression requested below!)" : ""}`,
-        'STRICT "MY / ME" OWNERSHIP: Every action and CTA is directly with ME (the model) — NEVER write "unlock that", "taste that", "lick that", "fck/fuck that", "that pussy", "that ass"! Always say "my" / "me" / "all of me".',
-        'STRICT ENGLISH PUNCTUATION & PLAIN TEXT: NEVER put a comma before "or" (write "my pussy or my mouth?" — NEVER "my pussy, or my mouth?"). NEVER wrap any word or line in asterisks (**text** or *text*)!',
+        isLifeMode
+          ? 'STRICT "MY / ME" OWNERSHIP & ZERO HARDCORE SEX: Speak warmly as the model ("I"/"my"/"me") — NEVER write "unlock that"/"enjoy that" and ABSOLUTELY NEVER use explicit sex or nudity words (NO fck/fuck, pussy, cock, dick, boobs, tits, ass, cum, horny, naked)!'
+          : 'STRICT "MY / ME" OWNERSHIP: Every action and CTA is directly with ME (the model) — NEVER write "unlock that", "taste that", "lick that", "fck/fuck that", "that pussy", "that ass"! Always say "my" / "me" / "all of me".',
+        'STRICT ENGLISH PUNCTUATION & PLAIN TEXT: NEVER put a comma before "or" (write "this or that?" — NEVER "this, or that?"). NEVER wrap any word or line in asterisks (**text** or *text*)!',
         "STRICT ZERO AGE MENTIONS: NEVER write ANY age, age number, or age label anywhere in the title (NO 18, 19, 20, 21, 18yo, 20yo, years old, year-old, teen, barely legal, underage, etc.).",
         selectedFormat === "dominant"
           ? "STRICT: ZERO animal mentions or comparisons. Dominant 'Mommy' persona is allowed; any other family role must use 'step-'. NEVER put dots/periods directly before or after ANY emoji."
@@ -6174,22 +6782,28 @@ ${commonRules}
       ];
 
       if (isRemix) {
-        extra.push("REMIX MODE: Preserve the user's original core plot, style, and vibe while making the wording livelier and sharper for this platform, strictly applying all selected format, length, bait, CTA goal, and CTA tone settings below. Remove any age mention, replace any 'unlock/taste THAT' with 'MY/ME', and on Fans Creo remove any 'babe'/'baby'/'stalker'/'stalking'/'spying'.");
+        extra.push(isLifeMode
+          ? "REMIX MODE (LIFE): Preserve the user's original core lifestyle vibe while making the wording livelier and cleaner — strip any explicit sex/nudity words (replace with light lifestyle/figure/mood wording), strictly applying all selected format, length, hook, CTA goal, and tone settings below. Remove any age mention and on Fans Creo remove any 'babe'/'baby'/'stalker'/'stalking'/'spying'."
+          : "REMIX MODE: Preserve the user's original core plot, style, and vibe while making the wording livelier and sharper for this platform, strictly applying all selected format, length, bait, CTA goal, and CTA tone settings below. Remove any age mention, replace any 'unlock/taste THAT' with 'MY/ME', and on Fans Creo remove any 'babe'/'baby'/'stalker'/'stalking'/'spying'.");
+      } else if (isLifeMode) {
+        extra.push("LIFE MODE TOPIC -> CLEAN LIFESTYLE / LIGHT-TEASE CAPTION: Build the caption directly and authentically around the user's prompt (even if 1–2 words in Russian/Ukrainian/English — ALWAYS output in English!). Focus on the actual vibe, place, food, outfit, selfie, sunlight, mood, or moment with warm feminine charm and ONLY optional light playful teasing (e.g. 'hotter mood', 'super sexy look', 'my figure', 'my forms') — STRICTLY ZERO explicit sex or nudity words!");
       } else {
         extra.push(`ONE-WORD / TOPIC -> DIRTY ADULT MINI-STORY: Turn the input (even if 1 word in Russian/Ukrainian/English) into a vivid, creative, dirty adult fantasy between an adult female model and a male fan — ALWAYS weave the word's vibe/props together with explicit sexual action & sexy body parts (sex, fck/fuck, my pussy, my boobs/boobies, my ass, my mouth, ${allowMaleAnatomyWords ? "your cock/dick, " : "your hands, your tongue, "}cum, wet). If input mentions school/школа, frame it as an adult college/uni class or dorm WITHOUT writing any age number.`);
       }
 
-      if (!allowMaleAnatomyWords) {
+      if (!isLifeMode && !allowMaleAnatomyWords) {
         extra.push('LIGHTER MALE PHRASING (60% MODE — NO "COCK"/"DICK"): Keep the caption hot and explicit about MY body (my wet pussy, my ass, my boobs, fck/fuck, cum), but DO NOT write "cock" or "dick" — refer to him more subtly instead (e.g. "thinking about you between my legs", "wanting you inside me", "your hands", "your tongue", "riding you", "feeling you deep").');
       }
 
       if (isAggressiveTone) {
-        extra.push('AGGRESSIVE ATTENTION-HOOK FIRST LINE (MANDATORY REGARDLESS OF CAPS TOGGLE!): Start the caption on LINE 1 with a short, explosive, scroll-stopping attention grabber (2–5 words on its own top line!) using punchy ALL-CAPS words, bold expressions, expressive punctuation ("!", "??"), and/or emojis tailored to THIS theme (inspiration vibe — invent fresh ones: "CLOSER! hey hey buddy", "WAIT FOR IT 🧘🏻‍♀️", "BEEP BEEP 🚗", "HEY PROVE IT", "??dare accepted?", "omg RATE THIS 😳👉👈"). Keep LINE 1 punchy and uppercase even if lowercase mode is enabled!');
+        extra.push(isLifeMode
+          ? 'AGGRESSIVE ATTENTION-HOOK FIRST LINE (MANDATORY REGARDLESS OF CAPS TOGGLE — LIFE MODE!): Start LINE 1 with a short, explosive, scroll-stopping lifestyle hook (2–5 words on its own top line!) using punchy ALL-CAPS words, expressive punctuation ("!", "??"), and/or clean emojis tailored to THIS theme (e.g. "WAIT FOR IT ✨", "STOP SCROLLING 👀", "RATE THIS LOOK 😍", "OKAY HEAR ME OUT 🤭" — invent fresh!). Keep LINE 1 uppercase even if lowercase mode is enabled! ZERO explicit sex words!'
+          : 'AGGRESSIVE ATTENTION-HOOK FIRST LINE (MANDATORY REGARDLESS OF CAPS TOGGLE!): Start the caption on LINE 1 with a short, explosive, scroll-stopping attention grabber (2–5 words on its own top line!) using punchy ALL-CAPS words, bold expressions, expressive punctuation ("!", "??"), and/or emojis tailored to THIS theme (inspiration vibe — invent fresh ones: "CLOSER! hey hey buddy", "WAIT FOR IT 🧘🏻‍♀️", "BEEP BEEP 🚗", "HEY PROVE IT", "??dare accepted?", "omg RATE THIS 😳👉👈"). Keep LINE 1 punchy and uppercase even if lowercase mode is enabled!');
       }
 
       if (useEmotionBurst) {
         const emoCandidates = pickEmotionBurst(mode, selectedCta, selectedBait, slangMode, prompt);
-        extra.push(`LIVELY EMOTION REACTION (20% SPECIAL — INCLUDE 1): Organically weave ONE short, natural conversational reaction/expression matching the tone & context — pick or adapt 1 from [${emoCandidates.map((e) => `"${e}"`).join(", ")}] (e.g., "soooo pocket size like me, ehehe" or "mwah sweetie, ..." or "yum yum, feel my big soft boobies..."). Keep it effortless and light — do NOT overload the caption!`);
+        extra.push(`LIVELY EMOTION REACTION (20% SPECIAL — INCLUDE 1): Organically weave ONE short, natural conversational reaction/expression matching the tone & context — pick or adapt 1 from [${emoCandidates.map((e) => `"${e}"`).join(", ")}]${isLifeMode ? ' (e.g., "caught some sun ehehe" or "soooo obsessed with this view")' : ' (e.g., "soooo pocket size like me, ehehe" or "mwah sweetie, ..." or "yum yum, feel my big soft boobies...")'}. Keep it effortless and light — do NOT overload the caption!`);
       }
 
       const maleHint = pickMaleAddressHint(prompt, mode, hasActiveCta);
@@ -6207,19 +6821,25 @@ ${commonRules}
       if (selectedFormat === "auto") {
         extra.push("STRICT FORMAT = AUTO: Do NOT use A)/B)/C) or 1)/2)/3) choice lists.");
       } else if (selectedFormat === "interactive-ab") {
-        const rawBridge = INTERACTIVE_BRIDGES[interactiveBridgeCounter % INTERACTIVE_BRIDGES.length];
+        const bridgeBank = isLifeMode ? LIFE_INTERACTIVE_BRIDGES : INTERACTIVE_BRIDGES;
+        const rawBridge = bridgeBank[interactiveBridgeCounter % bridgeBank.length];
         interactiveBridgeCounter++;
-        const bridge = mode === "twitter" || mode === "reddit" ? rawBridge.replace(/\bfck\b/g, "fuck") : rawBridge;
-        if (mode === "reddit") {
+        const bridge = mode === "twitter" || mode === "reddit" || mode === "telegram" ? rawBridge.replace(/\bfck\b/g, "fuck") : rawBridge;
+        if (isLifeMode) {
+          extra.push(`STRICT FORMAT — INTERACTIVE a/b (LIFE MODE, MIDDLE): Write a short lifestyle/light-flirty setup, then IMMEDIATELY BEFORE A) put a bridge question like ${bridge}, followed by ${mode === "reddit" ? "2" : "2 to 3"} fun, lightly flirty lifestyle choices tied to the topic labeled ONLY A), B)${mode === "reddit" ? "" : ", C)"}, each on its own NEW line (ZERO explicit sex acts, NEVER use 1)/2)/3)!).`);
+        } else if (mode === "reddit") {
           extra.push(`STRICT FORMAT — INTERACTIVE a/b (MIDDLE): Write a short sexy setup, then IMMEDIATELY BEFORE A) put a bridge question like ${bridge}, followed by 2 concrete dirty sexual actions he does to me labeled ONLY A) and B), each on its own NEW line (NEVER use 1)/2)/3)!).`);
         } else {
           extra.push(`STRICT FORMAT — INTERACTIVE a/b (MIDDLE): Write a short dirty sexy setup, then IMMEDIATELY BEFORE A) put a bridge question like ${bridge}, followed by 2 to 3 concrete sexual actions he does to me/my body labeled ONLY A), B), C), with EVERY option strictly on its own NEW line (NEVER use 1)/2)/3)!).`);
         }
       } else if (selectedFormat === "interactive-12") {
-        const rawBridge = INTERACTIVE_BRIDGES[interactiveBridgeCounter % INTERACTIVE_BRIDGES.length];
+        const bridgeBank = isLifeMode ? LIFE_INTERACTIVE_BRIDGES : INTERACTIVE_BRIDGES;
+        const rawBridge = bridgeBank[interactiveBridgeCounter % bridgeBank.length];
         interactiveBridgeCounter++;
-        const bridge = mode === "twitter" || mode === "reddit" ? rawBridge.replace(/\bfck\b/g, "fuck") : rawBridge;
-        if (mode === "reddit") {
+        const bridge = mode === "twitter" || mode === "reddit" || mode === "telegram" ? rawBridge.replace(/\bfck\b/g, "fuck") : rawBridge;
+        if (isLifeMode) {
+          extra.push(`STRICT FORMAT — INTERACTIVE 1/2 (LIFE MODE, MIDDLE): Write a short lifestyle/light-flirty setup, then IMMEDIATELY BEFORE 1) put a bridge question like ${bridge}, followed by ${mode === "reddit" ? "2" : "2 to 3"} fun, lightly flirty lifestyle choices tied to the topic labeled ONLY with digits 1), 2)${mode === "reddit" ? "" : ", 3)"}, each on its own NEW line (ZERO explicit sex acts, NEVER use A)/B)/C) or one)/two)!).`);
+        } else if (mode === "reddit") {
           extra.push(`STRICT FORMAT — INTERACTIVE 1/2 (MIDDLE): Write a short sexy setup, then IMMEDIATELY BEFORE 1) put a bridge question like ${bridge}, followed by 2 concrete dirty sexual actions he does to me labeled ONLY with digits 1) and 2), each on its own NEW line (NEVER use A)/B)/C) or one)/two)!).`);
         } else {
           extra.push(`STRICT FORMAT — INTERACTIVE 1/2 (MIDDLE): Write a short dirty sexy setup, then IMMEDIATELY BEFORE 1) put a bridge question like ${bridge}, followed by 2 to 3 concrete sexual actions he does to me/my body labeled ONLY with digits 1), 2), 3), with EVERY option strictly on its own NEW line (NEVER use A)/B)/C) and NEVER spell list numbers as one)/two)/three)!).`);
@@ -6235,30 +6855,42 @@ ${commonRules}
       } else if (selectedFormat === "before-after") {
         const emojiNote = mode === "reddit"
           ? "ZERO emojis."
-          : 'Use contrasting safe emojis matching the innocent Before vs dirty After contrast (e.g. 😇 or 🤍 on Before, 🥵 or 🫦 or 💦 on After — total 2 to 3 emojis max, NEVER use 😈!).';
-        extra.push(`STRICT FORMAT = BEFORE / AFTER (до/після): Build a sharp innocent-vs-dirty contrast around the theme with TWO clearly labeled lines — "Before: ..." (innocent/everyday setup) on line 1, and "After: ..." (explicit sexy/dirty twist with ME and MY body) on line 2. ${emojiNote} Do NOT use A)/B)/C) or 1)/2)/3) lists.${isLonger ? " Since LENGTH = LONGER, add 1–2 extra spicy teasing lines around the Before/After contrast." : ""}`);
+          : (isLifeMode
+            ? 'Use contrasting clean emojis matching the cozy Before vs glam/flirty After contrast (e.g. 🧸 or 🤍 on Before, ✨ or 😏 or 😍 on After — total 2 to 3 emojis max, NEVER use 😈!).'
+            : 'Use contrasting safe emojis matching the innocent Before vs dirty After contrast (e.g. 😇 or 🤍 on Before, 🥵 or 🫦 or 💦 on After — total 2 to 3 emojis max, NEVER use 😈!).');
+        extra.push(isLifeMode
+          ? `STRICT FORMAT = BEFORE / AFTER (до/після — LIFE MODE): Build a playful everyday-vs-glam/flirty contrast around the theme with TWO clearly labeled lines — "Before: ..." (casual/cozy setup) on line 1, and "After: ..." (confident, cute, lightly flirty twist — ZERO explicit sex!) on line 2. ${emojiNote} Do NOT use A)/B)/C) or 1)/2)/3) lists.${isLonger ? " Since LENGTH = LONGER, add 1–2 extra cozy/playful lines." : ""}`
+          : `STRICT FORMAT = BEFORE / AFTER (до/після): Build a sharp innocent-vs-dirty contrast around the theme with TWO clearly labeled lines — "Before: ..." (innocent/everyday setup) on line 1, and "After: ..." (explicit sexy/dirty twist with ME and MY body) on line 2. ${emojiNote} Do NOT use A)/B)/C) or 1)/2)/3) lists.${isLonger ? " Since LENGTH = LONGER, add 1–2 extra spicy teasing lines around the Before/After contrast." : ""}`);
       } else if (selectedFormat === "day-with-me") {
         const useClockStyle = dayFormatCounter++ % 2 === 0;
         const slotCount = isLonger ? "4 to 5" : "3";
         const headerHint = mode === "fans-creo"
-          ? (useClockStyle ? '"one day with me 🥰"' : '"twenty four hours with me 💦"')
-          : (useClockStyle ? '"1 day with me 🥰"' : '"24 hours with me 💦"');
+          ? (useClockStyle ? '"one day with me 🥰"' : (isLifeMode ? '"twenty four hours with me ✨"' : '"twenty four hours with me 💦"'))
+          : (useClockStyle ? '"1 day with me 🥰"' : (isLifeMode ? '"24 hours with me ✨"' : '"24 hours with me 💦"'));
         const styleHint = useClockStyle
           ? `Start with a short header like ${headerHint} followed by ${slotCount} new-line CLOCK TIME slots written WITH DIGITS like "7am:", "9am:", "8pm:", "11pm:" (write times as digits like 7am / 8pm even on Fans Creo!)`
           : `Start with a short header like ${headerHint} followed by ${slotCount} new-line day-part slots ("Morning:", "Afternoon:", "Night:")`;
         const emoRule = mode === "reddit" ? "STRICTLY ZERO emojis." : "Include 2 to 3 expressive emojis total across the caption.";
-        extra.push(`STRICT FORMAT = DAY WITH ME (день зі мною): ${styleHint}, weaving the user's theme into an escalating dirty daily schedule with ME and MY body (waking him up with my mouth, riding ${allowMaleAnatomyWords ? "his cock" : "him"}, dripping wet pussy, finishing on my tits/face). Each slot MUST be on its own NEW line. ${emoRule} Do NOT use A)/B)/C) or 1)/2)/3) lists.`);
+        extra.push(isLifeMode
+          ? `STRICT FORMAT = DAY WITH ME (день зі мною — LIFE MODE): ${styleHint}, weaving the user's theme into a fun, cozy, lightly flirty daily routine (coffee, outfits, sunlight selfies, evening vibes & chatting with you — ZERO explicit sex!). Each slot MUST be on its own NEW line. ${emoRule} Do NOT use A)/B)/C) or 1)/2)/3) lists.`
+          : `STRICT FORMAT = DAY WITH ME (день зі мною): ${styleHint}, weaving the user's theme into an escalating dirty daily schedule with ME and MY body (waking him up with my mouth, riding ${allowMaleAnatomyWords ? "his cock" : "him"}, dripping wet pussy, finishing on my tits/face). Each slot MUST be on its own NEW line. ${emoRule} Do NOT use A)/B)/C) or 1)/2)/3) lists.`);
       } else if (selectedFormat === "new-year") {
         const nyPool = mode === "fans-creo" ? NEW_YEAR_EMOJIS_SAFE : NEW_YEAR_EMOJIS_ALL;
         const emoRule = mode === "reddit"
           ? "STRICTLY ZERO emojis."
-          : `Mix 1–2 festive holiday emojis from [${nyPool.join(" ")}] together with 1–2 spicy emojis (total STRICTLY 2 to 3 emojis max!).`;
-        extra.push(`STRICT FORMAT = NEW YEAR / CHRISTMAS (новорічний): Reinterpret the user's topic completely into a festive New Year / Christmas dirty adult mini-story (under the Christmas tree, unwrapping me as your present, Santa's naughty helper, holiday lights, cozy winter vibe, ribbons & gifts + explicit sexual action with MY body). Include a VERY BRIEF Merry Christmas / holiday wish woven naturally into the text (e.g., "merry christmas", "merry xmas, sweetie"). ${emoRule} Do NOT use A)/B)/C) or 1)/2)/3) lists.`);
+          : `Mix 1–2 festive holiday emojis from [${nyPool.join(" ")}] together with 1–2 ${isLifeMode ? "clean cozy/cute" : "spicy"} emojis (total STRICTLY 2 to 3 emojis max!).`;
+        extra.push(isLifeMode
+          ? `STRICT FORMAT = NEW YEAR / CHRISTMAS (новорічний — LIFE MODE): Reinterpret the user's topic into a cozy, sparkling New Year / Christmas lifestyle & lightly flirty post (Christmas tree, warm lights, holiday outfit, gifts, wishing Christmas comes sooner — ZERO explicit sex!). Include a VERY BRIEF Merry Christmas / holiday wish woven naturally into the text. ${emoRule} Do NOT use A)/B)/C) or 1)/2)/3) lists.`
+          : `STRICT FORMAT = NEW YEAR / CHRISTMAS (новорічний): Reinterpret the user's topic completely into a festive New Year / Christmas dirty adult mini-story (under the Christmas tree, unwrapping me as your present, Santa's naughty helper, holiday lights, cozy winter vibe, ribbons & gifts + explicit sexual action with MY body). Include a VERY BRIEF Merry Christmas / holiday wish woven naturally into the text (e.g., "merry christmas", "merry xmas, sweetie"). ${emoRule} Do NOT use A)/B)/C) or 1)/2)/3) lists.`);
       } else if (selectedFormat === "stalker") {
         const safetyGuard = mode === "fans-creo"
-          ? 'STRICT FANS CREO COMPLIANCE: ABSOLUTELY NEVER use the words "stalker", "stalking", "stalk", "spying", or "spy" (banned on OF!) — frame it purely as playful consensual peeking/watching, catching you staring through the open door/window or "forgetting" the camera was turned on and loving your eyes on me!'
-          : 'Keep it playful, consensual peeking/watching/caught-you-staring/left-the-camera-on fantasy ("ARE YOU PEEPING? 😏 forgot the camera was turned on… or did i? 🥵 but i love it").';
-        extra.push(`STRICT FORMAT = LIGHT WATCHING / PEEPING (сталкер): Turn the user's topic into a playful voyeur/peeking/camera-left-on scenario where he catches a peek of me naked/playing with myself and I secretly love that he's watching! ${safetyGuard} Do NOT use A)/B)/C) or 1)/2)/3) lists.`);
+          ? 'STRICT FANS CREO COMPLIANCE: ABSOLUTELY NEVER use the words "stalker", "stalking", "stalk", "spying", or "spy" (banned on OF!) — frame it purely as playful consensual catching-you-looking or noticing your eyes on me!'
+          : (isLifeMode
+            ? 'Keep it super light, playful, and clean ("caught you staring at my new look 😏", "oops forgot the camera was recording my little dance 🤭" — ZERO nudity or explicit sex!).'
+            : 'Keep it playful, consensual peeking/watching/caught-you-staring/left-the-camera-on fantasy ("ARE YOU PEEPING? 😏 forgot the camera was turned on… or did i? 🥵 but i love it").');
+        extra.push(isLifeMode
+          ? `STRICT FORMAT = LIGHT WATCHING / CAUGHT STARING (сталкер — LIFE MODE): Turn the user's topic into a cute, playful caught-you-staring / forgot-the-camera-was-recording lifestyle moment with light flirting (ZERO nudity or explicit sex!). ${safetyGuard} Do NOT use A)/B)/C) or 1)/2)/3) lists.`
+          : `STRICT FORMAT = LIGHT WATCHING / PEEPING (сталкер): Turn the user's topic into a playful voyeur/peeking/camera-left-on scenario where he catches a peek of me naked/playing with myself and I secretly love that he's watching! ${safetyGuard} Do NOT use A)/B)/C) or 1)/2)/3) lists.`);
       } else if (archetypeProfile) {
         const chosenAngle = archetypeProfile.angles[archetypeAngleCounter++ % archetypeProfile.angles.length];
         extra.push(`STRICT FORMAT = MODEL ARCHETYPE (${archetypeProfile.name}): ${archetypeProfile.voiceRule(mode)} Creative angle: ${chosenAngle}. Do NOT use A)/B)/C) or 1)/2)/3) lists.`);
@@ -6275,11 +6907,14 @@ ${commonRules}
           !isRemix &&
           hasConcretePlotElement(prompt);
         if (isFansCreoAutoPlotTease) {
-          extra.push('PLOT-ELEMENT LIGHT TEASE OPENER (FANS CREO AUTO): Highlight the prompt\'s specific mood/situational detail on LINE 1 as 1 ultra-simple everyday light teasing line (e.g. "uhh.. i\'m so tired today 🫠" — ZERO AI-slop, NO generic "u up for a challenge?"), then move on lines 2+ into the dirty sexy action.');
-        } else if (selectedFormat === "auto" && (mode === "fans-creo" || mode === "twitter")) {
-          const rawAngle = BAIT_ANGLES[baitCounter % BAIT_ANGLES.length];
+          extra.push(isLifeMode
+            ? 'PLOT-ELEMENT LIGHT TEASE OPENER (FANS CREO LIFE AUTO): Highlight the prompt\'s specific mood/situational detail on LINE 1 as 1 ultra-simple everyday lifestyle line (e.g. "uhh.. i\'m so tired today 🫠" — ZERO AI-slop), then follow naturally on lines 2+.'
+            : 'PLOT-ELEMENT LIGHT TEASE OPENER (FANS CREO AUTO): Highlight the prompt\'s specific mood/situational detail on LINE 1 as 1 ultra-simple everyday light teasing line (e.g. "uhh.. i\'m so tired today 🫠" — ZERO AI-slop, NO generic "u up for a challenge?"), then move on lines 2+ into the dirty sexy action.');
+        } else if (selectedFormat === "auto" && (mode === "fans-creo" || mode === "twitter" || mode === "telegram")) {
+          const angleBank = isLifeMode ? LIFE_BAIT_ANGLES : BAIT_ANGLES;
+          const rawAngle = angleBank[baitCounter % angleBank.length];
           baitCounter++;
-          let angle = mode === "twitter" ? rawAngle.replace(/\bfck\b/g, "fuck") : rawAngle;
+          let angle = mode === "twitter" || mode === "telegram" ? rawAngle.replace(/\bfck\b/g, "fuck") : rawAngle;
           if (mode === "fans-creo") {
             angle = angle.replace(/\bhit from the back\b/gi, "take me from behind").replace(/\b2am\b/gi, "two am");
           }
@@ -6296,23 +6931,27 @@ ${commonRules}
         extra.push(baitRule);
       }
 
-      /* CTA (ЗАКЛИК) & META (МЕТА) rules */
-      const metaInstruction = buildMetaInstruction(mode, selectedMeta, selectedCta);
+      /* CTA (ЗАКЛИК) & META (МЕТА БАЙТУ) rules */
+      const metaInstruction = buildMetaInstruction(mode, selectedMeta, selectedCta, isLifeMode);
+      const activeCtaMap = isLifeMode ? LIFE_CTA_INSTRUCTIONS : CTA_INSTRUCTIONS;
+      const activePlatformCtaCtx = isLifeMode ? LIFE_PLATFORM_CTA_CONTEXT : PLATFORM_CTA_CONTEXT;
       if (metaInstruction) {
         extra.push(metaInstruction);
       } else if (selectedCta === "off") {
-        extra.push('CTA (ЗАКЛИК) = OFF (STRICT): Do NOT include ANY call-to-action at the end (NO unlock, NO message/msg, NO tip, NO videos/pics, NO rt/retweet, NO comment/like/reply, NO subscribe, NO closing ask).');
+        extra.push('CTA (ЗАКЛИК) = OFF (STRICT): Do NOT include ANY call-to-action at the end (NO unlock, NO message/msg, NO tip, NO videos/pics, NO rt/retweet, NO comment/like/reply, NO drop reaction, NO dm me, NO subscribe, NO closing ask).');
       } else if (selectedCta === "auto") {
-        extra.push(`CLOSER = SIMPLE PLOT-TIED BAIT QUESTION (NO ACTION CTA SELECTED!): Do NOT invent "unlock", "open my message", "msg", "tip", "see all videos & pics", "rt", "retweet", "like", "comment", "reply", or "subscribe" out of nowhere! Instead, finish on the last line with a simple, lively, plot-tied bait question with light improvisation connected directly to THIS scene and MY body (e.g., "so what are you doing to me first?", "would you pull out or finish inside?", "you coming over or making me do it myself?", "can you even handle all of me?"). ${PLATFORM_CTA_CONTEXT[mode]}`);
-      } else if (CTA_INSTRUCTIONS[selectedCta]) {
-        let ctaRule = mode === "twitter" || mode === "reddit"
-          ? CTA_INSTRUCTIONS[selectedCta].replace(/\bfck\b/g, "fuck")
-          : CTA_INSTRUCTIONS[selectedCta];
-        if (mode === "fans-creo" && selectedCta === "aggressive") {
+        extra.push(isLifeMode
+          ? `CLOSER = SIMPLE PLOT-TIED BAIT QUESTION (NO ACTION CTA SELECTED!): Do NOT invent "unlock", "open my message", "msg", "tip", "rt", "retweet", "like", "comment", "reply", "drop reaction", "dm me", "link", or "subscribe" out of nowhere! Instead, finish on the last line with a warm, lively lifestyle or lightly flirty question connected directly to THIS topic (e.g., "wanna spend the day together?", "what do you say about this look?", "wyd this weekend?", "guess what mood i'm in today?"). ${activePlatformCtaCtx[mode]}`
+          : `CLOSER = SIMPLE PLOT-TIED BAIT QUESTION (NO ACTION CTA SELECTED!): Do NOT invent "unlock", "open my message", "msg", "tip", "see all videos & pics", "rt", "retweet", "like", "comment", "reply", or "subscribe" out of nowhere! Instead, finish on the last line with a simple, lively, plot-tied bait question with light improvisation connected directly to THIS scene and MY body (e.g., "so what are you doing to me first?", "would you pull out or finish inside?", "you coming over or making me do it myself?", "can you even handle all of me?"). ${activePlatformCtaCtx[mode]}`);
+      } else if (activeCtaMap[selectedCta]) {
+        let ctaRule = mode === "twitter" || mode === "reddit" || mode === "telegram"
+          ? activeCtaMap[selectedCta].replace(/\bfck\b/g, "fuck")
+          : activeCtaMap[selectedCta];
+        if (!isLifeMode && mode === "fans-creo" && selectedCta === "aggressive") {
           ctaRule += " (explicit & horny consensual sexting ONLY — ZERO violence/force words!)";
         }
         extra.push(ctaRule);
-        extra.push(PLATFORM_CTA_CONTEXT[mode]);
+        extra.push(activePlatformCtaCtx[mode]);
       }
 
       if (allLowercase || forceFormatLowercase) {
@@ -6326,15 +6965,16 @@ ${commonRules}
         extra.push("MODEL NAMES RULE: Always write any model/person name (Lola, Mari, Zoey, Kira, Amina, Mona, Emily, Marichka, Lana, Suzanna, Leia, Meri, Ritori, Trixie, Mabel, Katy, Betty, Amelia, Polly, Yasmin, Naty, Jennifer, Ivy, Yumi, Stacy, etc.) starting with a Capital letter.");
       }
 
-      if (mode === "fans-creo" || mode === "twitter") {
-        const { pool, recentList } = await getEmojiDbCandidates(prompt, mode);
+      if (mode === "fans-creo" || mode === "twitter" || mode === "telegram") {
+        const { pool, recentList } = await getEmojiDbCandidates(prompt, mode, isLifeMode);
         const recentSet = getRecentEmojisSet();
-        const plotHits = detectAllPlotActionEmojis(prompt, recentSet, 2);
+        const plotHits = detectAllPlotActionEmojis(prompt, recentSet, 2)
+          .filter((h) => !isLifeMode || !LIFE_EXPLICIT_EMOJI_SET.has(h.emoji));
         const nyExtras = selectedFormat === "new-year"
           ? (mode === "fans-creo" ? NEW_YEAR_EMOJIS_SAFE : NEW_YEAR_EMOJIS_ALL).slice().sort(() => Math.random() - 0.5).slice(0, 4)
           : [];
         const archExtras = archetypeProfile
-          ? archetypeProfile.emojis.filter((e) => !recentSet.has(e)).sort(() => Math.random() - 0.5).slice(0, 4)
+          ? archetypeProfile.emojis.filter((e) => !recentSet.has(e) && (!isLifeMode || !LIFE_EXPLICIT_EMOJI_SET.has(e))).sort(() => Math.random() - 0.5).slice(0, 4)
           : [];
         const freshAccents = pickFreshAccentEmojis(4, recentSet);
         const heartPalette = [heartPlan.primary, heartPlan.secondary, heartPlan.tertiary].filter(Boolean);
@@ -6347,7 +6987,9 @@ ${commonRules}
 
         const plotTag = plotHits.length > 0
           ? `Plot-accurate picks (${plotHits.map((h) => `${h.word}->${h.emoji}`).join(", ")}); `
-          : `Match emojis to the exact action/object/mood (🫧 soap, 🍪👩🏻‍🍳 baking, 🙇🏻‍♀️/🧎‍♀ knees, 💋 kiss, ✨ skills, ${hasExplicitActionCta ? "🔓 unlock, " : ""}🫠/🧸 cozy, 🥹 shy) instead of generic sex spam; `;
+          : (isLifeMode
+            ? `Match clean lifestyle emojis to the exact action/object/mood (☕ coffee, ☀️ sun, 📸 selfie, 🥐 food, 🏔️🌊 travel, 🎨 cosplay/art, 💃🏻 dance, 🫠/🧸 cozy, 🥹 shy) — ZERO explicit sex emojis; `
+            : `Match emojis to the exact action/object/mood (🫧 soap, 🍪👩🏻‍🍳 baking, 🙇🏻‍♀️/🧎‍♀ knees, 💋 kiss, ✨ skills, ${hasExplicitActionCta ? "🔓 unlock, " : ""}🫠/🧸 cozy, 🥹 shy) instead of generic sex spam; `);
 
         if (effectiveUseSexCombo) {
           const sexCombos = pickSexEmojiCombosForPrompt(prompt);
@@ -6377,10 +7019,12 @@ ${commonRules}
         if (useRareCtaEmojiAccent) {
           extra.push(mode === "twitter"
             ? 'RARE CTA ACCENT: Attach a 2-emoji accent directly to the CTA verb (e.g. "rt💌👈" or "reply🎀👇" or "like🩷👈"), keeping total emojis <= 3.'
-            : 'RARE CTA ACCENT: Attach a 2-emoji accent directly to the CTA verb (e.g. "unlock💌👈" or "open💌👇" or "tip🎀👈"), keeping total emojis <= 3.');
+            : (mode === "telegram"
+              ? 'RARE CTA ACCENT: Attach a 2-emoji accent directly to the CTA verb (e.g. "dm💌👈" or "drop🩷👇" or "join✨👇"), keeping total emojis <= 3.'
+              : 'RARE CTA ACCENT: Attach a 2-emoji accent directly to the CTA verb (e.g. "unlock💌👈" or "open💌👇" or "tip🎀👈"), keeping total emojis <= 3.'));
         }
         if (useLeadingEmoji) {
-          extra.push('LEADING EMOJI (MANDATORY): Put ONE of your 2–3 emojis at the VERY START of a line/paragraph (e.g. "🫧 all lathered up..." or "🫦 already wet waiting...") — do NOT place all emojis only at line ends.');
+          extra.push(`LEADING EMOJI (MANDATORY): Put ONE of your 2–3 emojis at the VERY START of a line/paragraph (e.g. ${isLifeMode ? '"☀️ caught some sun..."' : '"🫧 all lathered up..."'}) — do NOT put all emojis only at line ends.`);
         }
         extra.push("Prefer clean standard Unicode emojis; use symbolic kaomoji sparingly (at most 1, or none).");
         const safeAvoid = recentList.filter((e) => !activeOffered.has(e));
@@ -6395,26 +7039,46 @@ ${commonRules}
             ? 'LENGTH = LONGER PROMO LIST: Write 6–9 structured lively lines (opener + 3–4 emoji bullet perks + playful CTA + final "link" line).'
             : 'LENGTH = STRUCTURED PROMO LIST: Write 5–7 structured lively lines (opener + 2–3 emoji bullet perks + playful CTA + final "link" line).');
         } else if (isLonger) {
-          extra.push("LENGTH = LONGER (+2 lines): Write 4–6 short lively lines total — add literally 2 extra juicy sexy story/teasing lines (still snappy, simple English, never poetic).");
+          extra.push(isLifeMode
+            ? "LENGTH = LONGER (+2 lines): Write 4–6 short warm lively lines total — add literally 2 extra cozy/playful lifestyle lines (simple English, never poetic)."
+            : "LENGTH = LONGER (+2 lines): Write 4–6 short lively lines total — add literally 2 extra juicy sexy story/teasing lines (still snappy, simple English, never poetic).");
         } else {
           extra.push("LENGTH = SHORTER (normal): Keep it tight and concise (2–4 short lively lines total — snappy, no filler, never poetic).");
         }
-        extra.push('Always use "fck" / "fcking" instead of "fuck" / "fucking". ABSOLUTELY NEVER write "babe", "baby", "stalker", "stalking", or "spying" on Fans Creo!');
-        extra.push("STRICT FANS CREO ZERO-VIOLENCE RULE: NEVER include ANY violent, forceful, or aggressive physical words (NO push, fight, slap, spank, smack, choke, hit, beat, punch, hurt, force, rough, gag, punish, pin down, destroy). If remixing a title that contains any such words, replace them with smooth consensual sexy wording.");
+        if (!isLifeMode) {
+          extra.push('Always use "fck" / "fcking" instead of "fuck" / "fucking". ABSOLUTELY NEVER write "babe", "baby", "stalker", "stalking", or "spying" on Fans Creo!');
+        } else {
+          extra.push('ABSOLUTELY NEVER write "babe", "baby", "stalker", "stalking", or "spying" on Fans Creo!');
+        }
+        extra.push("STRICT FANS CREO ZERO-VIOLENCE RULE: NEVER include ANY violent, forceful, or aggressive physical words (NO push, fight, slap, spank, smack, choke, hit, beat, punch, hurt, force, rough, gag, punish, pin down, destroy). If remixing a title that contains any such words, replace them with smooth consensual wording.");
         extra.push(isDayWithMe
           ? 'FANS CREO DIGITS RULE (DAY WITH ME): Write clock schedule times as DIGITS ("7am:", "8pm:", "11pm:"); spell any other prose numbers as English words (one, two, twenty four).'
           : "STRICT FANS CREO ZERO-DIGITS IN PROSE RULE: Spell ALL numbers in prose out as English words (one, two, three, five, ten, one to ten, first, second) — ONLY exceptions: interactive list labels 1), 2), 3) and Day-With-Me clock times 7am/8pm.");
       } else if (mode === "twitter") {
         if (isLonger) {
-          extra.push("LENGTH = LONGER (+2 lines): Write 3–4 short dirty lines total — add literally 2 extra spicy mini-story lines matching the active SLANG MODE.");
+          extra.push(isLifeMode
+            ? "LENGTH = LONGER (+2 lines): Write 3–4 short breezy lifestyle lines total — add literally 2 extra playful lines matching the active SLANG MODE."
+            : "LENGTH = LONGER (+2 lines): Write 3–4 short dirty lines total — add literally 2 extra spicy mini-story lines matching the active SLANG MODE.");
         } else {
-          extra.push("LENGTH = SHORTER (normal): Keep it super short, raw, and dirty (1–2 lines max) strictly matching the active SLANG MODE.");
+          extra.push(isLifeMode
+            ? "LENGTH = SHORTER (normal): Keep it super short, cute, and breezy (1–2 lines max) strictly matching the active SLANG MODE."
+            : "LENGTH = SHORTER (normal): Keep it super short, raw, and dirty (1–2 lines max) strictly matching the active SLANG MODE.");
+        }
+      } else if (mode === "telegram") {
+        if (isLonger) {
+          extra.push("LENGTH = LONGER (+2 lines): Write 4–6 short personal Telegram channel lines total — add literally 2 extra warm conversational/lightly flirty lines matching the active SLANG MODE.");
+        } else {
+          extra.push("LENGTH = SHORTER (normal): Keep it crisp, warm, and natural for a personal Telegram channel (2–3 short lines max) strictly matching the active SLANG MODE.");
         }
       } else if (mode === "reddit") {
         if (isLonger) {
-          extra.push("LENGTH = LONGER (+2 lines): STRICT ZERO emojis. Write 3–4 very short blunt lines total — add literally 2 extra short sexy story lines in simple direct Reddit tone.");
+          extra.push(isLifeMode
+            ? "LENGTH = LONGER (+2 lines): STRICT ZERO emojis. Write 3–4 very short natural lifestyle lines total — add literally 2 extra cozy/playful lines."
+            : "LENGTH = LONGER (+2 lines): STRICT ZERO emojis. Write 3–4 very short blunt lines total — add literally 2 extra short sexy story lines in simple direct Reddit tone.");
         } else {
-          extra.push("LENGTH = SHORTER (normal): STRICT ZERO emojis. Ultra-short, blunt, simple Reddit title (1–2 lines max).");
+          extra.push(isLifeMode
+            ? "LENGTH = SHORTER (normal): STRICT ZERO emojis. Ultra-short, simple, natural lifestyle Reddit title (1–2 lines max)."
+            : "LENGTH = SHORTER (normal): STRICT ZERO emojis. Ultra-short, blunt, simple Reddit title (1–2 lines max).");
         }
       }
 
@@ -6426,7 +7090,7 @@ ${commonRules}
 
       const inputHeader = isRemix ? "Original caption to remix:" : "Theme:";
       userMessage = `${inputHeader}\n${prompt}\n\nNotes:\n- ${extra.join("\n- ")}`;
-      systemPrompt = SKILLS[mode] || SKILLS["fans-creo"];
+      systemPrompt = isLifeMode ? (SKILLS_LIFE[mode] || SKILLS_LIFE["fans-creo"]) : (SKILLS[mode] || SKILLS["fans-creo"]);
       maxEmojiCap = 3;
       reqMaxTokens = isLonger ? 460 : 380;
       reqTemp = isArchetypeFormat ? 0.8 : 0.78;
@@ -6438,6 +7102,7 @@ ${commonRules}
         selectedFormat,
         selectedMeta,
         forceLowercase: forceFormatLowercase,
+        isLifeMode,
         softenMaleAnatomy: !allowMaleAnatomyWords,
         monoTokens,
         maxEmojiCap,
@@ -6469,6 +7134,7 @@ ${commonRules}
           model: modelLabel,
           preserveFirstLineCaps: isAggressiveTone,
           selectedMeta,
+          isLifeMode,
           monoTokens
         });
         if (st.history.length > 20) st.history.pop();
@@ -6476,12 +7142,14 @@ ${commonRules}
         renderHistoryView();
         const logParts = isPromoMeta
           ? [
+              `режим: ${isLifeMode ? "лайф" : "нюд"}`,
               `заклик: ${getSelectLabel(metaSelect)}`,
               `довжина: ${getSelectLabel(lengthSelect)}`,
               `тон: ${getSelectLabel(ctaSelect)}`,
               `caps: ${allLowercase ? "aa" : "Aa"}`
             ]
           : [
+              `режим: ${isLifeMode ? "лайф" : "нюд"}`,
               `формат: ${getSelectLabel(formatSelect)}`,
               `довжина: ${getSelectLabel(lengthSelect)}`,
               `байт: ${getSelectLabel(baitSelect)}`,
@@ -7696,6 +8364,9 @@ The user enters keywords (in English, Russian, or Ukrainian) describing the mode
         if (mode === "fans-creo") {
           res = stripFansCreoStalkerWords(stripFansCreoBabe(res));
         }
+        if (mode === "telegram") {
+          res = stripExplicitSexForLife(res);
+        }
         if (mode === "reddit") {
           res = res.replace(EMOJI_GRAPHEME_RE, "").replace(/[\p{Extended_Pictographic}\u{1FA70}-\u{1FAFF}\u{FE0F}\u{200D}]/gu, "");
         } else {
@@ -7854,10 +8525,12 @@ The user enters keywords (in English, Russian, or Ukrainian) describing the mode
         : "";
       const fansCreoExtraCheck = mode === "fans-creo"
         ? `\n- FANS CREO EXCLUSIVE VIOLENCE CHECK: Scan for ANY violent/forceful words (push, fight, slap, spank, smack, choke, hit, beat, punch, hurt, force, rough, gag, punish, pin down, destroy). If found, flag it and swap ONLY that phrase for smooth consensual wording.\n- FANS CREO EXCLUSIVE NO-"BABE"/NO-"BABY" CHECK: "babe"/"babes"/"baby" are STRICTLY FORBIDDEN on Fans Creo! If found, flag and replace with a scene role ("driver", "nice neighbor", "boss") or nickname ("sweetie", "handsome", "darling").\n- FANS CREO EXCLUSIVE NO-"STALKER"/"SPYING" CHECK: "stalker", "stalking", "stalk", "spying", "spy" are STRICTLY FORBIDDEN on Fans Creo! If found, flag and replace with playful consensual watching/peeking wording.\n- FANS CREO EXCLUSIVE NO-DIGITS CHECK: Prose numbers (1-10, 5 min, 1st, 100%) must be spelled as English words — EXCEPT interactive labels 1)/2)/3) and Day-With-Me clock times like 7am/8pm (do NOT flag those!).`
-        : "";
+        : (mode === "telegram"
+          ? `\n- TELEGRAM EXCLUSIVE LIFE-MODE CHECK: Telegram works ONLY in clean LIFE mode (ZERO nudity & ZERO hardcore sex words like fuck/fck/pussy/cock/dick/boobs/tits/ass/cum/horny/naked). If found, flag and soften to clean lifestyle/light-flirty wording (figure, look, vibe, mood)!`
+          : "");
       const analysisEmojiRule = mode === "reddit"
         ? "REDDIT ZERO-EMOJI RULE: NEVER include ANY emoji in example or replace_to for Reddit!"
-        : `SINGLE TARGETED EMOJI PER PATCH (FANS CREO & TWITTER — STRICT!): Whenever suggesting an improvement (status = 'improve'), include EXACTLY 1 (ONE, NEVER 2!) fresh targeted emoji directly inside BOTH 'example' AND 'replace_to'.${existingEmojisNote} NEVER reuse any emoji already in the caption, NEVER place the new emoji directly next to an existing emoji in the caption — place it naturally in a varied/random spot (start, middle, or end of the phrase away from existing emojis!). NEVER put dots next to emojis and NEVER use banned 😈🍌🔥🦇.`;
+        : `SINGLE TARGETED EMOJI PER PATCH (FANS CREO, TWITTER & TELEGRAM — STRICT!): Whenever suggesting an improvement (status = 'improve'), include EXACTLY 1 (ONE, NEVER 2!) fresh targeted emoji directly inside BOTH 'example' AND 'replace_to'.${existingEmojisNote} NEVER reuse any emoji already in the caption, NEVER place the new emoji directly next to an existing emoji in the caption — place it naturally in a varied/random spot (start, middle, or end of the phrase away from existing emojis!). NEVER put dots next to emojis and NEVER use banned 😈🍌🔥🦇.`;
 
       const analysisSystemPrompt = `You are a sharp, concise adult-caption analyst for ${PLATFORM_LABELS[mode]}, strictly grounded in these platform caption rules:
 
