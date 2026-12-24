@@ -482,6 +482,13 @@
     nav.mode-bar.is-analysis-bar {
       max-width: 860px;
     }
+    nav.mode-bar.is-tz-bar {
+      max-width: 780px;
+    }
+    nav.mode-bar.is-tz-bar .mode-pill.is-collapsed:not(.tz-sub-pill) {
+      margin-left: 0;
+      margin-right: -10px;
+    }
     nav.mode-bar.is-analysis-bar .mode-pill.active {
       background: var(--mode-active-bg);
       border-color: var(--mode-active-bg);
@@ -512,6 +519,7 @@
       transition:
         flex 0.48s cubic-bezier(0.22, 1, 0.36, 1),
         margin-left 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+        margin-right 0.48s cubic-bezier(0.22, 1, 0.36, 1),
         opacity 0.28s ease,
         padding 0.42s cubic-bezier(0.22, 1, 0.36, 1),
         border-width 0.32s ease,
@@ -521,7 +529,7 @@
         transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .mode-pill.mode-secondary {
-      flex: 0.68 1 0%;
+      flex: 0.78 1 0%;
       opacity: 0.42;
     }
     .mode-pill:hover:not(.active) {
@@ -832,11 +840,15 @@
     }
     .controls-row-2 {
       display: grid;
-      grid-template-columns: 0.85fr 1.33fr 0.92fr;
+      grid-template-columns: 0.82fr 1.24fr 0.86fr auto;
       gap: 12px;
+      align-items: end;
+    }
+    .controls-row-2.has-reddit-emoji {
+      grid-template-columns: 0.82fr 1.24fr 0.86fr auto;
     }
     .controls-row-2.no-meta {
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr 1fr auto;
     }
     .controls-row-2 > div {
       min-width: 0;
@@ -853,8 +865,9 @@
       .controls-row-2:not(.no-meta) {
         grid-template-columns: 1fr 1fr;
       }
-      .controls-row-2:not(.no-meta) #metaWrap {
-        grid-column: 1 / -1;
+      .controls-row-2 #redditEmojiWrap .caps-switch {
+        width: 100%;
+        justify-content: space-between;
       }
     }
     @media (max-width: 560px) {
@@ -862,8 +875,8 @@
       .control-grow, .control-len { flex: 1 1 44%; }
       .controls-row-2,
       .controls-row-2.no-meta,
+      .controls-row-2.has-reddit-emoji,
       .controls-row-2:not(.no-meta) { grid-template-columns: 1fr; }
-      .controls-row-2:not(.no-meta) #metaWrap { grid-column: auto; }
     }
 
     /* Sharp Square Caps Toggle (matches prototype3 & prototype4) */
@@ -872,6 +885,7 @@
       align-items: center;
       justify-content: center;
       gap: 10px;
+      min-width: 88px;
       min-height: 46px;
       padding: 0 13px;
       border: 1px solid var(--border-strong);
@@ -880,6 +894,26 @@
       border-radius: 0;
       cursor: pointer;
       transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+    .reddit-emoji-heart {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      line-height: 1;
+      filter: grayscale(1);
+      opacity: 0.42;
+      transform: scale(0.95);
+      transition: filter 0.24s ease, opacity 0.24s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .caps-switch[data-platform="telegram"]:not(.is-on) .reddit-emoji-heart {
+      filter: grayscale(1) brightness(0.62);
+      opacity: 0.36;
+    }
+    .caps-switch.is-on .reddit-emoji-heart {
+      filter: grayscale(0);
+      opacity: 1;
+      transform: scale(1.06);
     }
     .caps-switch:hover {
       border-color: var(--border-focus);
@@ -1808,33 +1842,260 @@
       opacity: 0.45;
     }
 
-    /* ТЗ Placeholder Section (clean centered gray logo without Т + soon, no black box) */
+    /* ================= ТЗ MODE WORKSPACE (Пункт & Бандл — UPD 23.12) ================= */
     .tz-section {
       width: 100%;
-      min-height: 430px;
-      display: flex;
-      flex-direction: column;
+    }
+    .tz-grid {
+      align-items: stretch;
+    }
+    .tz-grid > .panel {
+      gap: 14px;
+    }
+    .tz-punkt-row1 {
+      display: grid;
+      grid-template-columns: 144px 158px 1fr;
+      gap: 12px;
+      align-items: end;
+    }
+    .tz-punkt-row1.is-photo-mode {
+      grid-template-columns: 144px 1fr;
+    }
+    .tz-punkt-row1 > div {
+      min-width: 0;
+    }
+    .tz-punkt-row1 input[type="text"] {
+      height: 46px;
+      padding: 0 13px;
+      font-size: 14px;
+    }
+    .tz-segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      height: 46px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+    }
+    .tz-seg-btn {
+      border: 0;
+      background: transparent;
+      color: var(--text-soft);
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      border-radius: 0;
+      cursor: pointer;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 18px;
-      background: transparent;
-      border: none;
-      color: #7a7a7a;
-      user-select: none;
+      transition: background-color 0.16s ease, color 0.16s ease;
     }
-    .tz-soon-logo {
-      width: 74px;
-      height: auto;
-      display: block;
-      opacity: 0.78;
+    .tz-seg-btn:hover:not(.active) {
+      color: var(--text);
     }
-    .tz-soon-text {
+    .tz-seg-btn.active {
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      font-weight: 700;
+    }
+    .tz-opts-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+    .tz-opts-row.is-two-col {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .tz-opts-row > div {
+      min-width: 0;
+    }
+    .tz-custom-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .tz-custom-stack:empty,
+    .tz-custom-stack.is-empty {
+      display: none;
+    }
+    .tz-custom-input {
+      min-height: 36px;
+      padding: 8px 12px !important;
+      font-size: 13px !important;
+      border: 1px dashed var(--border-strong) !important;
+      background: var(--surface) !important;
+    }
+    .tz-custom-input:focus {
+      border-style: solid !important;
+      border-color: var(--border-focus) !important;
+    }
+    .tz-video-card {
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.02);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    html:not([data-theme="dark"]) .tz-video-card {
+      background: rgba(0, 0, 0, 0.02);
+    }
+    .tz-video-card-title {
       font-family: "Benzin", "Helvetica Neue", Helvetica, Arial, sans-serif;
-      font-size: 14px;
+      font-size: 11.5px;
       font-weight: 600;
-      letter-spacing: 0.1em;
-      color: #7a7a7a;
-      opacity: 0.78;
+      letter-spacing: 0.02em;
+      color: var(--text);
+    }
+    .tz-video-card textarea {
+      padding: 11px 13px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      background-color: var(--surface);
+    }
+    .tz-video-card .field-label {
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+    .tz-video-card .cselect-trigger {
+      min-height: 42px;
+      font-size: 13.5px;
+      background: var(--surface);
+    }
+    .tz-lang-switch {
+      display: inline-flex;
+      align-items: stretch;
+      height: 31px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+    }
+    .tz-lang-btn {
+      width: 36px;
+      border: 0;
+      background: transparent;
+      color: var(--text-soft);
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 0;
+      transition: background-color 0.16s ease, color 0.16s ease;
+    }
+    .tz-lang-btn:hover:not(.active):not(:disabled) {
+      color: var(--text);
+    }
+    .tz-lang-btn.active {
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      font-weight: 700;
+    }
+    .tz-lang-btn:disabled {
+      opacity: 0.45;
+      cursor: wait;
+    }
+    .tz-copy-btn {
+      min-height: 31px;
+      padding: 0 12px;
+      font-size: 12px;
+      font-weight: 500;
+      gap: 6px;
+    }
+    .tz-copy-btn.is-locked,
+    .tz-copy-btn:disabled {
+      border-color: var(--border);
+      background: var(--btn-disabled-bg);
+      color: var(--text-soft);
+      cursor: not-allowed;
+      opacity: 0.9;
+    }
+    .tz-copy-btn.is-locked:hover {
+      border-color: var(--border);
+      background: var(--btn-disabled-bg);
+      color: var(--text-soft);
+    }
+    .tz-copy-btn .tz-lock-svg {
+      width: 12px;
+      height: 12px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+    .tz-copy-mini {
+      min-height: 24px;
+      padding: 0 9px;
+      font-size: 11px;
+      gap: 5px;
+    }
+    .tz-result-stage {
+      padding: 20px;
+      min-height: 320px;
+      justify-content: flex-start;
+      gap: 14px;
+      overflow: visible;
+    }
+    .tz-result-stage .out-empty {
+      margin: auto;
+    }
+    .tz-output-block {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+    }
+    .tz-output-block-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .tz-output-block-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .tz-editor {
+      width: 100%;
+      min-height: 120px;
+      border: 0 !important;
+      background: transparent !important;
+      padding: 0 !important;
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-size: 13.5px;
+      line-height: 1.56;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-word;
+      outline: none;
+    }
+    .tz-bundle-divider {
+      width: 100%;
+      height: 1px;
+      background: var(--border);
+      margin: 6px 0;
+    }
+    .tz-translating-banner {
+      font-size: 12px;
+      color: var(--text-soft);
+      font-style: italic;
+    }
+    @media (max-width: 720px) {
+      .tz-punkt-row1,
+      .tz-punkt-row1.is-photo-mode,
+      .tz-opts-row,
+      .tz-opts-row.is-two-col {
+        grid-template-columns: 1fr;
+      }
+      nav.mode-bar.is-tz-bar {
+        max-width: 100%;
+      }
     }
 
     /* Mini-Site Tool Drawers (emoji / fonts) */
@@ -1947,15 +2208,17 @@
       <button id="tzTopBtn" type="button" class="top-mode-btn" data-top-mode="tz">тз</button>
     </nav>
 
-    <!-- Row 2: Platform / Tool Switcher -->
+    <!-- Row 2: Platform / Tool / TZ Sub-Mode Switcher (unified morph bar) -->
     <nav id="platformBar" class="mode-bar" aria-label="Платформи">
       <button type="button" class="mode-pill" data-mode="twitter">twitter</button>
       <button type="button" class="mode-pill" data-mode="reddit">reddit</button>
       <button type="button" class="mode-pill active" data-mode="fans-creo">fans creo</button>
       <button type="button" class="mode-pill" data-mode="telegram">telegram</button>
       <button id="fypPill" type="button" class="mode-pill" data-mode="fyp">fyp</button>
-      <button id="emojiPill" type="button" class="mode-pill mode-secondary" data-mode="emoji">emoji</button>
+      <button id="emojiPill" type="button" class="mode-pill mode-secondary" data-mode="emoji">emojidb</button>
       <button id="fontsPill" type="button" class="mode-pill mode-secondary" data-mode="fonts">fonts</button>
+      <button id="tzPunktPill" type="button" class="mode-pill tz-sub-pill is-collapsed" data-tz-mode="punkt" aria-hidden="true" tabindex="-1">пункт</button>
+      <button id="tzBundlePill" type="button" class="mode-pill tz-sub-pill is-collapsed" data-tz-mode="bundle" aria-hidden="true" tabindex="-1">бандл</button>
     </nav>
 
     <!-- Create / Remix 2-Column Workspace -->
@@ -2023,6 +2286,21 @@
             <div>
               <label class="field-label" for="ctaSelect">тон байту</label>
               <select id="ctaSelect"></select>
+            </div>
+            <div id="redditEmojiWrap" class="control-caps">
+              <span class="field-label">emoji</span>
+              <button
+                id="redditEmojiToggle"
+                type="button"
+                class="caps-switch is-on"
+                data-platform="fans-creo"
+                role="switch"
+                aria-checked="true"
+                title="увімкнути або вимкнути емодзі у тайтлах"
+              >
+                <span class="caps-track"><span class="caps-knob"></span></span>
+                <span id="emojiToggleHeart" class="caps-label reddit-emoji-heart" aria-hidden="true">💙</span>
+              </button>
             </div>
           </div>
         </div>
@@ -2141,47 +2419,278 @@
       </section>
     </div>
 
-    <!-- ТЗ Placeholder Section (gray company logo without Т + soon) -->
+    <!-- ТЗ Mode 2-Column Workspace (Пункт & Бандл — UPD 23.12) -->
     <section id="tzSection" class="tz-section hidden" aria-label="тз">
-      <svg class="tz-soon-logo" viewBox="0 0 2949 3405" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <g clip-path="url(#clip0_tz_logo)">
-          <mask id="mask0_tz_logo" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="752" y="0" width="2195" height="1647">
-            <path d="M752.598 0H2946.56V1646.32H752.598V0Z" fill="white"/>
-          </mask>
-          <g mask="url(#mask0_tz_logo)">
-            <mask id="mask1_tz_logo" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="752" y="0" width="2195" height="1647">
-              <path d="M2234.27 1234.94L2241.67 1239.18L2946.57 1646.15V850.474L2217.36 429.466H2217.31L1473.43 0.0390625L752.742 416.094V1211.77L1473.43 795.698L2234.27 1234.94Z" fill="white"/>
-            </mask>
-            <g mask="url(#mask1_tz_logo)">
-              <path d="M2234.27 1234.94L2241.67 1239.18L2946.57 1646.15V850.474L2217.36 429.466H2217.31L1473.43 0.0390625L752.742 416.094V1211.77L1473.43 795.698L2234.27 1234.94Z" fill="currentColor" stroke-width="223.539" stroke="currentColor"/>
-            </g>
-          </g>
-          <mask id="mask2_tz_logo" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="784" y="1320" width="2163" height="2083">
-            <path d="M784.246 1320.28H2946.56V3402.04H784.246V1320.28Z" fill="white"/>
-          </mask>
-          <g mask="url(#mask2_tz_logo)">
-            <path d="M2241.64 2162.82L1505.09 2588.02L1489.26 2597.2L784.348 3004.17L1473.43 3401.98L2209.98 2976.77L2946.56 2551.46V1719.24L2257.46 1321.42V2153.64L2241.64 2162.82Z" fill="currentColor"/>
-          </g>
-          <mask id="mask3_tz_logo" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="2257" y="1320" width="690" height="400">
-            <path d="M2257.46 1320.28H2946.56V1719.32H2257.46V1320.28Z" fill="white"/>
-          </mask>
-          <g mask="url(#mask3_tz_logo)">
-            <path d="M2946.56 1719.28L2257.47 1321.42V1321.45L2946.56 1719.28Z" fill="currentColor"/>
-          </g>
-          <mask id="mask4_tz_logo" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="451" width="1411" height="2521">
-            <path d="M0 451.113H1410.7V2971.15H0V451.113Z" fill="white"/>
-          </mask>
-          <g mask="url(#mask4_tz_logo)">
-            <path d="M689.424 1321.37V452.654L0.335938 850.477V2551.49L721.092 2967.54L1079.92 2760.37L1410.16 2569.73L689.424 2153.63V1321.37Z" fill="currentColor"/>
-          </g>
-        </g>
-        <defs>
-          <clipPath id="clip0_tz_logo">
-            <rect width="2949" height="3404.68" fill="white"/>
-          </clipPath>
-        </defs>
-      </svg>
-      <div class="tz-soon-text">soon</div>
+      <div class="grid tz-grid">
+        <form id="tzForm" class="panel">
+          <!-- ПУНКТ РЕЖИМ -->
+          <div id="tzPunktFields" class="controls-stack">
+            <div id="tzPunktRow1" class="tz-punkt-row1">
+              <div>
+                <span class="field-label">ТИП КОНТЕНТУ</span>
+                <div class="tz-segmented" role="group" aria-label="Тип контенту">
+                  <button id="tzPunktTypePhoto" type="button" class="tz-seg-btn" data-tz-content="photo">фото</button>
+                  <button id="tzPunktTypeVideo" type="button" class="tz-seg-btn active" data-tz-content="video">відео</button>
+                </div>
+              </div>
+              <div id="tzPunktDurationWrap">
+                <label class="field-label" for="tzPunktDuration">ТРИВАЛІСТЬ</label>
+                <select id="tzPunktDuration">
+                  <option value="0-30s">0–30 сек</option>
+                  <option value="30s-1m" selected>30 сек – 1 хв</option>
+                  <option value="1-2">1–2 хв</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="tzPunktLook">ОБРАЗ</label>
+                <input id="tzPunktLook" type="text" placeholder="можна написати образ моделі" />
+              </div>
+            </div>
+
+            <div>
+              <label class="field-label" for="tzPunktPlot">ЗАГАЛЬНИЙ СЮЖЕТ</label>
+              <textarea
+                id="tzPunktPlot"
+                rows="5"
+                placeholder="опишіть головну ідею пункту&#10;наприклад: таємна мастурбація ділдо в іншій спальні в позі місіонер + доггі та фото з акцентом ніби модель не бачить"
+              ></textarea>
+            </div>
+
+            <div>
+              <div id="tzPunktOptsRow" class="tz-opts-row">
+                <div>
+                  <label class="field-label" for="tzPunktFormat">формат зйомки</label>
+                  <select id="tzPunktFormat">
+                    <option value="auto">авто</option>
+                    <option value="vertical">вертикально</option>
+                    <option value="pov">перше обличчя</option>
+                    <option value="horizontal">горизонтально</option>
+                    <option value="horizontal-05">горизонтально камера 0.5</option>
+                    <option value="closeup">клоузап</option>
+                    <option value="custom">свій варіант</option>
+                  </select>
+                </div>
+                <div id="tzPunktLinesWrap">
+                  <label class="field-label" for="tzPunktLines">репліки</label>
+                  <select id="tzPunktLines">
+                    <option value="none">без реплік</option>
+                    <option value="custom">свої репліки</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label" for="tzPunktFetish">фетиш</label>
+                  <select id="tzPunktFetish">
+                    <option value="none">без фетишів</option>
+                    <option value="dildo-pussy">ділдо в пусі</option>
+                    <option value="dildo-mouth">ділдо в роті</option>
+                    <option value="dildo-face">ділдо перед обличчям</option>
+                    <option value="pussy-closeup">пусі клоузап</option>
+                    <option value="ass-closeup">попа клоузап</option>
+                    <option value="legs">ноги</option>
+                    <option value="feet">стопи</option>
+                    <option value="spanking">шльопки по попі</option>
+                    <option value="blowjob">мінет</option>
+                    <option value="custom">свій варіант</option>
+                  </select>
+                </div>
+              </div>
+              <div id="tzPunktCustomStack" class="tz-custom-stack is-empty">
+                <input id="tzPunktFormatCustom" type="text" class="tz-custom-input hidden" placeholder="вкажіть формат зйомки..." />
+                <input id="tzPunktLinesCustom" type="text" class="tz-custom-input hidden" placeholder="вкажіть репліки для моделі..." />
+                <input id="tzPunktFetishCustom" type="text" class="tz-custom-input hidden" placeholder="вкажіть фетиш..." />
+              </div>
+            </div>
+          </div>
+
+          <!-- БАНДЛ РЕЖИМ -->
+          <div id="tzBundleFields" class="controls-stack hidden">
+            <div>
+              <label class="field-label" for="tzBundleLook">ОБРАЗ</label>
+              <input id="tzBundleLook" type="text" placeholder="можна написати образ моделі" />
+            </div>
+
+            <!-- 1 ВІДЕО -->
+            <div class="tz-video-card">
+              <div class="tz-video-card-title">1 ВІДЕО</div>
+              <textarea
+                id="tzB1Plot"
+                rows="3"
+                placeholder="загальний сюжет 1 відео (наприклад: мастурбація пальчиками, знайшла ділдо під подушкою)"
+              ></textarea>
+              <div>
+                <div class="tz-opts-row">
+                  <div>
+                    <label class="field-label" for="tzB1Format">формат зйомки</label>
+                    <select id="tzB1Format">
+                      <option value="auto">авто</option>
+                      <option value="vertical">вертикально</option>
+                      <option value="pov">перше обличчя</option>
+                      <option value="horizontal">горизонтально</option>
+                      <option value="horizontal-05">горизонтально камера 0.5</option>
+                      <option value="closeup">клоузап</option>
+                      <option value="custom">свій варіант</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="field-label" for="tzB1Lines">репліки</label>
+                    <select id="tzB1Lines">
+                      <option value="none">без реплік</option>
+                      <option value="custom">свої репліки</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="field-label" for="tzB1Fetish">фетиш</label>
+                    <select id="tzB1Fetish">
+                      <option value="none">без фетишів</option>
+                      <option value="dildo-pussy">ділдо в пусі</option>
+                      <option value="dildo-mouth">ділдо в роті</option>
+                      <option value="dildo-face">ділдо перед обличчям</option>
+                      <option value="pussy-closeup">пусі клоузап</option>
+                      <option value="ass-closeup">попа клоузап</option>
+                      <option value="legs">ноги</option>
+                      <option value="feet">стопи</option>
+                      <option value="spanking">шльопки по попі</option>
+                      <option value="blowjob">мінет</option>
+                      <option value="custom">свій варіант</option>
+                    </select>
+                  </div>
+                </div>
+                <div id="tzB1CustomStack" class="tz-custom-stack is-empty">
+                  <input id="tzB1FormatCustom" type="text" class="tz-custom-input hidden" placeholder="формат зйомки..." />
+                  <input id="tzB1LinesCustom" type="text" class="tz-custom-input hidden" placeholder="вкажіть репліки..." />
+                  <input id="tzB1FetishCustom" type="text" class="tz-custom-input hidden" placeholder="вкажіть фетиш..." />
+                </div>
+              </div>
+            </div>
+
+            <!-- 2 ВІДЕО -->
+            <div class="tz-video-card">
+              <div class="tz-video-card-title">2 ВІДЕО</div>
+              <textarea
+                id="tzB2Plot"
+                rows="3"
+                placeholder="загальний сюжет 2 відео (наприклад: мастурбація ділдо в іншій спальні в позі місіонер + доггі)"
+              ></textarea>
+              <div>
+                <div class="tz-opts-row">
+                  <div>
+                    <label class="field-label" for="tzB2Format">формат зйомки</label>
+                    <select id="tzB2Format">
+                      <option value="auto">авто</option>
+                      <option value="vertical">вертикально</option>
+                      <option value="pov">перше обличчя</option>
+                      <option value="horizontal">горизонтально</option>
+                      <option value="horizontal-05">горизонтально камера 0.5</option>
+                      <option value="closeup">клоузап</option>
+                      <option value="custom">свій варіант</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="field-label" for="tzB2Lines">репліки</label>
+                    <select id="tzB2Lines">
+                      <option value="none">без реплік</option>
+                      <option value="custom">свої репліки</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="field-label" for="tzB2Fetish">фетиш</label>
+                    <select id="tzB2Fetish">
+                      <option value="none">без фетишів</option>
+                      <option value="dildo-pussy">ділдо в пусі</option>
+                      <option value="dildo-mouth">ділдо в роті</option>
+                      <option value="dildo-face">ділдо перед обличчям</option>
+                      <option value="pussy-closeup">пусі клоузап</option>
+                      <option value="ass-closeup">попа клоузап</option>
+                      <option value="legs">ноги</option>
+                      <option value="feet">стопи</option>
+                      <option value="spanking">шльопки по попі</option>
+                      <option value="blowjob">мінет</option>
+                      <option value="custom">свій варіант</option>
+                    </select>
+                  </div>
+                </div>
+                <div id="tzB2CustomStack" class="tz-custom-stack is-empty">
+                  <input id="tzB2FormatCustom" type="text" class="tz-custom-input hidden" placeholder="формат зйомки..." />
+                  <input id="tzB2LinesCustom" type="text" class="tz-custom-input hidden" placeholder="вкажіть репліки..." />
+                  <input id="tzB2FetishCustom" type="text" class="tz-custom-input hidden" placeholder="вкажіть фетиш..." />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="tzErr" class="error-box hidden"></div>
+
+          <button id="tzGenBtn" type="submit" class="btn-primary">створити тз</button>
+        </form>
+
+        <!-- RIGHT PANEL: ТЗ OUTPUT -->
+        <section class="panel tz-out-panel">
+          <div class="out-header">
+            <div class="out-title-group">
+              <div id="tzOutTitle" class="out-title">ПОЯСНЕННЯ ДЛЯ МОДЕЛІ</div>
+              <div id="tzTranslatingBanner" class="tz-translating-banner hidden">перекладаємо...</div>
+            </div>
+            <div class="out-actions">
+              <div id="tzLangSwitch" class="tz-lang-switch hidden" role="group" aria-label="Мова ТЗ">
+                <button type="button" class="tz-lang-btn active" data-tz-lang="ua">UA</button>
+                <button type="button" class="tz-lang-btn" data-tz-lang="ru">RU</button>
+                <button type="button" class="tz-lang-btn" data-tz-lang="en">EN</button>
+              </div>
+              <button id="tzCopyAllBtn" type="button" class="btn-ghost tz-copy-btn hidden"></button>
+            </div>
+          </div>
+
+          <div id="tzResultStage" class="result-stage tz-result-stage">
+            <div id="tzOutEmpty" class="out-empty">тут з'явиться пояснення для моделі</div>
+
+            <!-- Punkt Editable Output -->
+            <div id="tzPunktOutputWrap" class="tz-output-block hidden">
+              <div
+                id="tzPunktEditor"
+                class="tz-editor"
+                contenteditable="true"
+                spellcheck="false"
+                role="textbox"
+                aria-multiline="true"
+                aria-label="Готове ТЗ пункту"
+              ></div>
+            </div>
+
+            <!-- Bundle Editable Output (1 відео + 2 відео) -->
+            <div id="tzBundleOutputWrap" class="tz-output-block hidden">
+              <div class="tz-output-block-head">
+                <div id="tzBundleV1Heading" class="tz-output-block-title">1 відео</div>
+                <button id="tzCopyV1Btn" type="button" class="btn-ghost tz-copy-btn tz-copy-mini"></button>
+              </div>
+              <div
+                id="tzBundleV1Editor"
+                class="tz-editor"
+                contenteditable="true"
+                spellcheck="false"
+                role="textbox"
+                aria-multiline="true"
+                aria-label="Готове ТЗ 1 відео"
+              ></div>
+
+              <div class="tz-bundle-divider"></div>
+
+              <div class="tz-output-block-head">
+                <div id="tzBundleV2Heading" class="tz-output-block-title">2 відео</div>
+                <button id="tzCopyV2Btn" type="button" class="btn-ghost tz-copy-btn tz-copy-mini"></button>
+              </div>
+              <div
+                id="tzBundleV2Editor"
+                class="tz-editor"
+                contenteditable="true"
+                spellcheck="false"
+                role="textbox"
+                aria-multiline="true"
+                aria-label="Готове ТЗ 2 відео"
+              ></div>
+            </div>
+          </div>
+        </section>
+      </div>
     </section>
 
     <!-- Title Analysis Mode Panel -->
@@ -3003,7 +3512,7 @@
       ]
     };
 
-    /* Platform-aware META (target action) options — Fans Creo, Twitter & Telegram (hidden on Reddit) */
+    /* Platform-aware META (target action) options — Fans Creo, Twitter, Telegram & Reddit */
     const META_OPTIONS = {
       "fans-creo": [
         { value: "off", label: "вимкнено" },
@@ -3034,7 +3543,13 @@
         { value: "sub-premium-of", label: "subscribe to my premium OF" },
         { value: "sub-fansly", label: "subscribe to my Fansly" }
       ],
-      "reddit": []
+      "reddit": [
+        { value: "off", label: "вимкнено" },
+        { value: "comment", label: "comment" },
+        { value: "sub-free-of", label: "subscribe to my free OF" },
+        { value: "sub-premium-of", label: "subscribe to my premium OF" },
+        { value: "sub-fansly", label: "subscribe to my Fansly" }
+      ]
     };
 
     const NO_TOPIC_OK_METAS = new Set([
@@ -3091,7 +3606,7 @@
     const PLATFORM_CTA_CONTEXT = {
       "fans-creo": 'STRICT NO UNREQUESTED ACTION CTA (Fans Creo): Because no specific ЗАКЛИК action is selected, ABSOLUTELY NEVER write "unlock", "unlock post", "unlock message", "msg", "open my message", "see all videos & pics", "tip", "tip post", "subscribe", or "DM me"! Finish ONLY with a simple, lively, plot-tied bait question with light improvisation (fck/fcking spelling, ZERO violence, ZERO "babe"/"baby").',
       "twitter": 'STRICT NO UNREQUESTED ACTION CTA (Twitter): Because no specific ЗАКЛИК action is selected, ABSOLUTELY NEVER write "rt", "retweet", "like", "comment", "reply", "subscribe", "OF", "Fansly", "unlock", or "tip"! Finish ONLY with a simple, lively, plot-tied bait question with light improvisation tied to THIS scene and MY body.',
-      "reddit": 'STRICT NO UNREQUESTED ACTION CTA (Reddit): NEVER write "unlock", "message", "tip", "rt", or "subscribe" — finish ONLY with a simple, blunt, plot-tied question tied to THIS scene (ZERO emojis).',
+      "reddit": 'STRICT NO UNREQUESTED ACTION CTA (Reddit): Because no specific МЕТА БАЙТУ action is selected, NEVER write "unlock", "message", "tip", "rt", "comment", "subscribe", "OF", or "Fansly" — finish ONLY with a simple, blunt, plot-tied question tied to THIS scene.',
       "telegram": 'STRICT NO UNREQUESTED ACTION CTA (Telegram LIFE): Because no specific МЕТА БАЙТУ action is selected, ABSOLUTELY NEVER write "drop reaction", "tap reaction", "dm me", "subscribe", "OF", "Fansly", "link", "unlock", or "tip"! Finish ONLY with a warm, playful, lifestyle/light-flirty question tied directly to THIS topic (ZERO nudity or explicit sex words).'
     };
 
@@ -3252,10 +3767,10 @@ u opening the door or making me beg? 🩷`,
 
 # REDDIT NSFW TITLE RULES (STRICT)
 - ULTRA SHORT, SIMPLE, BLUNT (1–2 very short lines, max 10–12 words total unless longer is requested).
-- ZERO EMOJIS! NEVER put ANY emoji or kaomoji in Reddit titles.
+- ZERO EMOJIS by default! NEVER put ANY emoji or kaomoji in Reddit titles UNLESS "REDDIT EMOJI = ON" is explicitly specified in Notes (then include STRICTLY 1 emoji matching the exact topic!).
 - Simple, direct, slightly casual/imperfect real-girl Reddit tone.
 - NO hashtags, NO "unlock", NO poetry, NO complex words.
-- Only include a soft opinion/rating CTA if CTA is explicitly enabled (by default CTA is OFF on Reddit).
+- Only include a comment / OF / Fansly CTA when explicitly requested in Notes (keep even those ULTRA SHORT in classic Reddit style!).
 
 # GOLD STANDARD EXAMPLES
 petite girl
@@ -3360,7 +3875,7 @@ would u fuck a shy neighbour like me?`
     const LIFE_PLATFORM_CTA_CONTEXT = {
       "fans-creo": 'STRICT NO UNREQUESTED ACTION CTA (Fans Creo LIFE): Because no specific МЕТА БАЙТУ action is selected, ABSOLUTELY NEVER write "unlock", "unlock post", "unlock message", "msg", "open my message", "see all videos & pics", "tip", "tip post", "subscribe", or "DM me"! Finish ONLY with a warm, lively lifestyle or lightly flirty question tied to THIS topic (ZERO explicit sex words, ZERO violence, ZERO "babe"/"baby", ZERO digits in prose).',
       "twitter": 'STRICT NO UNREQUESTED ACTION CTA (Twitter LIFE): Because no specific МЕТА БАЙТУ action is selected, ABSOLUTELY NEVER write "rt", "retweet", "like", "comment", "reply", "subscribe", "OF", "Fansly", "unlock", or "tip"! Finish ONLY with a lively lifestyle or lightly flirty question tied to THIS topic (ZERO explicit sex words).',
-      "reddit": 'STRICT NO UNREQUESTED ACTION CTA (Reddit LIFE): NEVER write "unlock", "message", "tip", "rt", or "subscribe" — finish ONLY with a simple, natural, clean lifestyle/flirty question tied to THIS topic (ZERO emojis, ZERO explicit sex words).',
+      "reddit": 'STRICT NO UNREQUESTED ACTION CTA (Reddit LIFE): Because no specific МЕТА БАЙТУ action is selected, NEVER write "unlock", "message", "tip", "rt", "comment", "subscribe", "OF", or "Fansly" — finish ONLY with a simple, natural, clean lifestyle/flirty question tied to THIS topic (ZERO explicit sex words).',
       "telegram": 'STRICT NO UNREQUESTED ACTION CTA (Telegram LIFE): Because no specific МЕТА БАЙТУ action is selected, ABSOLUTELY NEVER write "drop reaction", "tap reaction", "dm me", "subscribe", "OF", "Fansly", "link", "unlock", or "tip"! Finish ONLY with a warm, personal Telegram-style lifestyle or lightly flirty question tied to THIS topic (ZERO explicit sex words).'
     };
 
@@ -3441,8 +3956,9 @@ be honest, does this outfit suit me or nah? 🤭`,
 
 # REDDIT — LIFE MODE RULES (STRICT)
 - ULTRA SHORT, SIMPLE, NATURAL (1–2 very short lines, max 10–12 words total unless longer is requested).
-- ZERO EMOJIS! NEVER put ANY emoji or kaomoji in Reddit titles.
+- ZERO EMOJIS by default! NEVER put ANY emoji or kaomoji in Reddit titles UNLESS "REDDIT EMOJI = ON" is explicitly specified in Notes (then include STRICTLY 1 clean emoji matching the exact topic!).
 - Clean everyday lifestyle / selfie / outfit / cute light-flirty vibe — ZERO explicit sex or nudity words, NO hashtags, NO "unlock", NO poetry.
+- Only include a comment / OF / Fansly CTA when explicitly requested in Notes (keep even those ULTRA SHORT in classic Reddit style!).
 
 # EXAMPLES (REDDIT LIFE)
 caught some sun today, how does this look on me?
@@ -3493,6 +4009,9 @@ be honest, would u take me out for coffee in this?`
     const analyzeInfoBtn = document.getElementById("analyzeInfoBtn");
     const tzTopBtn = document.getElementById("tzTopBtn");
     const platformBar = document.getElementById("platformBar");
+    const tzPunktPill = document.getElementById("tzPunktPill");
+    const tzBundlePill = document.getElementById("tzBundlePill");
+    const tzModeButtons = document.querySelectorAll(".mode-pill[data-tz-mode]");
     const modeButtons = document.querySelectorAll(".mode-pill[data-mode]");
     const fypPill = document.getElementById("fypPill");
     const emojiPill = document.getElementById("emojiPill");
@@ -3526,6 +4045,9 @@ be honest, would u take me out for coffee in this?`
     const metaSelect = document.getElementById("metaSelect");
     const capsToggle = document.getElementById("capsToggle");
     const capsStateLabel = document.getElementById("capsStateLabel");
+    const redditEmojiWrap = document.getElementById("redditEmojiWrap");
+    const redditEmojiToggle = document.getElementById("redditEmojiToggle");
+    const emojiToggleHeart = document.getElementById("emojiToggleHeart");
     const genErr = document.getElementById("genErr");
     const genBtn = document.getElementById("genBtn");
 
@@ -3577,10 +4099,10 @@ be honest, would u take me out for coffee in this?`
 
     function createPlatformStateMap() {
       return {
-        "twitter": { history: [], activeIdx: 0, hasGenerated: false, lastPrompt: "", promptDraft: "", format: "auto", length: "shorter", bait: "auto", cta: "auto", meta: "off", contentMode: "nude" },
-        "reddit": { history: [], activeIdx: 0, hasGenerated: false, lastPrompt: "", promptDraft: "", format: "auto", length: "shorter", bait: "auto", cta: "off", meta: "off", contentMode: "nude" },
-        "fans-creo": { history: [], activeIdx: 0, hasGenerated: false, lastPrompt: "", promptDraft: "", format: "auto", length: "shorter", bait: "auto", cta: "auto", meta: "off", contentMode: "nude" },
-        "telegram": { history: [], activeIdx: 0, hasGenerated: false, lastPrompt: "", promptDraft: "", format: "auto", length: "shorter", bait: "auto", cta: "auto", meta: "off", contentMode: "life" }
+        "twitter": { history: [], activeIdx: 0, hasGenerated: false, lastPrompt: "", promptDraft: "", format: "auto", length: "shorter", bait: "auto", cta: "auto", meta: "off", contentMode: "nude", emojiEnabled: true },
+        "reddit": { history: [], activeIdx: 0, hasGenerated: false, lastPrompt: "", promptDraft: "", format: "auto", length: "shorter", bait: "auto", cta: "off", meta: "off", contentMode: "nude", emojiEnabled: false, redditEmoji: false },
+        "fans-creo": { history: [], activeIdx: 0, hasGenerated: false, lastPrompt: "", promptDraft: "", format: "auto", length: "shorter", bait: "auto", cta: "auto", meta: "off", contentMode: "nude", emojiEnabled: true },
+        "telegram": { history: [], activeIdx: 0, hasGenerated: false, lastPrompt: "", promptDraft: "", format: "auto", length: "shorter", bait: "auto", cta: "auto", meta: "off", contentMode: "life", emojiEnabled: true }
       };
     }
 
@@ -4685,10 +5207,11 @@ be honest, would u take me out for coffee in this?`
     function updateNavigationUI() {
       const isAnalyze = activeTopMode === "analyze";
       const isTz = activeTopMode === "tz";
-      const showTzTop = activeGenMode === "fans-creo";
-      const showEmoji = !isAnalyze;
-      const showFansExtensions = !isAnalyze && (activeGenMode === "fans-creo" || activeGenMode === "fyp");
-      const showFonts = !isAnalyze && activeGenMode === "fans-creo";
+      const showTzTop = true;
+      const showMainPlatforms = !isTz;
+      const showEmoji = !isAnalyze && !isTz;
+      const showFansExtensions = !isAnalyze && !isTz && (activeGenMode === "fans-creo" || activeGenMode === "fyp");
+      const showFonts = !isAnalyze && !isTz && (activeGenMode === "fans-creo" || activeGenMode === "telegram");
       const highlightedPlatform = activeToolMode || activeGenMode;
 
       topModeButtons.forEach((btn) => {
@@ -4713,9 +5236,25 @@ be honest, would u take me out for coffee in this?`
       }
 
       platformBar.classList.toggle("is-analysis-bar", isAnalyze);
+      platformBar.classList.toggle("is-tz-bar", isTz);
 
       modeButtons.forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.mode === highlightedPlatform);
+        const m = btn.dataset.mode;
+        if (m === "fyp" || m === "emoji" || m === "fonts") {
+          btn.classList.toggle("active", !isTz && m === highlightedPlatform);
+          return;
+        }
+        btn.classList.toggle("is-collapsed", !showMainPlatforms);
+        btn.classList.toggle("active", showMainPlatforms && m === highlightedPlatform);
+        btn.setAttribute("aria-hidden", showMainPlatforms ? "false" : "true");
+        btn.tabIndex = showMainPlatforms ? 0 : -1;
+      });
+
+      tzModeButtons.forEach((btn) => {
+        btn.classList.toggle("is-collapsed", !isTz);
+        btn.classList.toggle("active", isTz && typeof tzState !== "undefined" && btn.dataset.tzMode === tzState.subMode);
+        btn.setAttribute("aria-hidden", isTz ? "false" : "true");
+        btn.tabIndex = isTz ? 0 : -1;
       });
 
       if (fypPill) {
@@ -4747,9 +5286,12 @@ be honest, would u take me out for coffee in this?`
       if (lockedToLife && st) st.contentMode = "life";
       const isLife = isEffectiveLifeMode(activeGenMode, st);
 
+      contentModeToggle.classList.toggle("hidden", lockedToLife);
       contentModeToggle.classList.toggle("is-life", isLife);
       contentModeToggle.classList.toggle("is-locked", lockedToLife);
       contentModeToggle.setAttribute("aria-checked", isLife ? "true" : "false");
+      contentModeToggle.setAttribute("aria-hidden", lockedToLife ? "true" : "false");
+      contentModeToggle.tabIndex = lockedToLife ? -1 : 0;
       if (lockedToLife) {
         contentModeToggle.setAttribute("aria-disabled", "true");
         contentModeToggle.title = "telegram працює тільки в режимі ЛАЙФ";
@@ -4797,6 +5339,45 @@ be honest, would u take me out for coffee in this?`
       });
     }
 
+    const PLATFORM_EMOJI_HEARTS = {
+      "fans-creo": "💙",
+      "telegram": "🤍",
+      "reddit": "🧡",
+      "twitter": "❤️"
+    };
+
+    function syncRedditEmojiUI() {
+      if (!redditEmojiWrap || !redditEmojiToggle) return;
+      const isReddit = activeGenMode === "reddit";
+      redditEmojiWrap.classList.remove("hidden");
+      if (controlsRow2) {
+        controlsRow2.classList.add("has-reddit-emoji");
+      }
+      const st = getCurrentState();
+      const isOn = Boolean(st && (typeof st.emojiEnabled === "boolean" ? st.emojiEnabled : (isReddit ? st.redditEmoji : true)));
+      redditEmojiToggle.dataset.platform = activeGenMode;
+      if (emojiToggleHeart) {
+        emojiToggleHeart.textContent = PLATFORM_EMOJI_HEARTS[activeGenMode] || "💙";
+      }
+      redditEmojiToggle.classList.toggle("is-on", isOn);
+      redditEmojiToggle.setAttribute("aria-checked", isOn ? "true" : "false");
+      redditEmojiToggle.title = isReddit
+        ? "додавати 1 емодзі суто в тему тайтла (Reddit)"
+        : "увімкнути або вимкнути емодзі у тайтлах";
+    }
+
+    if (redditEmojiToggle) {
+      redditEmojiToggle.addEventListener("click", () => {
+        const st = getCurrentState();
+        if (!st) return;
+        const nextVal = !Boolean(st.emojiEnabled);
+        st.emojiEnabled = nextVal;
+        if (activeGenMode === "reddit") st.redditEmoji = nextVal;
+        syncRedditEmojiUI();
+        resetGenBtnAfterControlChange();
+      });
+    }
+
     function syncCreateRemixWorkspace() {
       if (activeTopMode === "tz") {
         generatorGrid.classList.add("hidden");
@@ -4822,6 +5403,7 @@ be honest, would u take me out for coffee in this?`
         promptLabel.textContent = "ТЕМА ТАЙТЛА";
       }
       syncContentModeUI();
+      syncRedditEmojiUI();
       promptInput.value = st.promptDraft || "";
       renderFormatOptions(activeGenMode, st);
       renderCtaOptions(activeGenMode, st);
@@ -4850,7 +5432,6 @@ be honest, would u take me out for coffee in this?`
     }
 
     function setTopMode(topMode) {
-      if (topMode === "tz" && activeGenMode !== "fans-creo") return;
       hideMagicPopup(true);
       closeAllCustomSelects(false);
       if (activeTopMode === "create" || activeTopMode === "remix") {
@@ -4880,6 +5461,7 @@ be honest, would u take me out for coffee in this?`
         fypGrid.classList.add("hidden");
         analysisPanel.classList.add("hidden");
         tzSection.classList.remove("hidden");
+        if (typeof syncTzUI === "function") syncTzUI();
       } else {
         if (topMode === "remix" && activeGenMode === "fyp") {
           activeGenMode = "fans-creo";
@@ -4898,7 +5480,7 @@ be honest, would u take me out for coffee in this?`
     function setActiveMode(mode) {
       hideMagicPopup(true);
       closeAllCustomSelects(false);
-      if (mode === "fonts" && (activeTopMode === "analyze" || activeGenMode !== "fans-creo")) return;
+      if (mode === "fonts" && (activeTopMode === "analyze" || (activeGenMode !== "fans-creo" && activeGenMode !== "telegram"))) return;
       if (mode === "fyp" && (activeTopMode === "analyze" || !["fans-creo", "fyp"].includes(activeGenMode))) return;
       if (mode === "emoji" && activeTopMode === "analyze") return;
 
@@ -5204,7 +5786,8 @@ be honest, would u take me out for coffee in this?`
         out = stripFreeForPaidSwap(out);
       }
 
-      if (mode === "reddit") {
+      const shouldStripEmojis = (mode === "reddit" && !(opts && opts.allowRedditEmoji)) || Boolean(opts && opts.disableEmojis);
+      if (shouldStripEmojis) {
         out = out
           .replace(EMOJI_GRAPHEME_RE, "")
           .replace(/[\p{Extended_Pictographic}\u{1FA70}-\u{1FAFF}\u{FE0F}\u{200D}]/gu, "")
@@ -5215,8 +5798,8 @@ be honest, would u take me out for coffee in this?`
         if (opts && opts.heartPlan) {
           out = diversifyHeartsInText(out, opts.heartPlan);
         }
-        /* Cap total individual pictographic emojis (default 3; 5 allowed for structured free-to-paid-long bullet lists) */
-        const emojiCap = (opts && typeof opts.maxEmojiCap === "number") ? opts.maxEmojiCap : 3;
+        /* Cap total individual pictographic emojis (Reddit=1 when ON; default=3; 5–7 allowed for structured promo lists) */
+        const emojiCap = (opts && typeof opts.maxEmojiCap === "number") ? opts.maxEmojiCap : (mode === "reddit" ? 1 : 3);
         out = capTotalEmojis(out, emojiCap);
       }
 
@@ -5514,7 +6097,7 @@ be honest, would u take me out for coffee in this?`
       return { start, end, scope, text: selected };
     }
 
-    function cleanMagicReplacement(raw, originalSelected, scope, mode, isFirstLineAggressive = false, isGgSwap = false, isLifeMode = false) {
+    function cleanMagicReplacement(raw, originalSelected, scope, mode, isFirstLineAggressive = false, isGgSwap = false, isLifeMode = false, allowRedditEmoji = false, disableEmojis = false) {
       let out = stripLeakedMetaNotes(stripMarkdownAsterisks(String(raw || "")))
         .replace(/<think>[\s\S]*?<\/think>/gi, "")
         .replace(/<think>[\s\S]*$/gi, "")
@@ -5524,6 +6107,8 @@ be honest, would u take me out for coffee in this?`
         .trim();
 
       if (!out) return "";
+
+      const stripAllEmojisMagic = disableEmojis || (mode === "reddit" && !allowRedditEmoji);
 
       if (scope === "word") {
         /* Keep strictly a crisp single word/short synonym without extraneous trailing punctuation */
@@ -5539,7 +6124,7 @@ be honest, would u take me out for coffee in this?`
         if (mode === "fans-creo") {
           out = stripFansCreoStalkerWords(stripFansCreoBabe(out.replace(/\bfucking\b/gi, "fcking").replace(/\bfuck\b/gi, "fck")));
         }
-        if (mode === "reddit") {
+        if (stripAllEmojisMagic) {
           out = out.replace(EMOJI_GRAPHEME_RE, "").replace(/[\p{Extended_Pictographic}\u{1FA70}-\u{1FAFF}\u{FE0F}\u{200D}]/gu, "").trim();
         }
         out = preserveCaseReplace(originalSelected, out);
@@ -5567,7 +6152,7 @@ be honest, would u take me out for coffee in this?`
         const hasClock = /\b\d{1,2}(?::\d{2})?\s*(?:am|pm)\b/i.test(originalSelected);
         out = replaceDigitsWithWords(out, hasClock);
       }
-      if (mode === "reddit") {
+      if (stripAllEmojisMagic) {
         out = out
           .replace(EMOJI_GRAPHEME_RE, "")
           .replace(/[\p{Extended_Pictographic}\u{1FA70}-\u{1FAFF}\u{FE0F}\u{200D}]/gu, "")
@@ -5578,7 +6163,7 @@ be honest, would u take me out for coffee in this?`
         out = out
           .replace(/([^\s.…])[.…]+(\s*)(?=[\p{Extended_Pictographic}\u{1FA70}-\u{1FAFF}\u2661\u2665])/gu, "$1 ")
           .replace(/([\p{Extended_Pictographic}\u{1FA70}-\u{1FAFF}\u2661\u2665](?:\uFE0F|[\u{1F3FB}-\u{1F3FF}]|\u200D(?:[\p{Extended_Pictographic}\u{1FA70}-\u{1FAFF}]|[\u2640\u2642\u2695\u2194\u2195])(?:\uFE0F|[\u{1F3FB}-\u{1F3FF}])*)*)[ \t]*[.…]+/gu, "$1");
-        out = capTotalEmojis(out, scope === "paragraph" ? 3 : 2);
+        out = capTotalEmojis(out, mode === "reddit" ? 1 : (scope === "paragraph" ? 3 : 2));
       }
 
       /* Preserve uppercase style if the original selected line was ALL CAPS (e.g. aggressive line 1) */
@@ -5753,14 +6338,18 @@ be honest, would u take me out for coffee in this?`
       }
 
       const isPaidSwap = Boolean(curItem && curItem.selectedMeta === "gg-swap-paid");
+      const emojiEnabledMagic = Boolean(curItem && typeof curItem.emojiEnabled === "boolean" ? curItem.emojiEnabled : (st ? Boolean(st.emojiEnabled) : mode !== "reddit"));
+      const allowRedditEmojiMagic = mode === "reddit" && emojiEnabledMagic;
+      const disableEmojisMagic = !emojiEnabledMagic;
+      const noEmojiMagicNote = disableEmojisMagic ? " STRICTLY ZERO emojis!" : "";
       const lifeNote = isLifeMagic ? ' STRICT LIFE MODE (ZERO NUDITY / ZERO EXPLICIT SEX): NEVER add hardcore sex words (NO fck/fuck, pussy, cock, dick, boobs, tits, ass, cum, horny, naked) — keep wording light, warm, lifestyle/flirty!' : "";
       const complianceLine = mode === "fans-creo"
-        ? `Platform rules (Fans Creo): ${isLifeMagic ? "clean lifestyle wording (ZERO explicit sex words)" : 'use "fck"/"fcking"'}, ZERO violence words, ZERO "babe"/"baby", ZERO "stalker"/"stalking"/"spying", NO commas before "or", ALWAYS "my"/"me" (or "she"/"her" if promo is about another model NAME), ZERO markdown asterisks (** or *), keep any 1)/2)/3) or 7am/8pm labels intact.${isPaidSwap ? ' STRICTLY NEVER write the word "free" or "FREE"!' : ""}${lifeNote}`
+        ? `Platform rules (Fans Creo): ${isLifeMagic ? "clean lifestyle wording (ZERO explicit sex words)" : 'use "fck"/"fcking"'}, ZERO violence words, ZERO "babe"/"baby", ZERO "stalker"/"stalking"/"spying", NO commas before "or", ALWAYS "my"/"me" (or "she"/"her" if promo is about another model NAME), ZERO markdown asterisks (** or *), keep any 1)/2)/3) or 7am/8pm labels intact.${isPaidSwap ? ' STRICTLY NEVER write the word "free" or "FREE"!' : ""}${noEmojiMagicNote}${lifeNote}`
         : mode === "reddit"
-          ? `Platform rules (Reddit): STRICTLY ZERO emojis, simple blunt everyday English, NO commas before "or", ZERO markdown asterisks (** or *).${lifeNote}`
+          ? `Platform rules (Reddit): ${allowRedditEmojiMagic ? "keep at most 1 topic-matched emoji (never 2+)" : "STRICTLY ZERO emojis"}, simple blunt ultra-short everyday English, NO commas before "or", ZERO markdown asterisks (** or *).${lifeNote}`
           : mode === "telegram"
-            ? `Platform rules (Telegram LIFE): warm personal Telegram channel English, NO commas before "or", ALWAYS "my"/"me" (or "she"/"her" on swap channel), ZERO markdown asterisks (** or *).${lifeNote}`
-            : `Platform rules (Twitter): simple everyday American English, NO commas before "or", ALWAYS "my"/"me", ZERO markdown asterisks (** or *).${lifeNote}`;
+            ? `Platform rules (Telegram LIFE): warm personal Telegram channel English, NO commas before "or", ALWAYS "my"/"me" (or "she"/"her" on swap channel), ZERO markdown asterisks (** or *).${noEmojiMagicNote}${lifeNote}`
+            : `Platform rules (Twitter): simple everyday American English, NO commas before "or", ALWAYS "my"/"me", ZERO markdown asterisks (** or *).${noEmojiMagicNote}${lifeNote}`;
 
       let taskSpec = "";
       let maxTokens = 95;
@@ -5847,7 +6436,7 @@ Do NOT repeat any of these previous wordings: ${avoidList.map((v) => `"${v}"`).j
         const rawOut = data?.choices?.[0]?.message?.content || "";
         const isFirstLineAgg = Boolean(curItem && curItem.preserveFirstLineCaps) && !fullText.slice(0, sel.start).includes("\n");
         const isGgSwapItem = Boolean(curItem && (curItem.selectedMeta === "gg-swap-free" || curItem.selectedMeta === "gg-swap-paid" || curItem.selectedMeta === "swap-channel"));
-        let replacement = cleanMagicReplacement(rawOut, sel.text, sel.scope, mode, isFirstLineAgg, isGgSwapItem, isLifeMagic);
+        let replacement = cleanMagicReplacement(rawOut, sel.text, sel.scope, mode, isFirstLineAgg, isGgSwapItem, isLifeMagic, allowRedditEmojiMagic, disableEmojisMagic);
         if (isPaidSwap) replacement = stripFreeForPaidSwap(replacement);
 
         if (!replacement) throw new Error("не вдалося підібрати варіант — спробуй ще раз");
@@ -6174,10 +6763,14 @@ Do NOT repeat any of these previous wordings: ${avoidList.map((v) => `"${v}"`).j
         if (opts && opts.selectedMeta) {
           rawCleaned = ensurePromoPlaceholders(rawCleaned, opts.selectedMeta, mode);
         }
-        /* Reliability guarantee: on Fans Creo / Twitter / Telegram, NEVER finish with 0 or 1 emoji (always 2 to maxCap emojis) */
+        /* Reliability guarantee: skip when emojis are toggled OFF; otherwise Reddit gets 1 topic emoji and other platforms get 2 to maxCap emojis */
         const maxEmojiCap = (opts && typeof opts.maxEmojiCap === "number") ? opts.maxEmojiCap : 3;
-        if (mode !== "reddit" && countPictographicEmojis(rawCleaned) < 2) {
-          rawCleaned = ensureMinEmojis(rawCleaned, fallbackEmojiPool, 2, maxEmojiCap, Boolean(opts && opts.isLifeMode));
+        if (!(opts && opts.disableEmojis)) {
+          if (mode === "reddit" && opts && opts.allowRedditEmoji && countPictographicEmojis(rawCleaned) < 1) {
+            rawCleaned = ensureMinEmojis(rawCleaned, fallbackEmojiPool, 1, 1, Boolean(opts && opts.isLifeMode));
+          } else if (mode !== "reddit" && countPictographicEmojis(rawCleaned) < 2) {
+            rawCleaned = ensureMinEmojis(rawCleaned, fallbackEmojiPool, 2, maxEmojiCap, Boolean(opts && opts.isLifeMode));
+          }
         }
         /* Exact 3/10 leading emoji guarantee on Fans Creo / Twitter / Telegram */
         if (mode !== "reddit" && opts && opts.requireLeadingEmoji) {
@@ -6239,8 +6832,8 @@ Do NOT repeat any of these previous wordings: ${avoidList.map((v) => `"${v}"`).j
       "tip and see more"
     ];
 
-    function buildMetaInstruction(mode, selectedMeta, selectedCta, isLifeMode = false) {
-      if (!selectedMeta || selectedMeta === "off" || mode === "reddit") return "";
+    function buildMetaInstruction(mode, selectedMeta, selectedCta, isLifeMode = false, disableEmojis = false) {
+      if (!selectedMeta || selectedMeta === "off") return "";
       metaVarCounter++;
 
       const toneMap = {
@@ -6354,7 +6947,9 @@ Do NOT repeat any of these previous wordings: ${avoidList.map((v) => `"${v}"`).j
           const reactEmojis = ["🩷", "🥰", "😍", "🤭", "✨", "🫶🏻", "💋", "🍓", "🤍"];
           const verb = reactVerbs[metaVarCounter % reactVerbs.length];
           const rEmoji = reactEmojis[metaVarCounter % reactEmojis.length];
-          actionSpec = `TARGET ACTION (МЕТА БАЙТУ = drop reaction — TELEGRAM LIFE): Build a fresh, catchy Telegram post-reaction CTA (same mechanics as Twitter rt/reply) rotating "drop" / "tap" / "pick" with ONE clean fitting reaction emoji — e.g. "${verb} ${rEmoji} reaction on this post if you..." or "${verb} ${rEmoji} if you love this vibe..." (pick an actual fitting clean emoji like ${rEmoji}, NOT literal text "«emoji»"!). Tie the "if you..." condition directly to THIS topic (ZERO nudity or explicit sex words!).`;
+          actionSpec = disableEmojis
+            ? `TARGET ACTION (МЕТА БАЙТУ = drop reaction — TELEGRAM LIFE, ZERO EMOJIS): Build a fresh, catchy Telegram post-reaction CTA rotating "drop" / "tap" / "pick" WITHOUT any emojis (e.g. "${verb} a reaction on this post if you...") tied directly to THIS topic (ZERO nudity or explicit sex words!).`
+            : `TARGET ACTION (МЕТА БАЙТУ = drop reaction — TELEGRAM LIFE): Build a fresh, catchy Telegram post-reaction CTA (same mechanics as Twitter rt/reply) rotating "drop" / "tap" / "pick" with ONE clean fitting reaction emoji — e.g. "${verb} ${rEmoji} reaction on this post if you..." or "${verb} ${rEmoji} if you love this vibe..." (pick an actual fitting clean emoji like ${rEmoji}, NOT literal text "«emoji»"!). Tie the "if you..." condition directly to THIS topic (ZERO nudity or explicit sex words!).`;
         } else if (selectedMeta === "swap-channel") {
           positionRule = 'STRICT PLACEHOLDERS: MUST include exact uppercase placeholder "NAME" 1–2 times, refer to her Telegram "channel" (NOT "page"), include 2–4 clean emojis, and end with exact lowercase "link".';
           actionSpec = 'TARGET MODE (swap channel — TELEGRAM LIFE ZERO-PLOT SHOUTOUT): 1:1 mechanics with gg swap, promoting ANOTHER girl\'s Telegram channel in 3rd-person ("she"/"her", placeholder "NAME") — cute aesthetics, fun personal DMs, behind-the-scenes photos, ZERO nudity/hardcore sex, ends with "link".';
@@ -6373,6 +6968,32 @@ Do NOT repeat any of these previous wordings: ${avoidList.map((v) => `"${v}"`).j
           const verb = metaVarCounter % 2 === 0 ? "join my Fansly" : "subscribe to my Fansly";
           positionRule = 'STRICT ENDING: ALWAYS include the exact lowercase placeholder word "link" at the bottom (optionally followed by 1 super-short energetic line on aggressive tone).';
           actionSpec = `TARGET ACTION (МЕТА БАЙТУ = subscribe to my Fansly — TELEGRAM LIFE): Identical goal to Twitter's subscribe to Fansly, interpreted in Telegram LIFE mode (ZERO nudity/hardcore sex!). Playfully tease the full photoset/extra cozy exclusives waiting there and invite him to "${verb}" via the link below, ending with "link".`;
+        }
+      } else if (mode === "reddit") {
+        positionRule = metaVarCounter % 4 === 0
+          ? "POSITION: Weave this ultra-short CTA smoothly into the MIDDLE or END of the Reddit title (keep the ENTIRE title ultra-brief, max 1–2 short lines!)."
+          : "POSITION: Place this ultra-short CTA at the VERY END of the Reddit title (keep the ENTIRE title ultra-brief, max 1–2 short lines!).";
+        if (selectedMeta === "comment") {
+          const cPool = ["comment if u'd do it", "drop a comment", "tell me in comments", "comment below"];
+          const cPhrase = cPool[metaVarCounter % cPool.length];
+          actionSpec = isLifeMode
+            ? `TARGET ACTION (МЕТА БАЙТУ = comment — REDDIT ULTRA-SHORT LIFE): Same reply-bait mechanics as Twitter reply, kept MAXIMALLY BRIEF in blunt casual Reddit style (1–2 super short lines total!) — weave a crisp scene-connected comment ask inspired by "${cPhrase}" (ZERO explicit sex words!).`
+            : `TARGET ACTION (МЕТА БАЙТУ = comment — REDDIT ULTRA-SHORT): Same reply-bait mechanics as Twitter reply, kept MAXIMALLY BRIEF in blunt direct Reddit style (1–2 super short lines total!) — weave a punchy scene-connected comment ask inspired by "${cPhrase}", tied directly to MY body/scene.`;
+        } else if (selectedMeta === "sub-free-of") {
+          const verb = metaVarCounter % 2 === 0 ? "join my free OF" : "subscribe to my free OF";
+          actionSpec = isLifeMode
+            ? `TARGET ACTION (МЕТА БАЙТУ = subscribe to my free OF — REDDIT ULTRA-SHORT LIFE): Same goal as Twitter's subscribe to free OF, kept MAXIMALLY BRIEF in raw Reddit style (1–2 super short lines total, ZERO fluff!) inviting him to "${verb}" (ZERO explicit sex words!).`
+            : `TARGET ACTION (МЕТА БАЙТУ = subscribe to my free OF — REDDIT ULTRA-SHORT): Same goal as Twitter's subscribe to free OF, kept MAXIMALLY BRIEF in blunt direct Reddit style (1–2 super short lines total, ZERO promo fluff!) inviting him to "${verb}" tied to THIS scene.`;
+        } else if (selectedMeta === "sub-premium-of") {
+          const verb = metaVarCounter % 2 === 0 ? "join my VIP OF" : "subscribe to my premium OF";
+          actionSpec = isLifeMode
+            ? `TARGET ACTION (МЕТА БАЙТУ = subscribe to my premium OF — REDDIT ULTRA-SHORT LIFE): Same goal as Twitter's subscribe to premium OF, kept MAXIMALLY BRIEF in raw Reddit style (1–2 super short lines total, ZERO fluff!) inviting him to "${verb}" (ZERO explicit sex words!).`
+            : `TARGET ACTION (МЕТА БАЙТУ = subscribe to my premium OF — REDDIT ULTRA-SHORT): Same goal as Twitter's subscribe to premium OF, kept MAXIMALLY BRIEF in blunt direct Reddit style (1–2 super short lines total, ZERO promo fluff!) inviting him to "${verb}" for the full uncensored scene with ME.`;
+        } else if (selectedMeta === "sub-fansly") {
+          const verb = metaVarCounter % 2 === 0 ? "join my Fansly" : "subscribe to my Fansly";
+          actionSpec = isLifeMode
+            ? `TARGET ACTION (МЕТА БАЙТУ = subscribe to my Fansly — REDDIT ULTRA-SHORT LIFE): Same goal as Twitter's subscribe to Fansly, kept MAXIMALLY BRIEF in raw Reddit style (1–2 super short lines total, ZERO fluff!) inviting him to "${verb}" (ZERO explicit sex words!).`
+            : `TARGET ACTION (МЕТА БАЙТУ = subscribe to my Fansly — REDDIT ULTRA-SHORT): Same goal as Twitter's subscribe to Fansly, kept MAXIMALLY BRIEF in blunt direct Reddit style (1–2 super short lines total, ZERO promo fluff!) inviting him to "${verb}" tied to THIS scene.`;
         }
       }
 
@@ -6559,7 +7180,7 @@ ${commonRules}
   - Rotate subscription verbs naturally from: subscribe / join / follow.`;
     }
 
-    function buildPromoUserPrompt({ selectedMeta, prompt, isRemix, isLonger, selectedCta, slangMode, allLowercase, isReplay, previousText, heartPlan = null, isLifeMode = false }) {
+    function buildPromoUserPrompt({ selectedMeta, prompt, isRemix, isLonger, selectedCta, slangMode, allLowercase, isReplay, previousText, heartPlan = null, isLifeMode = false, disableEmojis = false }) {
       const idx = promoBlueprintCounter++;
       const isSwapChannel = selectedMeta === "swap-channel";
       const isGgSwap = selectedMeta === "gg-swap-free" || selectedMeta === "gg-swap-paid" || isSwapChannel;
@@ -6674,7 +7295,9 @@ ${commonRules}
             : "NO KEYWORDS PROVIDED: Pick fresh enticing benefits/motivations (exclusive hotter pics & videos, full lingerie sets, private DM chats, sweet gifts/offers, closer connection for true lovers)."));
       }
 
-      if (heartPlan) {
+      if (disableEmojis) {
+        notes.push("EMOJI TOGGLE = OFF (STRICTLY ZERO EMOJIS): Write the promo in clean plain text ONLY with ZERO emojis anywhere (for bullet lists use simple '-' dashes instead of emoji bullets)!");
+      } else if (heartPlan) {
         const promoAccents = pickFreshAccentEmojis(4, getRecentEmojisSet());
         notes.push(`EMOJI & HEART DIVERSITY: Vary heart colors using [${heartPlan.primary} ${heartPlan.secondary} ${heartPlan.tertiary}] and optionally weave fresh accents from [${promoAccents.join(" ")}].`);
       }
@@ -6691,7 +7314,7 @@ ${commonRules}
     async function runGeneration() {
       const mode = activeGenMode;
       const isRemix = activeTopMode === "remix";
-      const selectedMeta = mode === "reddit" ? "off" : (metaSelect.value || "off");
+      const selectedMeta = metaSelect.value || "off";
       const prompt = promptInput.value.trim();
       const isPromoMeta = (mode === "fans-creo" && NO_TOPIC_OK_METAS.has(selectedMeta)) || (mode === "telegram" && selectedMeta === "swap-channel");
       const allowEmptyTopic = isPromoMeta && !isRemix;
@@ -6699,6 +7322,9 @@ ${commonRules}
 
       const st = getCurrentState();
       const isLifeMode = isEffectiveLifeMode(mode, st);
+      const emojiEnabled = Boolean(st && (typeof st.emojiEnabled === "boolean" ? st.emojiEnabled : mode !== "reddit"));
+      const allowRedditEmoji = mode === "reddit" && emojiEnabled;
+      const disableEmojis = !emojiEnabled;
       const isReplay = st.hasGenerated && st.lastPrompt === prompt;
       const selectedFormat = formatSelect.value;
       const activeArchetypeMap = isLifeMode ? LIFE_ARCHETYPE_PROFILES : ARCHETYPE_FORMAT_PROFILES;
@@ -6719,9 +7345,10 @@ ${commonRules}
       genErr.classList.add("hidden");
       updateGenButtonUI();
 
+      try {
       genCounter++;
       const slangMode = selectedFormat === "anime" ? "slang" : getNextSlangMode();
-      const heartPlan = mode !== "reddit" ? pickHeartPlanForGen() : null;
+      const heartPlan = emojiEnabled ? pickHeartPlanForGen() : null;
 
       let systemPrompt = "";
       let userMessage = "";
@@ -6730,7 +7357,7 @@ ${commonRules}
       const promptAsksMaleAnatomy = !isLifeMode && PROMPT_EXPLICIT_MALE_ANATOMY_RE.test(prompt);
       const allowMaleAnatomyWords = isLifeMode ? false : (isPromoMeta || promptAsksMaleAnatomy || MALE_ANATOMY_CYCLE[maleAnatomyIdx++ % MALE_ANATOMY_CYCLE.length]);
       let fallbackEmojiPool = [];
-      let maxEmojiCap = 3;
+      let maxEmojiCap = disableEmojis ? 0 : 3;
       let reqMaxTokens = isLonger ? 460 : 380;
       let reqTemp = 0.78;
 
@@ -6748,10 +7375,11 @@ ${commonRules}
           isReplay,
           previousText: isReplay && st.history.length > 0 ? st.history[0].text : "",
           heartPlan,
-          isLifeMode
+          isLifeMode,
+          disableEmojis
         });
-        fallbackEmojiPool = isLifeMode ? LIFE_DEFAULT_EMOJIS : PROMO_FALLBACK_EMOJIS;
-        maxEmojiCap = isFreeToPaidLong ? 7 : 4;
+        fallbackEmojiPool = disableEmojis ? [] : (isLifeMode ? LIFE_DEFAULT_EMOJIS : PROMO_FALLBACK_EMOJIS);
+        maxEmojiCap = disableEmojis ? 0 : (isFreeToPaidLong ? 7 : 4);
         reqMaxTokens = isFreeToPaidLong ? (isLonger ? 400 : 340) : (isGgSwapMeta ? (isLonger ? 280 : 230) : (isLonger ? 230 : 180));
         reqTemp = 0.72;
       } else {
@@ -6759,10 +7387,10 @@ ${commonRules}
       const trailingDots = mode !== "reddit" ? TRAILING_DOTS_CYCLE[trailingDotsIdx++ % TRAILING_DOTS_CYCLE.length] : null;
       /* 20% (every 5th text) natural conversational emotion/reaction, regardless of slang mode */
       useEmotionBurst = genCounter % 5 === 3;
-      /* Every 3rd text on Fans Creo / Twitter (НЮД mode ONLY): multi-emoji sex story combo */
-      const useSexEmojiCombo = !isLifeMode && (mode === "fans-creo" || mode === "twitter") && (genCounter % 3 === 0);
-      /* Exact 3/10 (30%) on Fans Creo / Twitter / Telegram: place 1 emoji at the START of a line/paragraph */
-      useLeadingEmoji = (mode === "fans-creo" || mode === "twitter" || mode === "telegram") && LEADING_EMOJI_CYCLE[leadingEmojiIdx++ % LEADING_EMOJI_CYCLE.length];
+      /* Every 3rd text on Fans Creo / Twitter (НЮД mode + emojis ON): multi-emoji sex story combo */
+      const useSexEmojiCombo = emojiEnabled && !isLifeMode && (mode === "fans-creo" || mode === "twitter") && (genCounter % 3 === 0);
+      /* Exact 3/10 (30%) on Fans Creo / Twitter / Telegram (when emojis ON): place 1 emoji at the START of a line/paragraph */
+      useLeadingEmoji = emojiEnabled && (mode === "fans-creo" || mode === "twitter" || mode === "telegram") && LEADING_EMOJI_CYCLE[leadingEmojiIdx++ % LEADING_EMOJI_CYCLE.length];
       const hasExplicitActionCta = Boolean(selectedMeta && selectedMeta !== "off");
       const hasActiveCta = hasExplicitActionCta || (selectedCta && selectedCta !== "off");
 
@@ -6853,11 +7481,13 @@ ${commonRules}
           extra.push(`STRICT FORMAT = IMAGINE (ALWAYS AT BEGINNING): Start directly with "Imagine: ". NEVER write "POV" or "pov" anywhere in this caption! Do NOT use A)/B)/C) or 1)/2)/3) lists.`);
         }
       } else if (selectedFormat === "before-after") {
-        const emojiNote = mode === "reddit"
-          ? "ZERO emojis."
-          : (isLifeMode
-            ? 'Use contrasting clean emojis matching the cozy Before vs glam/flirty After contrast (e.g. 🧸 or 🤍 on Before, ✨ or 😏 or 😍 on After — total 2 to 3 emojis max, NEVER use 😈!).'
-            : 'Use contrasting safe emojis matching the innocent Before vs dirty After contrast (e.g. 😇 or 🤍 on Before, 🥵 or 🫦 or 💦 on After — total 2 to 3 emojis max, NEVER use 😈!).');
+        const emojiNote = disableEmojis
+          ? "STRICTLY ZERO emojis."
+          : (mode === "reddit"
+            ? "Include STRICTLY 1 topic-matched emoji total (NEVER 2+!)."
+            : (isLifeMode
+              ? 'Use contrasting clean emojis matching the cozy Before vs glam/flirty After contrast (e.g. 🧸 or 🤍 on Before, ✨ or 😏 or 😍 on After — total 2 to 3 emojis max, NEVER use 😈!).'
+              : 'Use contrasting safe emojis matching the innocent Before vs dirty After contrast (e.g. 😇 or 🤍 on Before, 🥵 or 🫦 or 💦 on After — total 2 to 3 emojis max, NEVER use 😈!).'));
         extra.push(isLifeMode
           ? `STRICT FORMAT = BEFORE / AFTER (до/після — LIFE MODE): Build a playful everyday-vs-glam/flirty contrast around the theme with TWO clearly labeled lines — "Before: ..." (casual/cozy setup) on line 1, and "After: ..." (confident, cute, lightly flirty twist — ZERO explicit sex!) on line 2. ${emojiNote} Do NOT use A)/B)/C) or 1)/2)/3) lists.${isLonger ? " Since LENGTH = LONGER, add 1–2 extra cozy/playful lines." : ""}`
           : `STRICT FORMAT = BEFORE / AFTER (до/після): Build a sharp innocent-vs-dirty contrast around the theme with TWO clearly labeled lines — "Before: ..." (innocent/everyday setup) on line 1, and "After: ..." (explicit sexy/dirty twist with ME and MY body) on line 2. ${emojiNote} Do NOT use A)/B)/C) or 1)/2)/3) lists.${isLonger ? " Since LENGTH = LONGER, add 1–2 extra spicy teasing lines around the Before/After contrast." : ""}`);
@@ -6865,20 +7495,26 @@ ${commonRules}
         const useClockStyle = dayFormatCounter++ % 2 === 0;
         const slotCount = isLonger ? "4 to 5" : "3";
         const headerHint = mode === "fans-creo"
-          ? (useClockStyle ? '"one day with me 🥰"' : (isLifeMode ? '"twenty four hours with me ✨"' : '"twenty four hours with me 💦"'))
-          : (useClockStyle ? '"1 day with me 🥰"' : (isLifeMode ? '"24 hours with me ✨"' : '"24 hours with me 💦"'));
+          ? (useClockStyle ? (disableEmojis ? '"one day with me"' : '"one day with me 🥰"') : (disableEmojis ? '"twenty four hours with me"' : (isLifeMode ? '"twenty four hours with me ✨"' : '"twenty four hours with me 💦"')))
+          : (useClockStyle ? (disableEmojis ? '"1 day with me"' : '"1 day with me 🥰"') : (disableEmojis ? '"24 hours with me"' : (isLifeMode ? '"24 hours with me ✨"' : '"24 hours with me 💦"')));
         const styleHint = useClockStyle
           ? `Start with a short header like ${headerHint} followed by ${slotCount} new-line CLOCK TIME slots written WITH DIGITS like "7am:", "9am:", "8pm:", "11pm:" (write times as digits like 7am / 8pm even on Fans Creo!)`
           : `Start with a short header like ${headerHint} followed by ${slotCount} new-line day-part slots ("Morning:", "Afternoon:", "Night:")`;
-        const emoRule = mode === "reddit" ? "STRICTLY ZERO emojis." : "Include 2 to 3 expressive emojis total across the caption.";
+        const emoRule = disableEmojis
+          ? "STRICTLY ZERO emojis."
+          : (mode === "reddit"
+            ? "Include STRICTLY 1 topic-matched emoji total (NEVER 2+!)."
+            : "Include 2 to 3 expressive emojis total across the caption.");
         extra.push(isLifeMode
           ? `STRICT FORMAT = DAY WITH ME (день зі мною — LIFE MODE): ${styleHint}, weaving the user's theme into a fun, cozy, lightly flirty daily routine (coffee, outfits, sunlight selfies, evening vibes & chatting with you — ZERO explicit sex!). Each slot MUST be on its own NEW line. ${emoRule} Do NOT use A)/B)/C) or 1)/2)/3) lists.`
           : `STRICT FORMAT = DAY WITH ME (день зі мною): ${styleHint}, weaving the user's theme into an escalating dirty daily schedule with ME and MY body (waking him up with my mouth, riding ${allowMaleAnatomyWords ? "his cock" : "him"}, dripping wet pussy, finishing on my tits/face). Each slot MUST be on its own NEW line. ${emoRule} Do NOT use A)/B)/C) or 1)/2)/3) lists.`);
       } else if (selectedFormat === "new-year") {
         const nyPool = mode === "fans-creo" ? NEW_YEAR_EMOJIS_SAFE : NEW_YEAR_EMOJIS_ALL;
-        const emoRule = mode === "reddit"
+        const emoRule = disableEmojis
           ? "STRICTLY ZERO emojis."
-          : `Mix 1–2 festive holiday emojis from [${nyPool.join(" ")}] together with 1–2 ${isLifeMode ? "clean cozy/cute" : "spicy"} emojis (total STRICTLY 2 to 3 emojis max!).`;
+          : (mode === "reddit"
+            ? `Include STRICTLY 1 festive emoji from [${nyPool.join(" ")}] (NEVER 2+!).`
+            : `Mix 1–2 festive holiday emojis from [${nyPool.join(" ")}] together with 1–2 ${isLifeMode ? "clean cozy/cute" : "spicy"} emojis (total STRICTLY 2 to 3 emojis max!).`);
         extra.push(isLifeMode
           ? `STRICT FORMAT = NEW YEAR / CHRISTMAS (новорічний — LIFE MODE): Reinterpret the user's topic into a cozy, sparkling New Year / Christmas lifestyle & lightly flirty post (Christmas tree, warm lights, holiday outfit, gifts, wishing Christmas comes sooner — ZERO explicit sex!). Include a VERY BRIEF Merry Christmas / holiday wish woven naturally into the text. ${emoRule} Do NOT use A)/B)/C) or 1)/2)/3) lists.`
           : `STRICT FORMAT = NEW YEAR / CHRISTMAS (новорічний): Reinterpret the user's topic completely into a festive New Year / Christmas dirty adult mini-story (under the Christmas tree, unwrapping me as your present, Santa's naughty helper, holiday lights, cozy winter vibe, ribbons & gifts + explicit sexual action with MY body). Include a VERY BRIEF Merry Christmas / holiday wish woven naturally into the text (e.g., "merry christmas", "merry xmas, sweetie"). ${emoRule} Do NOT use A)/B)/C) or 1)/2)/3) lists.`);
@@ -6889,11 +7525,15 @@ ${commonRules}
             ? 'Keep it super light, playful, and clean ("caught you staring at my new look 😏", "oops forgot the camera was recording my little dance 🤭" — ZERO nudity or explicit sex!).'
             : 'Keep it playful, consensual peeking/watching/caught-you-staring/left-the-camera-on fantasy ("ARE YOU PEEPING? 😏 forgot the camera was turned on… or did i? 🥵 but i love it").');
         extra.push(isLifeMode
-          ? `STRICT FORMAT = LIGHT WATCHING / CAUGHT STARING (сталкер — LIFE MODE): Turn the user's topic into a cute, playful caught-you-staring / forgot-the-camera-was-recording lifestyle moment with light flirting (ZERO nudity or explicit sex!). ${safetyGuard} Do NOT use A)/B)/C) or 1)/2)/3) lists.`
-          : `STRICT FORMAT = LIGHT WATCHING / PEEPING (сталкер): Turn the user's topic into a playful voyeur/peeking/camera-left-on scenario where he catches a peek of me naked/playing with myself and I secretly love that he's watching! ${safetyGuard} Do NOT use A)/B)/C) or 1)/2)/3) lists.`);
+          ? `STRICT FORMAT = SECRET HIDDEN-CAMERA / CAUGHT STARING (сталкер — NEVER military/soldier/game! — LIFE MODE): Turn the user's topic into a cute, playful secret-filming / caught-you-staring / startled lifestyle moment with light flirting (ZERO military/S.T.A.L.K.E.R. game references, ZERO nudity or explicit sex!). ${safetyGuard} Do NOT use A)/B)/C) or 1)/2)/3) lists.`
+          : `STRICT FORMAT = SECRET HIDDEN-CAMERA / PEEPING & GETTING-CAUGHT THRILL (сталкер — NEVER military/soldier/Chernobyl/S.T.A.L.K.E.R. game!): Turn the user's topic into a playful secret hidden-camera / voyeur peeking / getting-caught-fright scenario where he catches a peek of me naked/playing with myself and I secretly love that he's watching! ${safetyGuard} Do NOT use A)/B)/C) or 1)/2)/3) lists.`);
       } else if (archetypeProfile) {
         const chosenAngle = archetypeProfile.angles[archetypeAngleCounter++ % archetypeProfile.angles.length];
         extra.push(`STRICT FORMAT = MODEL ARCHETYPE (${archetypeProfile.name}): ${archetypeProfile.voiceRule(mode)} Creative angle: ${chosenAngle}. Do NOT use A)/B)/C) or 1)/2)/3) lists.`);
+      }
+
+      if (selectedFormat !== "stalker" && /(?:сталкер|stalker)/i.test(prompt)) {
+        extra.push('CRITICAL CLARIFICATION FOR "СТАЛКЕР / STALKER": The user means SECRET HIDDEN-CAMERA FILMING / PEEPING / GETTING-CAUGHT FRIGHT — ABSOLUTELY NEVER a military soldier, army, Chernobyl, wasteland, or the S.T.A.L.K.E.R. video game!');
       }
 
       /* BAIT rules */
@@ -6932,7 +7572,7 @@ ${commonRules}
       }
 
       /* CTA (ЗАКЛИК) & META (МЕТА БАЙТУ) rules */
-      const metaInstruction = buildMetaInstruction(mode, selectedMeta, selectedCta, isLifeMode);
+      const metaInstruction = buildMetaInstruction(mode, selectedMeta, selectedCta, isLifeMode, disableEmojis);
       const activeCtaMap = isLifeMode ? LIFE_CTA_INSTRUCTIONS : CTA_INSTRUCTIONS;
       const activePlatformCtaCtx = isLifeMode ? LIFE_PLATFORM_CTA_CONTEXT : PLATFORM_CTA_CONTEXT;
       if (metaInstruction) {
@@ -6965,7 +7605,9 @@ ${commonRules}
         extra.push("MODEL NAMES RULE: Always write any model/person name (Lola, Mari, Zoey, Kira, Amina, Mona, Emily, Marichka, Lana, Suzanna, Leia, Meri, Ritori, Trixie, Mabel, Katy, Betty, Amelia, Polly, Yasmin, Naty, Jennifer, Ivy, Yumi, Stacy, etc.) starting with a Capital letter.");
       }
 
-      if (mode === "fans-creo" || mode === "twitter" || mode === "telegram") {
+      if (disableEmojis) {
+        extra.push("EMOJI TOGGLE = OFF (STRICTLY ZERO EMOJIS): Do NOT include ANY emoji or kaomoji anywhere in this caption — output clean text ONLY!");
+      } else if (mode === "fans-creo" || mode === "twitter" || mode === "telegram") {
         const { pool, recentList } = await getEmojiDbCandidates(prompt, mode, isLifeMode);
         const recentSet = getRecentEmojisSet();
         const plotHits = detectAllPlotActionEmojis(prompt, recentSet, 2)
@@ -7031,6 +7673,32 @@ ${commonRules}
         if (safeAvoid.length > 0) {
           extra.push(`Avoid reusing recent emojis: ${safeAvoid.join(" ")}`);
         }
+      } else if (mode === "reddit" && allowRedditEmoji) {
+        const { pool, recentList } = await getEmojiDbCandidates(prompt, mode, isLifeMode);
+        const recentSet = getRecentEmojisSet();
+        const plotHits = detectAllPlotActionEmojis(prompt, recentSet, 2)
+          .filter((h) => !isLifeMode || !LIFE_EXPLICIT_EMOJI_SET.has(h.emoji));
+        const nyExtras = selectedFormat === "new-year"
+          ? NEW_YEAR_EMOJIS_ALL.slice().sort(() => Math.random() - 0.5).slice(0, 3)
+          : [];
+        const archExtras = archetypeProfile
+          ? archetypeProfile.emojis.filter((e) => !recentSet.has(e) && (!isLifeMode || !LIFE_EXPLICIT_EMOJI_SET.has(e))).sort(() => Math.random() - 0.5).slice(0, 3)
+          : [];
+        const redditCandidates = [...new Set([
+          ...plotHits.map((h) => h.emoji),
+          ...nyExtras,
+          ...archExtras,
+          ...pool.slice(0, 8)
+        ])].filter((e) => (e.match(EMOJI_GRAPHEME_RE) || []).length === 1);
+        fallbackEmojiPool = redditCandidates.length > 0 ? redditCandidates : (isLifeMode ? LIFE_DEFAULT_EMOJIS : ["👀", "🤭", "🍑", "🍒", "💋", "🩷", "✨"]);
+        const topicHint = plotHits.length > 0
+          ? `Exact topic match: ${plotHits.map((h) => `${h.word}->${h.emoji}`).join(", ")}. `
+          : "";
+        extra.push(`REDDIT EMOJI = ON (STRICTLY 1 TOPIC-MATCHED EMOJI ONLY): ${topicHint}Include EXACTLY 1 (ONE, NEVER 2!) clean standard emoji strictly matching THIS title's specific topic/prop/mood — pick 1 best match from [${fallbackEmojiPool.slice(0, 8).join(" ")}]. NEVER add a 2nd emoji, NEVER use banned 😈🍌🔥🦇, NEVER put dots before or after the emoji.`);
+        const safeAvoid = recentList.filter((e) => !fallbackEmojiPool.includes(e));
+        if (safeAvoid.length > 0) {
+          extra.push(`Avoid reusing recent emojis: ${safeAvoid.join(" ")}`);
+        }
       }
 
       if (mode === "fans-creo") {
@@ -7071,14 +7739,17 @@ ${commonRules}
           extra.push("LENGTH = SHORTER (normal): Keep it crisp, warm, and natural for a personal Telegram channel (2–3 short lines max) strictly matching the active SLANG MODE.");
         }
       } else if (mode === "reddit") {
+        const rdEmoNote = allowRedditEmoji
+          ? "STRICTLY 1 topic-matched emoji ONLY (never 0, never 2+)."
+          : "STRICT ZERO emojis.";
         if (isLonger) {
           extra.push(isLifeMode
-            ? "LENGTH = LONGER (+2 lines): STRICT ZERO emojis. Write 3–4 very short natural lifestyle lines total — add literally 2 extra cozy/playful lines."
-            : "LENGTH = LONGER (+2 lines): STRICT ZERO emojis. Write 3–4 very short blunt lines total — add literally 2 extra short sexy story lines in simple direct Reddit tone.");
+            ? `LENGTH = LONGER (+2 lines): ${rdEmoNote} Write 3–4 very short natural lifestyle lines total — add literally 2 extra cozy/playful lines.`
+            : `LENGTH = LONGER (+2 lines): ${rdEmoNote} Write 3–4 very short blunt lines total — add literally 2 extra short sexy story lines in simple direct Reddit tone.`);
         } else {
           extra.push(isLifeMode
-            ? "LENGTH = SHORTER (normal): STRICT ZERO emojis. Ultra-short, simple, natural lifestyle Reddit title (1–2 lines max)."
-            : "LENGTH = SHORTER (normal): STRICT ZERO emojis. Ultra-short, blunt, simple Reddit title (1–2 lines max).");
+            ? `LENGTH = SHORTER (normal): ${rdEmoNote} Ultra-short, simple, natural lifestyle Reddit title (1–2 lines max).`
+            : `LENGTH = SHORTER (normal): ${rdEmoNote} Ultra-short, blunt, simple Reddit title (1–2 lines max).`);
         }
       }
 
@@ -7091,7 +7762,7 @@ ${commonRules}
       const inputHeader = isRemix ? "Original caption to remix:" : "Theme:";
       userMessage = `${inputHeader}\n${prompt}\n\nNotes:\n- ${extra.join("\n- ")}`;
       systemPrompt = isLifeMode ? (SKILLS_LIFE[mode] || SKILLS_LIFE["fans-creo"]) : (SKILLS[mode] || SKILLS["fans-creo"]);
-      maxEmojiCap = 3;
+      maxEmojiCap = disableEmojis ? 0 : (mode === "reddit" ? 1 : 3);
       reqMaxTokens = isLonger ? 460 : 380;
       reqTemp = isArchetypeFormat ? 0.8 : 0.78;
       }
@@ -7103,6 +7774,8 @@ ${commonRules}
         selectedMeta,
         forceLowercase: forceFormatLowercase,
         isLifeMode,
+        allowRedditEmoji,
+        disableEmojis,
         softenMaleAnatomy: !allowMaleAnatomyWords,
         monoTokens,
         maxEmojiCap,
@@ -7111,7 +7784,6 @@ ${commonRules}
         temperature: reqTemp
       };
 
-      try {
         const { text, rawText, modelLabel } = await streamSingleModel(
           systemPrompt,
           userMessage,
@@ -7122,7 +7794,7 @@ ${commonRules}
           fallbackEmojiPool,
           genOpts
         );
-        if (mode !== "reddit") {
+        if (emojiEnabled) {
           recordUsedEmojis(text);
           recordUsedHearts(text);
         }
@@ -7135,6 +7807,8 @@ ${commonRules}
           preserveFirstLineCaps: isAggressiveTone,
           selectedMeta,
           isLifeMode,
+          emojiEnabled,
+          allowRedditEmoji,
           monoTokens
         });
         if (st.history.length > 20) st.history.pop();
@@ -7146,6 +7820,7 @@ ${commonRules}
               `заклик: ${getSelectLabel(metaSelect)}`,
               `довжина: ${getSelectLabel(lengthSelect)}`,
               `тон: ${getSelectLabel(ctaSelect)}`,
+              `emoji: ${emojiEnabled ? "on" : "off"}`,
               `caps: ${allLowercase ? "aa" : "Aa"}`
             ]
           : [
@@ -7153,7 +7828,9 @@ ${commonRules}
               `формат: ${getSelectLabel(formatSelect)}`,
               `довжина: ${getSelectLabel(lengthSelect)}`,
               `байт: ${getSelectLabel(baitSelect)}`,
-              ...(mode !== "reddit" ? [`заклик: ${getSelectLabel(metaSelect)}`, `тон: ${getSelectLabel(ctaSelect)}`] : []),
+              `заклик: ${getSelectLabel(metaSelect)}`,
+              `тон: ${getSelectLabel(ctaSelect)}`,
+              `emoji: ${emojiEnabled ? "on" : "off"}`,
               `caps: ${allLowercase ? "aa" : "Aa"}`
             ];
         logUserGeneration({
@@ -8706,6 +9383,1052 @@ Remember: "title" and "explanation" = concise UKRAINIAN (bait EXTRA brief; only 
       if (activeTopMode === "analyze" && analysisStates[activeGenMode].status === "result") {
         drawAnalysisConnectors();
       }
+    });
+
+    /* ================= ТЗ РЕЖИМ (ПУНКТ & БАНДЛ — UPD 23.12) ================= */
+    const TZ_LOCK_MS = {
+      punkt: 30000,   // 30 секунд на прочтение пункта
+      bundle: 90000   // 1.5 минуты (90 сек) на прочтение бандла
+    };
+
+    const TZ_LOCK_SVG = `<svg class="tz-lock-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="0"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`;
+
+    const tzForm = document.getElementById("tzForm");
+    const tzPunktFields = document.getElementById("tzPunktFields");
+    const tzBundleFields = document.getElementById("tzBundleFields");
+    const tzPunktRow1 = document.getElementById("tzPunktRow1");
+    const tzPunktTypePhoto = document.getElementById("tzPunktTypePhoto");
+    const tzPunktTypeVideo = document.getElementById("tzPunktTypeVideo");
+    const tzPunktDurationWrap = document.getElementById("tzPunktDurationWrap");
+    const tzPunktDuration = document.getElementById("tzPunktDuration");
+    const tzPunktLook = document.getElementById("tzPunktLook");
+    const tzPunktPlot = document.getElementById("tzPunktPlot");
+    const tzPunktOptsRow = document.getElementById("tzPunktOptsRow");
+    const tzPunktCustomStack = document.getElementById("tzPunktCustomStack");
+    const tzPunktFormat = document.getElementById("tzPunktFormat");
+    const tzPunktFormatCustom = document.getElementById("tzPunktFormatCustom");
+    const tzPunktLinesWrap = document.getElementById("tzPunktLinesWrap");
+    const tzPunktLines = document.getElementById("tzPunktLines");
+    const tzPunktLinesCustom = document.getElementById("tzPunktLinesCustom");
+    const tzPunktFetish = document.getElementById("tzPunktFetish");
+    const tzPunktFetishCustom = document.getElementById("tzPunktFetishCustom");
+
+    const tzBundleLook = document.getElementById("tzBundleLook");
+    const tzB1Plot = document.getElementById("tzB1Plot");
+    const tzB1CustomStack = document.getElementById("tzB1CustomStack");
+    const tzB1Format = document.getElementById("tzB1Format");
+    const tzB1FormatCustom = document.getElementById("tzB1FormatCustom");
+    const tzB1Lines = document.getElementById("tzB1Lines");
+    const tzB1LinesCustom = document.getElementById("tzB1LinesCustom");
+    const tzB1Fetish = document.getElementById("tzB1Fetish");
+    const tzB1FetishCustom = document.getElementById("tzB1FetishCustom");
+
+    const tzB2Plot = document.getElementById("tzB2Plot");
+    const tzB2CustomStack = document.getElementById("tzB2CustomStack");
+    const tzB2Format = document.getElementById("tzB2Format");
+    const tzB2FormatCustom = document.getElementById("tzB2FormatCustom");
+    const tzB2Lines = document.getElementById("tzB2Lines");
+    const tzB2LinesCustom = document.getElementById("tzB2LinesCustom");
+    const tzB2Fetish = document.getElementById("tzB2Fetish");
+    const tzB2FetishCustom = document.getElementById("tzB2FetishCustom");
+
+    const tzErr = document.getElementById("tzErr");
+    const tzGenBtn = document.getElementById("tzGenBtn");
+    const tzOutTitle = document.getElementById("tzOutTitle");
+    const tzTranslatingBanner = document.getElementById("tzTranslatingBanner");
+    const tzLangSwitch = document.getElementById("tzLangSwitch");
+    const tzLangButtons = document.querySelectorAll(".tz-lang-btn[data-tz-lang]");
+    const tzCopyAllBtn = document.getElementById("tzCopyAllBtn");
+    const tzResultStage = document.getElementById("tzResultStage");
+    const tzOutEmpty = document.getElementById("tzOutEmpty");
+    const tzPunktOutputWrap = document.getElementById("tzPunktOutputWrap");
+    const tzPunktEditor = document.getElementById("tzPunktEditor");
+    const tzBundleOutputWrap = document.getElementById("tzBundleOutputWrap");
+    const tzBundleV1Heading = document.getElementById("tzBundleV1Heading");
+    const tzBundleV2Heading = document.getElementById("tzBundleV2Heading");
+    const tzBundleV1Editor = document.getElementById("tzBundleV1Editor");
+    const tzBundleV2Editor = document.getElementById("tzBundleV2Editor");
+    const tzCopyV1Btn = document.getElementById("tzCopyV1Btn");
+    const tzCopyV2Btn = document.getElementById("tzCopyV2Btn");
+
+    [
+      tzPunktDuration, tzPunktFormat, tzPunktLines, tzPunktFetish,
+      tzB1Format, tzB1Lines, tzB1Fetish,
+      tzB2Format, tzB2Lines, tzB2Fetish
+    ].forEach(initCustomSelect);
+
+    const tzState = {
+      subMode: "punkt", // "punkt" | "bundle"
+      isGenerating: false,
+      isTranslating: false,
+      punkt: {
+        contentType: "video", // "video" | "photo"
+        hasGenerated: false,
+        activeLang: "ua",
+        translations: { ua: "", ru: "", en: "" },
+        unlockAt: 0,
+        timerTotalMs: TZ_LOCK_MS.punkt
+      },
+      bundle: {
+        hasGenerated: false,
+        activeLang: "ua",
+        translations: {
+          ua: { v1: "", v2: "" },
+          ru: { v1: "", v2: "" },
+          en: { v1: "", v2: "" }
+        },
+        unlockAt: 0,
+        timerTotalMs: TZ_LOCK_MS.bundle
+      }
+    };
+
+    let tzTimerInterval = null;
+
+    const TZ_DURATION_LABELS = {
+      "0-30s": { ua: "від 0 до 30 секунд", ru: "от 0 до 30 секунд", en: "0 to 30 seconds", steps: "один короткий чіткий блок 0–30 сек (НЕ розбивай на хвилини!)" },
+      "30s-1m": { ua: "від 30 секунд до 1 хвилини", ru: "от 30 секунд до 1 минуты", en: "30 seconds to 1 minute", steps: "0–30 сек, 30 сек – 1 хв (два коротких кроки, НЕ вигадуй 2-гу хвилину!)" },
+      "1-2": { ua: "від 1 до 2 хвилин", ru: "от 1 до 2 минут", en: "1 to 2 minutes", steps: "1 хвилина, 2 хвилина" }
+    };
+
+    const TZ_FORMAT_LABELS = {
+      auto: "авто (на вибір моделі під сюжет)",
+      vertical: "вертикально",
+      pov: "перше обличчя (POV)",
+      horizontal: "горизонтально (як відео на YouTube)",
+      "horizontal-05": "горизонтально на ширококутну камеру 0.5",
+      closeup: "клоузап (крупний план)"
+    };
+
+    /* Unified single Фетиш filter (body-part accents + fetishes + 3 dildo poses) */
+    const TZ_FETISH_LABELS = {
+      none: "без фетишів",
+      "dildo-pussy": "ділдо в пусі (проникнення або чіткий акцент ділдо в пусі)",
+      "dildo-mouth": "ділдо в роті (повільне/глибоке смоктання ділдо, гра язиком)",
+      "dildo-face": "ділдо перед обличчям (поза мінету — тримає ділдо перед губами/обличчям, дивиться в камеру)",
+      "pussy-closeup": "пусі клоузап (крупний план пусі)",
+      "ass-closeup": "попа клоузап (крупний план попи)",
+      legs: "акцент на ноги",
+      feet: "акцент на стопи",
+      spanking: "шльопки по попі",
+      blowjob: "мінет / оральна ласка іграшки"
+    };
+
+    /* Soft-wording & clean-text sanitizer for ТЗ (ПРАВИЛА СЛОВ В ТЗ.rtf — ALWAYS "пусі"/"пусси"/"pussy", "ділдо", "мінет" & "мастурбуєш"/"мастурбируешь", ZERO "Кількість:" lines!) */
+    function sanitizeTzText(text, lang = "ua", opts = {}) {
+      let out = stripLeakedMetaNotes(stripMarkdownAsterisks(String(text || "")))
+        .replace(/<think>[\s\S]*?<\/think>/gi, "")
+        .replace(/<think>[\s\S]*$/gi, "")
+        .replace(/\r\n/g, "\n")
+        .replace(/\uFFFD/g, "");
+
+      const pussyWord = lang === "ru" ? "пусси" : (lang === "en" ? "pussy" : "пусі");
+      const masturbVerbInf = lang === "ru" ? "мастурбировать" : (lang === "en" ? "masturbate" : "мастурбувати");
+      const masturbVerb2nd = lang === "ru" ? "мастурбируешь" : (lang === "en" ? "masturbate" : "мастурбуєш");
+      const masturbVerb3rd = lang === "ru" ? "мастурбирует" : (lang === "en" ? "masturbates" : "мастурбує");
+      const masturbNoun = lang === "ru" ? "мастурбация" : (lang === "en" ? "masturbation" : "мастурбація");
+
+      out = out
+        /* Strictly remove ANY "Кількість:" / "Количество:" / "Quantity:" lines everywhere */
+        .replace(/^[ \t]*(?:кількість|количество|quantity|amount)\s*:[^\n]*(?:\n|$)/gim, "");
+
+      if (opts && opts.stripDuration) {
+        out = out.replace(/^[ \t]*(?:тривалість|длительность|duration)\s*:[^\n]*(?:\n|$)/gim, "");
+      }
+
+      if (opts && opts.isPhotoPunkt) {
+        out = out.replace(/^[ \t]*\d+(?:\s*[-–—]\s*\d+)?\s*(?:фотографі[йї]|фото|фотки|photos?|pics?|pictures?)\s*[.:]?[ \t]*(?:\n|$)/gim, "");
+      }
+
+      out = out
+        /* Replace rough vagina/cunt terms strictly with "пусі" / "пусси" / "pussy" */
+        .replace(/(^|[^\p{L}])(?:п[иі]зд[а-яіїєґ]*|ваг[иі]н[а-яіїєґ]*|влагалищ[а-яіїєґ]*|п[иі]с[ь]?к[а-яіїєґ]*)(?=[^\p{L}]|$)/giu, (_, p) => p + pussyWord)
+        /* Replace rough "дроч*" verbs/nouns with soft "мастурб*" */
+        .replace(/(^|[^\p{L}])(?:по)?дроч(?:ить|ити|ать)(?=[^\p{L}]|$)/giu, (_, p) => p + masturbVerbInf)
+        .replace(/(^|[^\p{L}])(?:по)?дроч(?:ишь|иш)(?=[^\p{L}]|$)/giu, (_, p) => p + masturbVerb2nd)
+        .replace(/(^|[^\p{L}])(?:по)?дроч(?:ит|ить)(?=[^\p{L}]|$)/giu, (_, p) => p + masturbVerb3rd)
+        .replace(/(^|[^\p{L}])дрочк[а-яіїєґ]*(?=[^\p{L}]|$)/giu, (_, p) => p + masturbNoun)
+        .replace(/(^|[^\p{L}])(?:по)?дроч[а-яіїєґ]*(?=[^\p{L}]|$)/giu, (_, p) => p + masturbVerb2nd)
+        /* Soften English "vagina" -> "pussy" */
+        .replace(/\bvagina\b/gi, (m) => preserveCaseReplace(m, "pussy"));
+
+      /* Strict UA/RU orthography lock: UA always uses "ділдо", "мінет*", "пусі" (never "дилдо", "минет", "пуси"/"пусси"/"пуссі") */
+      if (lang === "ua") {
+        out = out
+          .replace(/(^|[^\p{L}])(диль?до[а-яіїєґ]*)(?=[^\p{L}]|$)/giu, (_, p, w) => p + preserveCaseReplace(w, "ділдо"))
+          .replace(/(^|[^\p{L}])(минет)([а-яіїєґ]*)(?=[^\p{L}]|$)/giu, (_, p, root, suf) => {
+            const sLow = (suf || "").toLowerCase();
+            const uaSuf = sLow === "а" ? "у" : (sLow === "е" ? "і" : (sLow === "ы" ? "и" : suf));
+            return p + preserveCaseReplace(root, "мінет") + uaSuf;
+          })
+          .replace(/(^|[^\p{L}])(пусс?[іи])(?=[^\p{L}]|$)/giu, (_, p, w) => p + preserveCaseReplace(w, "пусі"))
+          .replace(/(^|[^\p{L}])(видео)(?=[^\p{L}]|$)/giu, (_, p, w) => p + preserveCaseReplace(w, "відео"));
+      } else if (lang === "ru") {
+        out = out
+          .replace(/(^|[^\p{L}])(ділдо[а-яіїєґ]*)(?=[^\p{L}]|$)/giu, (_, p, w) => p + preserveCaseReplace(w, "дилдо"))
+          .replace(/(^|[^\p{L}])(мінет)([а-яіїєґ]*)(?=[^\p{L}]|$)/giu, (_, p, root, suf) => {
+            const sLow = (suf || "").toLowerCase();
+            const ruSuf = sLow === "і" ? "е" : (sLow === "и" ? "ы" : suf);
+            return p + preserveCaseReplace(root, "минет") + ruSuf;
+          })
+          .replace(/(^|[^\p{L}])(пусс?і)(?=[^\p{L}]|$)/giu, (_, p, w) => p + preserveCaseReplace(w, "пусси"))
+          .replace(/(^|[^\p{L}])(відео)(?=[^\p{L}]|$)/giu, (_, p, w) => p + preserveCaseReplace(w, "видео"));
+      }
+
+      out = out
+        .replace(/\n{3,}/g, "\n\n")
+        .trim();
+
+      if (opts && opts.isPhotoPunkt && out) {
+        const lines = out.split("\n");
+        if (lines.length > 0 && lines[0].trim()) {
+          lines[0] = lines[0]
+            .replace(/^\s*(?:\d+(?:\s*[-–—]\s*\d+)?\s*)?(?:фотографі[йї]|фото|фотки|photos?|pics?|pictures?)(?=[\s:\-–—.]|$)\s*[:\-–—.]?\s*/iu, "")
+            .replace(/^\s*[:\-–—.]+\s*/, "")
+            .trim();
+          if (lines[0]) {
+            lines[0] = lines[0].replace(/^(\p{L})/u, (ch) => ch.toUpperCase());
+          }
+          out = lines.filter((l, idx) => idx > 0 || l.trim().length > 0).join("\n").trim();
+        }
+      }
+
+      return out;
+    }
+
+    function parseTzBundleSections(rawText, lang = "ua") {
+      const cleanedRaw = String(rawText || "").replace(/\r\n/g, "\n");
+      let v1 = "";
+      let v2 = "";
+
+      const m1 = cleanedRaw.match(/===\s*VIDEO[_\s]*1\s*===/i);
+      const m2 = cleanedRaw.match(/===\s*VIDEO[_\s]*2\s*===/i);
+      if (m1 && m2 && m2.index > m1.index) {
+        v1 = cleanedRaw.slice(m1.index + m1[0].length, m2.index);
+        v2 = cleanedRaw.slice(m2.index + m2[0].length);
+      } else if (m1) {
+        v1 = cleanedRaw.slice(m1.index + m1[0].length);
+      } else {
+        const splitRe = /\n\s*(?=(?:2\s*(?:відео|видео)|video\s*2)(?=[^\p{L}]|$))/iu;
+        const idx = cleanedRaw.search(splitRe);
+        if (idx !== -1) {
+          v1 = cleanedRaw.slice(0, idx);
+          v2 = cleanedRaw.slice(idx);
+        } else {
+          v1 = cleanedRaw;
+        }
+      }
+
+      /* In Bundle, remove technical markers AND any "1 відео ..." / "2 відео ..." title line + "Тривалість: ...", leaving only СЮЖЕТ + Камера + minute plan */
+      const stripBundleHeader = (s) => String(s || "")
+        .replace(/^\s*===\s*VIDEO[_\s]*[12]\s*===\s*\n*/i, "")
+        .replace(/^\s*(?:[12]\s*(?:відео|видео)|video\s*[12])(?=[^\p{L}]|$)[^\n]*(?:\n|$)/iu, "")
+        .trim();
+
+      return {
+        v1: sanitizeTzText(stripBundleHeader(v1), lang, { stripDuration: true }),
+        v2: sanitizeTzText(stripBundleHeader(v2), lang, { stripDuration: true })
+      };
+    }
+
+    function formatTzCountdown(ms) {
+      const totalSec = Math.max(0, Math.ceil(ms / 1000));
+      const mins = Math.floor(totalSec / 60);
+      const secs = totalSec % 60;
+      return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+
+    function getTzRemainingMs(subMode = tzState.subMode) {
+      const bucket = tzState[subMode];
+      if (!bucket || !bucket.unlockAt) return 0;
+      return Math.max(0, bucket.unlockAt - Date.now());
+    }
+
+    function syncTzCustomStackVisibility(stackEl) {
+      if (!stackEl) return;
+      const anyVisible = Array.from(stackEl.querySelectorAll(".tz-custom-input")).some((el) => !el.classList.contains("hidden"));
+      stackEl.classList.toggle("is-empty", !anyVisible);
+    }
+
+    function bindTzCustomSelect(selectEl, customInputEl, stackEl) {
+      if (!selectEl || !customInputEl) return;
+      const sync = () => {
+        const isCustom = selectEl.value === "custom";
+        customInputEl.classList.toggle("hidden", !isCustom);
+        syncTzCustomStackVisibility(stackEl);
+      };
+      selectEl.addEventListener("change", () => {
+        sync();
+        if (selectEl.value === "custom") {
+          setTimeout(() => customInputEl.focus(), 20);
+        }
+        resetTzGenBtnAfterEdit();
+      });
+      customInputEl.addEventListener("input", resetTzGenBtnAfterEdit);
+      sync();
+    }
+
+    [
+      [tzPunktFormat, tzPunktFormatCustom, tzPunktCustomStack],
+      [tzPunktLines, tzPunktLinesCustom, tzPunktCustomStack],
+      [tzPunktFetish, tzPunktFetishCustom, tzPunktCustomStack],
+      [tzB1Format, tzB1FormatCustom, tzB1CustomStack],
+      [tzB1Lines, tzB1LinesCustom, tzB1CustomStack],
+      [tzB1Fetish, tzB1FetishCustom, tzB1CustomStack],
+      [tzB2Format, tzB2FormatCustom, tzB2CustomStack],
+      [tzB2Lines, tzB2LinesCustom, tzB2CustomStack],
+      [tzB2Fetish, tzB2FetishCustom, tzB2CustomStack]
+    ].forEach(([sel, inp, stack]) => bindTzCustomSelect(sel, inp, stack));
+
+    function resetTzGenBtnAfterEdit() {
+      const bucket = tzState[tzState.subMode];
+      if (bucket && bucket.hasGenerated) {
+        bucket.hasGenerated = false;
+        updateTzGenBtnUI();
+      }
+    }
+
+    [tzPunktDuration, tzPunktLook, tzPunktPlot, tzBundleLook, tzB1Plot, tzB2Plot].forEach((el) => {
+      if (!el) return;
+      el.addEventListener(el.tagName === "SELECT" ? "change" : "input", resetTzGenBtnAfterEdit);
+    });
+
+    function resolveTzOptionValue(selectEl, customInputEl, labelsMap) {
+      if (!selectEl) return "";
+      const v = selectEl.value;
+      if (v === "custom") {
+        const custom = (customInputEl ? customInputEl.value : "").trim();
+        return custom || "свій варіант (на розсуд моделі)";
+      }
+      return labelsMap[v] || v;
+    }
+
+    function resolveTzLinesValue(selectEl, customInputEl) {
+      if (!selectEl || selectEl.value !== "custom") return "без реплік";
+      const custom = (customInputEl ? customInputEl.value : "").trim();
+      return custom ? `свої репліки: ${custom}` : "додати 1–2 природні спокусливі англійські репліки під сюжет";
+    }
+
+    function updateTzGenBtnUI() {
+      if (!tzGenBtn) return;
+      const isBundle = tzState.subMode === "bundle";
+      const bucket = tzState[tzState.subMode];
+      const defaultLabel = isBundle ? "створити бандл тз" : "створити тз";
+
+      if (tzState.isGenerating) {
+        tzGenBtn.disabled = true;
+        tzGenBtn.classList.add("spinning");
+        tzGenBtn.innerHTML = `${REPLAY_SVG}<span>генерація тз...</span>`;
+        return;
+      }
+
+      tzGenBtn.disabled = false;
+      tzGenBtn.classList.remove("spinning");
+      if (bucket && bucket.hasGenerated) {
+        tzGenBtn.innerHTML = `${REPLAY_SVG}<span>інший варіант</span>`;
+      } else {
+        tzGenBtn.textContent = defaultLabel;
+      }
+    }
+
+    function updateTzTimerUI() {
+      const isBundle = tzState.subMode === "bundle";
+      const bucket = tzState[tzState.subMode];
+      const hasOutput = isBundle
+        ? Boolean((bucket.translations[bucket.activeLang]?.v1 || "").trim() || (bucket.translations[bucket.activeLang]?.v2 || "").trim())
+        : Boolean((bucket.translations[bucket.activeLang] || "").trim());
+
+      if (!hasOutput || tzState.isGenerating) {
+        tzCopyAllBtn.classList.add("hidden");
+        tzLangSwitch.classList.add("hidden");
+        return;
+      }
+
+      tzCopyAllBtn.classList.remove("hidden");
+      tzLangSwitch.classList.remove("hidden");
+
+      const remMs = getTzRemainingMs(tzState.subMode);
+      const isLocked = remMs > 0;
+      const timeStr = formatTzCountdown(remMs);
+
+      if (isLocked) {
+        tzCopyAllBtn.disabled = true;
+        tzCopyAllBtn.classList.add("is-locked");
+        tzCopyAllBtn.innerHTML = `${TZ_LOCK_SVG}<span>${isBundle ? "скопіювати все" : "скопіювати"} · ${timeStr}</span>`;
+
+        if (isBundle) {
+          tzCopyV1Btn.disabled = true;
+          tzCopyV1Btn.classList.add("is-locked");
+          tzCopyV1Btn.innerHTML = `${TZ_LOCK_SVG}<span>1 відео · ${timeStr}</span>`;
+          tzCopyV2Btn.disabled = true;
+          tzCopyV2Btn.classList.add("is-locked");
+          tzCopyV2Btn.innerHTML = `${TZ_LOCK_SVG}<span>2 відео · ${timeStr}</span>`;
+        }
+      } else {
+        tzCopyAllBtn.disabled = false;
+        tzCopyAllBtn.classList.remove("is-locked");
+        if (!tzCopyAllBtn.classList.contains("is-done")) {
+          tzCopyAllBtn.textContent = isBundle ? "скопіювати все" : "скопіювати";
+        }
+
+        if (isBundle) {
+          tzCopyV1Btn.disabled = false;
+          tzCopyV1Btn.classList.remove("is-locked");
+          if (!tzCopyV1Btn.classList.contains("is-done")) {
+            tzCopyV1Btn.textContent = "скопіювати 1";
+          }
+          tzCopyV2Btn.disabled = false;
+          tzCopyV2Btn.classList.remove("is-locked");
+          if (!tzCopyV2Btn.classList.contains("is-done")) {
+            tzCopyV2Btn.textContent = "скопіювати 2";
+          }
+        }
+      }
+
+      if (getTzRemainingMs("punkt") === 0 && getTzRemainingMs("bundle") === 0 && tzTimerInterval) {
+        clearInterval(tzTimerInterval);
+        tzTimerInterval = null;
+      }
+    }
+
+    function startTzCopyTimer(subMode) {
+      const durationMs = TZ_LOCK_MS[subMode] || 30000;
+      tzState[subMode].timerTotalMs = durationMs;
+      tzState[subMode].unlockAt = Date.now() + durationMs;
+      updateTzTimerUI();
+      if (!tzTimerInterval) {
+        tzTimerInterval = setInterval(updateTzTimerUI, 250);
+      }
+    }
+
+    function syncTzLangButtonsUI() {
+      const bucket = tzState[tzState.subMode];
+      const lang = bucket.activeLang || "ua";
+      tzLangButtons.forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tzLang === lang);
+        btn.disabled = tzState.isTranslating || tzState.isGenerating;
+      });
+      tzTranslatingBanner.classList.toggle("hidden", !tzState.isTranslating);
+
+      const v1LabelMap = { ua: "1 відео", ru: "1 видео", en: "Video 1" };
+      const v2LabelMap = { ua: "2 відео", ru: "2 видео", en: "Video 2" };
+      if (tzBundleV1Heading) tzBundleV1Heading.textContent = v1LabelMap[lang] || "1 відео";
+      if (tzBundleV2Heading) tzBundleV2Heading.textContent = v2LabelMap[lang] || "2 відео";
+    }
+
+    function syncTzPunktContentTypeUI() {
+      const isPhoto = tzState.punkt.contentType === "photo";
+      tzPunktTypePhoto.classList.toggle("active", isPhoto);
+      tzPunktTypeVideo.classList.toggle("active", !isPhoto);
+      tzPunktDurationWrap.classList.toggle("hidden", isPhoto);
+      tzPunktLinesWrap.classList.toggle("hidden", isPhoto);
+      tzPunktRow1.classList.toggle("is-photo-mode", isPhoto);
+      if (tzPunktOptsRow) tzPunktOptsRow.classList.toggle("is-two-col", isPhoto);
+      if (isPhoto && tzPunktLinesCustom) {
+        tzPunktLinesCustom.classList.add("hidden");
+        syncTzCustomStackVisibility(tzPunktCustomStack);
+      } else if (!isPhoto && tzPunktLines && tzPunktLines.value === "custom" && tzPunktLinesCustom) {
+        tzPunktLinesCustom.classList.remove("hidden");
+        syncTzCustomStackVisibility(tzPunktCustomStack);
+      }
+    }
+
+    function syncTzOutputView() {
+      const isBundle = tzState.subMode === "bundle";
+      const bucket = tzState[tzState.subMode];
+      const lang = bucket.activeLang || "ua";
+
+      tzOutTitle.textContent = isBundle ? "РЕЗУЛЬТАТ ТЗ · БАНДЛ" : "ПОЯСНЕННЯ ДЛЯ МОДЕЛІ";
+      tzOutEmpty.textContent = isBundle ? "тут з'явиться готове тз" : "тут з'явиться пояснення для моделі";
+
+      if (isBundle) {
+        const pair = bucket.translations[lang] || { v1: "", v2: "" };
+        const hasAny = Boolean((pair.v1 || "").trim() || (pair.v2 || "").trim());
+        tzPunktOutputWrap.classList.add("hidden");
+        tzOutEmpty.classList.toggle("hidden", hasAny);
+        tzBundleOutputWrap.classList.toggle("hidden", !hasAny);
+        if (hasAny) {
+          tzBundleV1Editor.textContent = pair.v1 || "";
+          tzBundleV2Editor.textContent = pair.v2 || "";
+        }
+      } else {
+        const txt = bucket.translations[lang] || "";
+        const hasAny = Boolean(txt.trim());
+        tzBundleOutputWrap.classList.add("hidden");
+        tzOutEmpty.classList.toggle("hidden", hasAny);
+        tzPunktOutputWrap.classList.toggle("hidden", !hasAny);
+        if (hasAny) {
+          tzPunktEditor.textContent = txt;
+        }
+      }
+
+      syncTzLangButtonsUI();
+      updateTzTimerUI();
+    }
+
+    function syncTzUI() {
+      const isBundle = tzState.subMode === "bundle";
+      tzModeButtons.forEach((btn) => {
+        btn.classList.toggle("active", activeTopMode === "tz" && btn.dataset.tzMode === tzState.subMode);
+      });
+      tzPunktFields.classList.toggle("hidden", isBundle);
+      tzBundleFields.classList.toggle("hidden", !isBundle);
+      syncTzPunktContentTypeUI();
+      tzErr.classList.add("hidden");
+      syncTzOutputView();
+      updateTzGenBtnUI();
+    }
+
+    tzModeButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (activeTopMode !== "tz" || tzState.isGenerating || tzState.isTranslating) return;
+        const nextSub = btn.dataset.tzMode === "bundle" ? "bundle" : "punkt";
+        if (tzState.subMode === nextSub) return;
+        tzState.subMode = nextSub;
+        closeAllCustomSelects(false);
+        syncTzUI();
+        updateNavigationUI();
+      });
+    });
+
+    [tzPunktTypePhoto, tzPunktTypeVideo].forEach((btn) => {
+      if (!btn) return;
+      btn.addEventListener("click", () => {
+        const nextType = btn.dataset.tzContent === "photo" ? "photo" : "video";
+        if (tzState.punkt.contentType === nextType) return;
+        tzState.punkt.contentType = nextType;
+        syncTzPunktContentTypeUI();
+        resetTzGenBtnAfterEdit();
+      });
+    });
+
+    /* Sync manual edits in TZ editors back to active language & clear stale cached translations */
+    tzPunktEditor.addEventListener("input", () => {
+      const lang = tzState.punkt.activeLang;
+      tzState.punkt.translations[lang] = getEditorPlainText(tzPunktEditor).trim();
+      ["ua", "ru", "en"].forEach((l) => {
+        if (l !== lang) tzState.punkt.translations[l] = "";
+      });
+    });
+
+    const syncBundleEditorsInput = () => {
+      const lang = tzState.bundle.activeLang;
+      tzState.bundle.translations[lang] = {
+        v1: getEditorPlainText(tzBundleV1Editor).trim(),
+        v2: getEditorPlainText(tzBundleV2Editor).trim()
+      };
+      ["ua", "ru", "en"].forEach((l) => {
+        if (l !== lang) tzState.bundle.translations[l] = { v1: "", v2: "" };
+      });
+    };
+    tzBundleV1Editor.addEventListener("input", syncBundleEditorsInput);
+    tzBundleV2Editor.addEventListener("input", syncBundleEditorsInput);
+
+    function buildTzSystemPrompt(subMode, contentType) {
+      const wordRules = `# ОБОВ'ЯЗКОВІ ПРАВИЛА СЛІВ, СТИЛЮ ТА «СТАЛКЕРА» (НІКОЛИ НЕ ПОРУШУЙ)
+- Пиши готове ТЗ українською мовою у простому, зрозумілому, практичному тоні звертання на «ти» до моделі («Ти заходиш у кадр...», «Повільно знімаєш...», «Ставиш камеру...»).
+- КАТЕГОРИЧНО ЗАБОРОНЕНО писати рядок «Кількість: ...» / «Количество: ...» НІДЕ ВЗАГАЛІ!
+- ПРАВИЛО ДЛЯ СЛОВА «СТАЛКЕР» (КРИТИЧНО!):
+  * Слово «сталкер» у промпті НІКОЛИ не означає військового, солдата, зону відчуження, Чорнобиль чи гру S.T.A.L.K.E.R.!
+  * «Сталкер» — це формат ТАЄМНОЇ / ПРИХОВАНОЇ ЗЙОМКИ та легкого переляку/напруги: ніби за моделлю потайки підглядають через прочинені двері чи камеру, або вона боїться, що її зараз застануть зненацька — озирається, прислухається, злегка здригається, але продовжує у звичайній домашній локації (кухня, спальня, ванна).
+- ЧИСТА УКРАЇНСЬКА МОВА ТА М'ЯКІ ФОРМУЛЮВАННЯ (БЕЗ русизмів!): навіть якщо користувач ввів запит російською чи з грубими словами («пизда», «піська», «дрочить», «вагіна», «дилдо», «минет», «пуси» тощо), у готовому ТЗ ЗАВЖДИ пиши чистою українською та максимально м'яко:
+  * ЗАВЖДИ пиши «пусі» з ОДНІЄЮ «с» та «і» (НІКОЛИ «пуссі», «пусси», «пуси», «вагіна» чи «пизда»!).
+  * ЗАВЖДИ пиши «ділдо» (НІКОЛИ «дилдо»!).
+  * ЗАВЖДИ пиши «мінет» / «мінету» / «мінетом» (НІКОЛИ «минет»!).
+  * ЗАВЖДИ пиши «мастурбуєш» / «мастурбація» (НІКОЛИ «дрочиш» / «дрочити»!).
+- ЗАБОРОНЕНО: жодних Markdown-зірочок (**текст**, *текст*), жодних вступів («Ось ваше ТЗ:»), жодних приміток «(Note: ...)», жодних вікових позначок чи тварин.`;
+
+      if (subMode === "bundle") {
+        return `Ти — досвідчений контент-продюсер, який пише чіткі практичні ТЗ на зйомку БАНДЛІВ (2 пов'язані відео) для дорослих моделей OnlyFans / Fansly.
+
+${wordRules}
+
+# КАЛІБРУВАННЯ ДОВЖИНИ ТА СТРУКТУРИ БАНДЛУ (ОБОВ'ЯЗКОВІ РОЗДІЛЮВАЧІ!)
+- У шапці кожного відео БАНДЛУ залишай ТІЛЬКИ «СЮЖЕТ:» та «Камера:»!
+- КАТЕГОРИЧНО НЕ пиши всередині блоків рядок заголовка виду «1 відео ...» / «2 відео ...», НЕ пиши «Тривалість: ...» і НЕ пиши «Кількість: ...»!
+Виводь строго два блоки, розділені точними маркерами:
+===VIDEO_1===
+СЮЖЕТ: <1–2 чіткі речення з образом та зав'язкою 1 відео>
+Камера: <формат зйомки 1 відео>
+
+1 хвилина: <2–3 конкретні дії моделі у 1-й хвилині>
+
+2 хвилина: <розвиток, роздягання / фетиш / репліки якщо задані>
+
+3–4 хвилина: <основна частина 1 відео>
+
+5 хвилина: <фінал 1 відео (інтрига/підводка до 2 відео або завершення за сюжетом)>
+===VIDEO_2===
+СЮЖЕТ: <1–2 чіткі речення з прямим продовженням та кульмінацією 2 відео>
+Камера: <формат зйомки 2 відео>
+
+1 хвилина: <пряме продовження у тому ж образі/локації>
+
+2 хвилина: <основна дія 2 відео, зміна ракурсів>
+
+3–5 хвилин: <активна кульмінація, фетиш/репліки якщо задані, фінал відео>
+
+# ЗОЛОТИЙ ПРИКЛАД (ОРІЄНТИР ДОВЖИНИ, НЕ КОПІЮЙ ДОСЛІВНО)
+===VIDEO_1===
+СЮЖЕТ: Люсі з ГТА 6 в орендованій квартирі. Жалюзі закриті, світло приглушене. Вона щойно зайшла і перевірила двері, ніби хтось може прийти.
+Камера: вертикально.
+
+1 хвилина: Ти в образі Люсі заходиш у кадр, перевіряєш замок, закриваєш жалюзі та сідаєш на диван. Погляд холодний і трохи насторожений.
+
+2 хвилина: Повільно роздягаєшся догола, розводиш ноги, показуєш пусі клоузап та кажеш: «let's play together, huh?»
+
+3–4 хвилина: Мастурбація пальчиками — спочатку повільно, потім поступово прискорюєшся, дивишся в камеру і тихенько стогнеш.
+
+5 хвилина: Доводиш себе майже до оргазму, але не закінчуєш. Зухвалий погляд у камеру і тихо кажеш: «best game in all history, yeah buddy?...»
+===VIDEO_2===
+СЮЖЕТ: Продовження у тій самій квартирі — Люсі бере ділдо для більш активного фіналу перед камерою.
+Камера: вертикально.
+
+1 хвилина: Ти сексуально рухаєшся в кадрі, ніжно граючи своїм тілом перед камерою.
+
+2 хвилина: Береш ділдо і починаєш мастурбувати перед камерою, допомагаєш собі рукою, потім змінюєш ракурс і стаєш попою до камери.
+
+3–5 хвилин: Змінюєш ритм мастурбації, голосно стогнеш, стимулюєш клітор, показуєш пік і закінчуєш відео імітацією оргазму та крупним планом пусі.`;
+      }
+
+      if (contentType === "photo") {
+        return `Ти — досвідчений контент-продюсер, який пише МАКСИМАЛЬНО ПРАКТИЧНІ Й СТИСЛІ пояснення на ФОТО-ПУНКТ для моделей.
+
+${wordRules}
+
+# СТРУКТУРА ВИВОДУ ДЛЯ ФОТО-ПУНКТУ (СТРОГО НАЗВА З ВЕЛИКОЇ ЛІТЕРИ + ОДИН КОРОТКИЙ АБЗАЦ!)
+- РЯДОК 1: ТІЛЬКИ коротка назва пункту З ВЕЛИКОЇ ЛІТЕРИ — наприклад: «Сталкер на кухні у білизні» або «Ділдо перед обличчям на ліжку». КАТЕГОРИЧНО БЕЗ кількості фото («1 фото», «3–5 фото», «Фото:», «Кількість:» — ЗАБОРОНЕНО!).
+- РЯДОК 2 (ОДИН СТИСЛИЙ АБЗАЦ — 3–5 практичних речень): НЕ пиши довгу художню історію, НЕ пиши кількість фото і НЕ роби нумерованих списків 1/2/3/4! Напиши просте, чітке технічне пояснення в ОДНОМУ абзаці — ЯК саме моделі зробити ці фото: який одяг/образ, де поставити камеру та під яким кутом (з урахуванням формату зйомки), які конкретні 2–3 пози, куди дивитися (у камеру чи ніби не бачить зйомку) та як показати обраний фетиш.
+
+# ЗОЛОТІ ПРИКЛАДИ ФОТО-ТЗ (ОРІЄНТИР — ТІЛЬКИ НАЗВА З ВЕЛИКОЇ ЛІТЕРИ + 1 АБЗАЦ!)
+Сталкер на кухні у білизні
+Ставиш телефон трохи здалеку на стільницю або дверний отвір, ніби за тобою знімають потайки, поки ти в білизні на кухні. Зроби кілька кадрів боком і спиною до камери, нахиляючись до холодильника чи столу так, щоб добре було видно попу, а на частині кадрів ніби раптово обертаєшся на камеру з легким переляканим і грайливим поглядом.
+
+Ділдо перед обличчям на ліжку
+Сідаєш на коліна на ліжку в білизні, камера вертикально на рівні обличчя, м'яке світло. Тримаєш ділдо біля губ у позі мінету, дивлячись прямо в об'єктив знизу вгору — зроби пару кадрів з легким дотиком язика до іграшки та пару більш грайливих з привідкритим ротом.`;
+      }
+
+      return `Ти — досвідчений контент-продюсер, який пише чіткі практичні пояснення на ВІДЕО-ПУНКТ для дорослих моделей OnlyFans / Fansly / Twitter / Reddit.
+
+${wordRules}
+
+# СТРУКТУРА ВИВОДУ ДЛЯ ВІДЕО-ПУНКТУ (БЕЗ «Кількість:»!)
+1 відео <коротка влучна назва пункту за сюжетом — наприклад: 1 відео Сталкер мастурбація на кухні>
+Тривалість: <обрана тривалість>
+Камера: <обраний формат зйомки>
+СЮЖЕТ: <1–2 чіткі речення з образом та ідеєю>
+
+<Чіткий таймінг-розбір СТРОГО відповідно до обраної тривалості:
+- Якщо 0–30 сек: ОДИН стислий блок «0–30 сек: ...» (3–4 чіткі дії без вигадування хвилин!)
+- Якщо 30 сек – 1 хв: ДВА стислих блоки «0–30 сек: ...» та «30 сек – 1 хв: ...» (без 2-ї хвилини!)
+- Якщо 1–2 хв: ДВА чітких блоки «1 хвилина: ...» та «2 хвилина: ...» (по 2–3 практичні речення без води, органічно вплітаючи формат зйомки, фетиш та репліки якщо задані).>
+
+# ЗОЛОТИЙ ПРИКЛАД (ОРІЄНТИР ДОВЖИНИ)
+1 відео Сталкер мастурбація на кухні
+Тривалість: від 30 секунд до 1 хвилини.
+Камера: вертикально.
+СЮЖЕТ: Таємна прихована зйомка на кухні — модель у домашньому образі, ніби не знає про камеру, з легким переляканим і грайливим поглядом.
+
+0–30 сек: Ти в короткому топі та трусиках стоїш біля стільниці, камеру ставиш трохи збоку ніби потайки. Починаєш повільно пестити себе крізь білизну, час від часу насторожено озираючись у бік дверей.
+
+30 сек – 1 хв: Відсуваєш трусики, швидше мастурбуєш пальчиками, легенько здригаєшся ніби почула кроки, кидаєш перелякано-спокусливий погляд у бік камери і завершуєш крупним планом пусі.`;
+    }
+
+    function buildTzUserPrompt() {
+      if (tzState.subMode === "bundle") {
+        const look = (tzBundleLook.value || "").trim() || "підібрати стильний образ під сюжет";
+        const p1 = (tzB1Plot.value || "").trim();
+        const p2 = (tzB2Plot.value || "").trim();
+        const f1 = resolveTzOptionValue(tzB1Format, tzB1FormatCustom, TZ_FORMAT_LABELS);
+        const l1 = resolveTzLinesValue(tzB1Lines, tzB1LinesCustom);
+        const fe1 = resolveTzOptionValue(tzB1Fetish, tzB1FetishCustom, TZ_FETISH_LABELS);
+
+        const f2 = resolveTzOptionValue(tzB2Format, tzB2FormatCustom, TZ_FORMAT_LABELS);
+        const l2 = resolveTzLinesValue(tzB2Lines, tzB2LinesCustom);
+        const fe2 = resolveTzOptionValue(tzB2Fetish, tzB2FetishCustom, TZ_FETISH_LABELS);
+
+        const prev = tzState.bundle.hasGenerated && tzState.bundle.translations.ua.v1
+          ? `\n\nЗроби свіжу варіацію з іншими деталями дій, ніж у попередній версії:\n${tzState.bundle.translations.ua.v1}`
+          : "";
+
+        return `Склади ТЗ для БАНДЛУ (2 відео) українською мовою строго з маркерами ===VIDEO_1=== та ===VIDEO_2===. У шапці кожного відео залишай ТІЛЬКИ «СЮЖЕТ:» та «Камера:» — НЕ пиши «1 відео ...» / «2 відео ...», НЕ пиши «Тривалість: ...» і НІДЕ не пиши «Кількість:»!
+
+ОБРАЗ: ${look}
+
+1 ВІДЕО:
+- Загальний сюжет: ${p1}
+- Формат зйомки: ${f1}
+- Репліки: ${l1}
+- Фетиш: ${fe1}
+
+2 ВІДЕО:
+- Загальний сюжет: ${p2}
+- Формат зйомки: ${f2}
+- Репліки: ${l2}
+- Фетиш: ${fe2}${prev}`;
+      }
+
+      const contentType = tzState.punkt.contentType;
+      const look = (tzPunktLook.value || "").trim() || "підібрати відповідний образ під сюжет";
+      const plot = (tzPunktPlot.value || "").trim();
+      const fmt = resolveTzOptionValue(tzPunktFormat, tzPunktFormatCustom, TZ_FORMAT_LABELS);
+      const fet = resolveTzOptionValue(tzPunktFetish, tzPunktFetishCustom, TZ_FETISH_LABELS);
+      const prev = tzState.punkt.hasGenerated && tzState.punkt.translations.ua
+        ? `\n\nЗроби свіжу варіацію з іншими деталями, ніж у попередній версії:\n${tzState.punkt.translations.ua}`
+        : "";
+
+      if (contentType === "photo") {
+        return `Склади коротке технічне пояснення на ФОТО-ПУНКТ українською мовою: рядок 1 — ТІЛЬКИ назва пункту З ВЕЛИКОЇ ЛІТЕРИ (БЕЗ кількості фото, БЕЗ «1 фото», БЕЗ «Кількість:»!), далі ОДИН стислий практичний абзац як моделі зробити ці фото (БЕЗ списків 1/2/3/4, БЕЗ довгого сюжету).
+- Образ: ${look}
+- Ідея: ${plot}
+- Формат зйомки: ${fmt}
+- Фетиш: ${fet}${prev}`;
+      }
+
+      const durSpec = TZ_DURATION_LABELS[tzPunktDuration.value] || TZ_DURATION_LABELS["30s-1m"];
+      const lines = resolveTzLinesValue(tzPunktLines, tzPunktLinesCustom);
+      return `Склади ТЗ для ВІДЕО-ПУНКТУ українською мовою. Починай з короткої назви пункту («1 відео <Назва>») і НІДЕ не пиши «Кількість:»!
+- Тривалість: ${durSpec.ua} (таймінг-блоки: ${durSpec.steps})
+- Образ: ${look}
+- Загальний сюжет: ${plot}
+- Формат зйомки: ${fmt}
+- Репліки: ${lines}
+- Фетиш: ${fet}${prev}`;
+    }
+
+    async function runTzGeneration() {
+      if (tzState.isGenerating || tzState.isTranslating) return;
+      if (!sessionKey) {
+        showAuth();
+        return;
+      }
+
+      const isBundle = tzState.subMode === "bundle";
+      if (isBundle) {
+        if (!tzB1Plot.value.trim() || !tzB2Plot.value.trim()) {
+          tzErr.textContent = "заповніть загальний сюжет для 1 та 2 відео";
+          tzErr.classList.remove("hidden");
+          return;
+        }
+      } else {
+        if (!tzPunktPlot.value.trim()) {
+          tzErr.textContent = "опишіть загальний сюжет пункту";
+          tzErr.classList.remove("hidden");
+          return;
+        }
+      }
+
+      tzState.isGenerating = true;
+      tzErr.classList.add("hidden");
+      updateTzGenBtnUI();
+      syncTzLangButtonsUI();
+
+      const subMode = tzState.subMode;
+      const bucket = tzState[subMode];
+      const sysPrompt = buildTzSystemPrompt(subMode, tzState.punkt.contentType);
+      const usrPrompt = buildTzUserPrompt();
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 35000);
+
+      try {
+        const res = await fetch(OPENROUTER_URL, {
+          method: "POST",
+          signal: controller.signal,
+          headers: {
+            "Authorization": `Bearer ${sessionKey}`,
+            "Content-Type": "application/json",
+            "HTTP-Referer": window.location.href,
+            "X-Title": "FLAIR LETT"
+          },
+          body: JSON.stringify({
+            model: MODEL_ID,
+            stream: true,
+            max_tokens: isBundle ? 1400 : (tzState.punkt.contentType === "photo" ? 360 : 820),
+            temperature: 0.65,
+            top_p: 0.9,
+            presence_penalty: 0.1,
+            frequency_penalty: 0.1,
+            messages: [
+              { role: "system", content: sysPrompt },
+              { role: "user", content: usrPrompt }
+            ]
+          })
+        });
+
+        clearTimeout(timeoutId);
+
+        if (res.status === 401) {
+          clearPersistentAuth();
+          showAuth("невірний ключ (401) — введіть актуальний KEY");
+          return;
+        }
+        if (res.status === 402) throw new Error("недостатньо балансу на ключі (402)");
+        if (res.status === 429 || res.status === 503) throw new Error(`тимчасове перевантаження (${res.status}) — спробуй ще раз`);
+        if (!res.ok) throw new Error(`помилка сервера (${res.status})`);
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+        let fullText = "";
+
+        bucket.activeLang = "ua";
+        if (isBundle) {
+          bucket.translations = { ua: { v1: "", v2: "" }, ru: { v1: "", v2: "" }, en: { v1: "", v2: "" } };
+        } else {
+          bucket.translations = { ua: "", ru: "", en: "" };
+        }
+
+        tzOutEmpty.classList.add("hidden");
+        tzCopyAllBtn.classList.add("hidden");
+        tzLangSwitch.classList.add("hidden");
+        if (isBundle) {
+          tzPunktOutputWrap.classList.add("hidden");
+          tzBundleOutputWrap.classList.remove("hidden");
+        } else {
+          tzBundleOutputWrap.classList.add("hidden");
+          tzPunktOutputWrap.classList.remove("hidden");
+        }
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split("\n");
+          buffer = lines.pop() || "";
+
+          for (const line of lines) {
+            const trimmed = line.trim();
+            if (!trimmed.startsWith("data:")) continue;
+            const payload = trimmed.slice(5).trim();
+            if (!payload || payload === "[DONE]") continue;
+            try {
+              const json = JSON.parse(payload);
+              const delta = extractDeltaText(json?.choices?.[0]?.delta?.content);
+              if (delta) {
+                fullText += delta;
+                if (isBundle) {
+                  const parsed = parseTzBundleSections(fullText, "ua");
+                  tzBundleV1Editor.textContent = parsed.v1;
+                  tzBundleV2Editor.textContent = parsed.v2;
+                } else {
+                  tzPunktEditor.textContent = sanitizeTzText(fullText, "ua", { isPhotoPunkt: tzState.punkt.contentType === "photo" });
+                }
+              }
+            } catch {}
+          }
+        }
+
+        if (!fullText.trim()) throw new Error("порожня відповідь — спробуй ще раз");
+
+        let loggedOutput = "";
+        if (isBundle) {
+          const parsed = parseTzBundleSections(fullText, "ua");
+          bucket.translations.ua = parsed;
+          loggedOutput = `${parsed.v1}\n\n${parsed.v2}`;
+        } else {
+          const cleaned = sanitizeTzText(fullText, "ua", { isPhotoPunkt: tzState.punkt.contentType === "photo" });
+          bucket.translations.ua = cleaned;
+          loggedOutput = cleaned;
+        }
+
+        bucket.hasGenerated = true;
+        tzState.isGenerating = false;
+        syncTzOutputView();
+        startTzCopyTimer(subMode);
+
+        logUserGeneration({
+          action: isBundle ? "тз (бандл)" : `тз (пункт · ${tzState.punkt.contentType === "photo" ? "фото" : "відео"})`,
+          platform: "тз",
+          settings: isBundle
+            ? `образ: ${tzBundleLook.value.trim() || "авто"} | фетиш: ${getSelectLabel(tzB1Fetish)} / ${getSelectLabel(tzB2Fetish)}`
+            : `тип: ${tzState.punkt.contentType === "photo" ? "фото" : `відео ${getSelectLabel(tzPunktDuration)}`} | формат: ${getSelectLabel(tzPunktFormat)} | фетиш: ${getSelectLabel(tzPunktFetish)}`,
+          input: isBundle
+            ? `V1: ${tzB1Plot.value.trim()} | V2: ${tzB2Plot.value.trim()}`
+            : tzPunktPlot.value.trim(),
+          output: loggedOutput
+        });
+      } catch (err) {
+        clearTimeout(timeoutId);
+        tzErr.textContent = err.name === "AbortError" ? "таймаут генерації тз — спробуй ще раз" : (err.message || "помилка генерації тз");
+        tzErr.classList.remove("hidden");
+      } finally {
+        tzState.isGenerating = false;
+        updateTzGenBtnUI();
+        syncTzLangButtonsUI();
+        updateTzTimerUI();
+      }
+    }
+
+    async function translateTzTo(targetLang) {
+      if (tzState.isGenerating || tzState.isTranslating) return;
+      const isBundle = tzState.subMode === "bundle";
+      const bucket = tzState[tzState.subMode];
+      if (bucket.activeLang === targetLang) return;
+
+      /* Instant switch if translation already cached */
+      if (isBundle) {
+        const cached = bucket.translations[targetLang];
+        if (cached && ((cached.v1 || "").trim() || (cached.v2 || "").trim())) {
+          bucket.activeLang = targetLang;
+          syncTzOutputView();
+          return;
+        }
+      } else {
+        if ((bucket.translations[targetLang] || "").trim()) {
+          bucket.activeLang = targetLang;
+          syncTzOutputView();
+          return;
+        }
+      }
+
+      if (!sessionKey) {
+        showAuth();
+        return;
+      }
+
+      const srcLang = bucket.activeLang;
+      const sourceText = isBundle
+        ? `===VIDEO_1===\n${bucket.translations[srcLang].v1}\n===VIDEO_2===\n${bucket.translations[srcLang].v2}`
+        : bucket.translations[srcLang];
+      if (!sourceText || !sourceText.trim()) return;
+
+      const langMeta = {
+        ua: { name: "pure natural Ukrainian (zero Russian loanwords or surzhyk)", pussy: "пусі", dildo: "ділдо", bj: "мінет", masturb: "мастурбуєш / мастурбація" },
+        ru: { name: "pure natural Russian (zero Ukrainian spellings)", pussy: "пусси", dildo: "дилдо", bj: "минет", masturb: "мастурбируешь / мастурбация" },
+        en: { name: "natural English", pussy: "pussy", dildo: "dildo", bj: "blowjob", masturb: "masturbate / masturbation" }
+      }[targetLang];
+
+      tzState.isTranslating = true;
+      tzErr.classList.add("hidden");
+      syncTzLangButtonsUI();
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 28000);
+
+      try {
+        const res = await fetch(OPENROUTER_URL, {
+          method: "POST",
+          signal: controller.signal,
+          headers: {
+            "Authorization": `Bearer ${sessionKey}`,
+            "Content-Type": "application/json",
+            "HTTP-Referer": window.location.href,
+            "X-Title": "FLAIR LETT"
+          },
+          body: JSON.stringify({
+            model: MODEL_ID,
+            stream: false,
+            max_tokens: isBundle ? 1450 : 850,
+            temperature: 0.25,
+            top_p: 0.9,
+            messages: [
+              {
+                role: "system",
+                content: `Translate this model filming brief (ТЗ) completely and accurately into ${langMeta.name}.
+RULES:
+- Translate EVERY word fully into ${langMeta.name} — never leave untranslated Russian/Ukrainian spellings!
+- Preserve exact structure, line breaks, and timing labels${isBundle ? ', plus exact ===VIDEO_1=== / ===VIDEO_2=== markers (keep ONLY Plot/СЮЖЕТ and Camera/Камера headers — NEVER add "1 video"/"1 відео" title lines or "Duration:"/"Тривалість:" lines!)' : (tzState.punkt.contentType === "photo" ? ' (line 1 must be ONLY the capitalized title with ZERO photo count like "1 photo")' : ' and title line')}. NEVER add a "Quantity:"/"Кількість:"/"Количество:" line.
+- Keep any quoted English dialogue lines inside quotes verbatim in English.
+- Mandatory exact spelling & soft terms: "${langMeta.pussy}" (NEVER vagina/пизда${targetLang === "ua" ? "/пуссі/пусси/пуси" : ""}), "${langMeta.dildo}", "${langMeta.bj}", and "${langMeta.masturb}" (NEVER дрочить).
+- Plain text ONLY: zero Markdown asterisks (** or *), zero intro, zero commentary.`
+              },
+              { role: "user", content: sourceText }
+            ]
+          })
+        });
+
+        clearTimeout(timeoutId);
+        if (res.status === 401) {
+          clearPersistentAuth();
+          showAuth("невірний ключ (401) — введіть актуальний KEY");
+          return;
+        }
+        if (!res.ok) throw new Error(`помилка перекладу (${res.status})`);
+        const data = await res.json();
+        const outRaw = data?.choices?.[0]?.message?.content || "";
+        if (!outRaw.trim()) throw new Error("порожній переклад — спробуй ще раз");
+
+        if (isBundle) {
+          bucket.translations[targetLang] = parseTzBundleSections(outRaw, targetLang);
+        } else {
+          bucket.translations[targetLang] = sanitizeTzText(outRaw, targetLang, { isPhotoPunkt: tzState.punkt.contentType === "photo" });
+        }
+        bucket.activeLang = targetLang;
+        syncTzOutputView();
+
+        logUserGeneration({
+          action: `тз (переклад ${targetLang.toUpperCase()})`,
+          platform: "тз",
+          settings: `режим: ${isBundle ? "бандл" : "пункт"}`,
+          input: sourceText.slice(0, 300),
+          output: outRaw.slice(0, 600)
+        });
+      } catch (err) {
+        clearTimeout(timeoutId);
+        tzErr.textContent = err.name === "AbortError" ? "таймаут перекладу — спробуй ще раз" : (err.message || "помилка перекладу");
+        tzErr.classList.remove("hidden");
+      } finally {
+        tzState.isTranslating = false;
+        syncTzLangButtonsUI();
+      }
+    }
+
+    tzLangButtons.forEach((btn) => {
+      btn.addEventListener("click", () => translateTzTo(btn.dataset.tzLang));
+    });
+
+    async function copyTzWithFeedback(btn, text, restoredLabel) {
+      if (!text || getTzRemainingMs(tzState.subMode) > 0) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        btn.classList.add("is-done");
+        btn.innerHTML = `${CHECK_SVG}<span>скопійовано</span>`;
+        setTimeout(() => {
+          btn.classList.remove("is-done");
+          btn.textContent = restoredLabel;
+          updateTzTimerUI();
+        }, 1400);
+      } catch {}
+    }
+
+    tzCopyAllBtn.addEventListener("click", () => {
+      if (getTzRemainingMs(tzState.subMode) > 0) return;
+      if (tzState.subMode === "bundle") {
+        const v1 = getEditorPlainText(tzBundleV1Editor).trim();
+        const v2 = getEditorPlainText(tzBundleV2Editor).trim();
+        const combined = `${v1}\n\n${v2}`.trim();
+        copyTzWithFeedback(tzCopyAllBtn, combined, "скопіювати все");
+      } else {
+        const txt = getEditorPlainText(tzPunktEditor).trim();
+        copyTzWithFeedback(tzCopyAllBtn, txt, "скопіювати");
+      }
+    });
+
+    tzCopyV1Btn.addEventListener("click", () => {
+      if (getTzRemainingMs("bundle") > 0) return;
+      const v1 = getEditorPlainText(tzBundleV1Editor).trim();
+      copyTzWithFeedback(tzCopyV1Btn, v1, "скопіювати 1");
+    });
+
+    tzCopyV2Btn.addEventListener("click", () => {
+      if (getTzRemainingMs("bundle") > 0) return;
+      const v2 = getEditorPlainText(tzBundleV2Editor).trim();
+      copyTzWithFeedback(tzCopyV2Btn, v2, "скопіювати 2");
+    });
+
+    tzForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      runTzGeneration();
+    });
+
+    [tzPunktPlot, tzB1Plot, tzB2Plot].forEach((el) => {
+      if (!el) return;
+      el.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+          e.preventDefault();
+          runTzGeneration();
+        }
+      });
     });
 
     /* Restore persistent one-time login if saved; run pulsing gradient logo splash on every visit */
