@@ -2134,7 +2134,7 @@
     />
   </div>
 
-  <!-- Access Screen: KEY & Password (Dark Theme) -->
+  <!-- Access Screen: Password Only (Dark Theme) -->
   <div id="authScreen" class="auth-wrap">
     <form id="authForm" class="auth-box" autocomplete="off">
       <div class="auth-brand">
@@ -2146,20 +2146,15 @@
         />
         <h1>flair lett</h1>
       </div>
-      <p>введи ключ доступу та пароль для входу</p>
-
-      <div class="auth-field">
-        <label class="field-label-sm" for="keyInput">KEY</label>
-        <input id="keyInput" type="password" autocomplete="new-password" />
-      </div>
+      <p>введи пароль для входу</p>
 
       <div class="auth-field">
         <label class="field-label-sm" for="passInput">ПАРОЛЬ</label>
-        <input id="passInput" type="password" autocomplete="new-password" />
+        <input id="passInput" type="password" autocomplete="current-password" />
       </div>
 
       <div id="authErr" class="error-box hidden" style="margin-bottom: 14px;"></div>
-      <button type="submit" class="btn-primary">увійти</button>
+      <button id="authSubmitBtn" type="submit" class="btn-primary">увійти</button>
     </form>
   </div>
 
@@ -2873,12 +2868,11 @@
     const RECENT_HEARTS_KEY = "titles_gen_recent_hearts_v1";
     const THEME_KEY = "titles_gen_theme_dark_v1";
     const CAPS_KEY = "titles_gen_lowercase";
-    const AUTH_PERSIST_KEY = "flair_lett_auth_v1";
-    const PASS_SHA256 = "7e0c5d2611051865acf63ebd1143eb73f6bd4213c82c82ff2c43258fd4b212b8";
-    const PASS_FALLBACK = "b7fae24ddbb256ef";
+    const AUTH_PERSIST_KEY = "flair_lett_auth_v2";
 
-    /* Clean only legacy deprecated keys; keep persistent login (AUTH_PERSIST_KEY) intact */
+    /* Clean legacy deprecated keys (including v1 OpenRouter key storage); keep v2 password session intact */
     try {
+      localStorage.removeItem("flair_lett_auth_v1");
       localStorage.removeItem("titles_gen_keys_pair_v3");
       localStorage.removeItem("titles_gen_keys_v2");
       localStorage.removeItem("titles_gen_openrouter_key");
@@ -3630,8 +3624,9 @@
       '"if u walked in rn, what would u do with me?" (or with my pussy / my ass / my boobs)'
     ];
 
-    /* Single dedicated uncensored model */
-    const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
+    /* Single dedicated uncensored model routed via Cloudflare Worker proxy (OpenRouter key stays server-side) */
+    const WORKER_API_URL = "https://royal-dawn-cbe7flairlett-api.riccopizzamarketing.workers.dev";
+    const OPENROUTER_URL = WORKER_API_URL;
     const MODEL_ID = "cognitivecomputations/dolphin-mistral-24b-venice-edition";
     const MODEL_DISPLAY = "venice-24b";
 
@@ -3997,8 +3992,8 @@ be honest, would u take me out for coffee in this?`
     const authScreen = document.getElementById("authScreen");
     const appScreen = document.getElementById("appScreen");
     const authForm = document.getElementById("authForm");
-    const keyInput = document.getElementById("keyInput");
     const passInput = document.getElementById("passInput");
+    const authSubmitBtn = document.getElementById("authSubmitBtn");
     const authErr = document.getElementById("authErr");
     const typedTitle = document.getElementById("typedTitle");
     const themeBtn = document.getElementById("themeBtn");
@@ -4621,53 +4616,67 @@ be honest, would u take me out for coffee in this?`
       return bucket[activeGenMode] || bucket["fans-creo"];
     }
 
-    /* ================= PERSISTENT ONE-TIME LOGIN ================= */
-    let sessionKey = "";
+    /* ================= PERSISTENT ONE-TIME LOGIN (PASSWORD-ONLY VIA CLOUDFLARE WORKER) ================= */
+    let sessionPassword = "";
+
+    function getAiHeaders() {
+      return {
+        "X-Site-Password": sessionPassword,
+        "Content-Type": "application/json"
+      };
+    }
 
     function loadSavedAuth() {
       try {
         const raw = localStorage.getItem(AUTH_PERSIST_KEY);
         if (!raw) return "";
         const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed.k === "string" && parsed.k.trim() && parsed.v === PASS_FALLBACK) {
-          return parsed.k.trim();
+        if (parsed && typeof parsed.p === "string" && parsed.p.trim()) {
+          return parsed.p.trim();
         }
       } catch {}
       return "";
     }
 
-    function savePersistentAuth(key) {
+    function savePersistentAuth(pass) {
       try {
-        localStorage.setItem(AUTH_PERSIST_KEY, JSON.stringify({ k: key, v: PASS_FALLBACK }));
+        localStorage.setItem(AUTH_PERSIST_KEY, JSON.stringify({ p: pass }));
       } catch {}
     }
 
     function clearPersistentAuth() {
-      sessionKey = "";
+      sessionPassword = "";
       try {
         localStorage.removeItem(AUTH_PERSIST_KEY);
       } catch {}
     }
 
-    async function verifyPassword(str) {
-      if (window.crypto && window.crypto.subtle) {
-        const bytes = new TextEncoder().encode(str);
-        const buf = await window.crypto.subtle.digest("SHA-256", bytes);
-        const hex = Array.from(new Uint8Array(buf))
-          .map((b) => b.toString(16).padStart(2, "0"))
-          .join("");
-        return hex === PASS_SHA256;
+    async function verifyServerPassword(pass) {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 12000);
+      try {
+        const res = await fetch(`${WORKER_API_URL}/auth`, {
+          method: "POST",
+          signal: controller.signal,
+          headers: {
+            "X-Site-Password": pass,
+            "Content-Type": "application/json"
+          }
+        });
+        clearTimeout(timeoutId);
+        if (res.ok) return { ok: true };
+        if (res.status === 401) return { ok: false, error: "невірний пароль" };
+        if (res.status === 500) return { ok: false, error: "сервер ще не налаштований — перевір секрети в Cloudflare" };
+        return { ok: false, error: `помилка сервера (${res.status}) — спробуй ще раз` };
+      } catch (err) {
+        clearTimeout(timeoutId);
+        return {
+          ok: false,
+          error: err && err.name === "AbortError"
+            ? "таймаут з'єднання з сервером — спробуй ще раз"
+            : "помилка з'єднання з сервером — спробуй ще раз"
+        };
       }
-      let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
-      for (let i = 0; i < str.length; i++) {
-        const ch = str.charCodeAt(i);
-        h1 = Math.imul(h1 ^ ch, 2654435761);
-        h2 = Math.imul(h2 ^ ch, 1597334677);
-      }
-      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
-      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
-      const hex = (h2 >>> 0).toString(16).padStart(8, "0") + (h1 >>> 0).toString(16).padStart(8, "0");
-      return hex === PASS_FALLBACK;
     }
 
     function extractDeltaText(delta) {
@@ -5659,37 +5668,45 @@ be honest, would u take me out for coffee in this?`
       } else {
         authErr.classList.add("hidden");
       }
-      keyInput.value = "";
       passInput.value = "";
+      if (authSubmitBtn) {
+        authSubmitBtn.disabled = false;
+        authSubmitBtn.textContent = "увійти";
+      }
     }
 
     authForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const key = keyInput.value.trim();
       const pass = passInput.value.trim();
 
-      if (!key) {
-        authErr.textContent = "встав ключ доступу";
-        authErr.classList.remove("hidden");
-        return;
-      }
       if (!pass) {
         authErr.textContent = "введи пароль";
         authErr.classList.remove("hidden");
         return;
       }
 
-      const passOk = await verifyPassword(pass);
-      if (!passOk) {
-        authErr.textContent = "невірний пароль";
+      authErr.classList.add("hidden");
+      if (authSubmitBtn) {
+        authSubmitBtn.disabled = true;
+        authSubmitBtn.textContent = "перевірка...";
+      }
+
+      const check = await verifyServerPassword(pass);
+
+      if (authSubmitBtn) {
+        authSubmitBtn.disabled = false;
+        authSubmitBtn.textContent = "увійти";
+      }
+
+      if (!check.ok) {
+        authErr.textContent = check.error || "невірний пароль";
         authErr.classList.remove("hidden");
         return;
       }
 
       authErr.classList.add("hidden");
-      sessionKey = key;
-      savePersistentAuth(key);
-      keyInput.value = "";
+      sessionPassword = pass;
+      savePersistentAuth(pass);
       passInput.value = "";
       showApp();
     });
@@ -6304,7 +6321,7 @@ be honest, would u take me out for coffee in this?`
 
     async function runMagicRewrite() {
       if (isMagicRunning || isGenerating || !magicActiveSel) return;
-      if (!sessionKey) {
+      if (!sessionPassword) {
         hideMagicPopup(true);
         showAuth();
         return;
@@ -6400,12 +6417,7 @@ Do NOT repeat any of these previous wordings: ${avoidList.map((v) => `"${v}"`).j
         const res = await fetch(OPENROUTER_URL, {
           method: "POST",
           signal: controller.signal,
-          headers: {
-            "Authorization": `Bearer ${sessionKey}`,
-            "Content-Type": "application/json",
-            "HTTP-Referer": window.location.href,
-            "X-Title": "FLAIR LETT"
-          },
+          headers: getAiHeaders(),
           body: JSON.stringify({
             model: MODEL_ID,
             stream: false,
@@ -6425,11 +6437,12 @@ Do NOT repeat any of these previous wordings: ${avoidList.map((v) => `"${v}"`).j
         if (res.status === 401) {
           clearPersistentAuth();
           hideMagicPopup(true);
-          showAuth("невірний ключ (401) — введіть актуальний KEY");
+          showAuth("пароль недійсний або змінений — увійдіть знову");
           return;
         }
-        if (res.status === 402) throw new Error("недостатньо балансу на ключі (402)");
-        if (res.status === 429 || res.status === 503) throw new Error(`тимчасове перевантаження (${res.status}) — спробуй ще раз`);
+        if (res.status === 402) throw new Error("недостатньо балансу OpenRouter (402) — напишіть адміну");
+        if (res.status === 502) throw new Error("помилка API-ключа на сервері (502) — напишіть адміну");
+        if (res.status === 429 || res.status === 503 || res.status === 504) throw new Error(`тимчасове перевантаження (${res.status}) — спробуй ще раз`);
         if (!res.ok) throw new Error(`помилка сервера (${res.status})`);
 
         const data = await res.json();
@@ -6677,7 +6690,7 @@ Do NOT repeat any of these previous wordings: ${avoidList.map((v) => `"${v}"`).j
 
     /* ================= GENERATION (VENICE 24B) ================= */
     async function streamSingleModel(systemPrompt, userMessage, mode, maxTokens = 380, slangMode = null, allowEmotion = false, fallbackEmojiPool = [], opts = {}) {
-      if (!sessionKey) {
+      if (!sessionPassword) {
         showAuth();
         throw new Error("AUTH_REQUIRED");
       }
@@ -6689,12 +6702,7 @@ Do NOT repeat any of these previous wordings: ${avoidList.map((v) => `"${v}"`).j
         const res = await fetch(OPENROUTER_URL, {
           method: "POST",
           signal: controller.signal,
-          headers: {
-            "Authorization": `Bearer ${sessionKey}`,
-            "Content-Type": "application/json",
-            "HTTP-Referer": window.location.href,
-            "X-Title": "FLAIR LETT"
-          },
+          headers: getAiHeaders(),
           body: JSON.stringify({
             model: MODEL_ID,
             stream: true,
@@ -6714,11 +6722,12 @@ Do NOT repeat any of these previous wordings: ${avoidList.map((v) => `"${v}"`).j
 
         if (res.status === 401) {
           clearPersistentAuth();
-          showAuth("невірний ключ (401) — введіть актуальний KEY");
+          showAuth("пароль недійсний або змінений — увійдіть знову");
           throw new Error("AUTH_REQUIRED");
         }
-        if (res.status === 402) throw new Error("недостатньо балансу на ключі (402)");
-        if (res.status === 429 || res.status === 503) {
+        if (res.status === 402) throw new Error("недостатньо балансу OpenRouter (402) — напишіть адміну");
+        if (res.status === 502) throw new Error("помилка API-ключа на сервері (502) — напишіть адміну");
+        if (res.status === 429 || res.status === 503 || res.status === 504) {
           throw new Error(`тимчасове перевантаження (${res.status}) — спробуй ще раз за пару секунд`);
         }
         if (!res.ok) throw new Error(`помилка сервера (${res.status})`);
@@ -8316,7 +8325,7 @@ ${commonRules}
     async function runFypHashtagGeneration() {
       const prompt = fypPromptInput.value.trim();
       if (!prompt || fypState.isLoadingTags) return;
-      if (!sessionKey) {
+      if (!sessionPassword) {
         showAuth();
         return;
       }
@@ -8364,12 +8373,7 @@ The user enters keywords (in English, Russian, or Ukrainian) describing the mode
         const res = await fetch(OPENROUTER_URL, {
           method: "POST",
           signal: controller.signal,
-          headers: {
-            "Authorization": `Bearer ${sessionKey}`,
-            "Content-Type": "application/json",
-            "HTTP-Referer": window.location.href,
-            "X-Title": "FLAIR LETT"
-          },
+          headers: getAiHeaders(),
           body: JSON.stringify({
             model: MODEL_ID,
             stream: false,
@@ -8388,10 +8392,11 @@ The user enters keywords (in English, Russian, or Ukrainian) describing the mode
         if (res.status === 401) {
           clearPersistentAuth();
           fypState.isLoadingTags = false;
-          showAuth("невірний ключ (401) — введіть актуальний KEY");
+          showAuth("пароль недійсний або змінений — увійдіть знову");
           return;
         }
-        if (res.status === 402) throw new Error("недостатньо балансу на ключі (402)");
+        if (res.status === 402) throw new Error("недостатньо балансу OpenRouter (402) — напишіть адміну");
+        if (res.status === 502) throw new Error("помилка API-ключа на сервері (502) — напишіть адміну");
         if (!res.ok) throw new Error(`помилка сервера (${res.status})`);
 
         const data = await res.json();
@@ -8422,7 +8427,7 @@ The user enters keywords (in English, Russian, or Ukrainian) describing the mode
 
     async function runFypTitleGeneration() {
       if (fypState.selected.length !== FYP_MAX_SELECT) return;
-      if (!sessionKey) {
+      if (!sessionPassword) {
         showAuth();
         return;
       }
@@ -8468,12 +8473,7 @@ The user enters keywords (in English, Russian, or Ukrainian) describing the mode
         const res = await fetch(OPENROUTER_URL, {
           method: "POST",
           signal: controller.signal,
-          headers: {
-            "Authorization": `Bearer ${sessionKey}`,
-            "Content-Type": "application/json",
-            "HTTP-Referer": window.location.href,
-            "X-Title": "FLAIR LETT"
-          },
+          headers: getAiHeaders(),
           body: JSON.stringify({
             model: MODEL_ID,
             stream: false,
@@ -8493,7 +8493,7 @@ The user enters keywords (in English, Russian, or Ukrainian) describing the mode
         if (res.status === 401) {
           clearPersistentAuth();
           fypState.isLoadingTitle = false;
-          showAuth("невірний ключ (401) — введіть актуальний KEY");
+          showAuth("пароль недійсний або змінений — увійдіть знову");
           return;
         }
 
@@ -9152,7 +9152,7 @@ The user enters keywords (in English, Russian, or Ukrainian) describing the mode
 
     async function runAnalysis() {
       if (isAnalyzing) return;
-      if (!sessionKey) {
+      if (!sessionPassword) {
         showAuth();
         return;
       }
@@ -9291,12 +9291,7 @@ Remember: "title" and "explanation" = concise UKRAINIAN (bait EXTRA brief; only 
         const res = await fetch(OPENROUTER_URL, {
           method: "POST",
           signal: controller.signal,
-          headers: {
-            "Authorization": `Bearer ${sessionKey}`,
-            "Content-Type": "application/json",
-            "HTTP-Referer": window.location.href,
-            "X-Title": "FLAIR LETT"
-          },
+          headers: getAiHeaders(),
           body: JSON.stringify({
             model: MODEL_ID,
             stream: false,
@@ -9317,10 +9312,11 @@ Remember: "title" and "explanation" = concise UKRAINIAN (bait EXTRA brief; only 
           clearInterval(analysisTimer);
           isAnalyzing = false;
           aState.status = "idle";
-          showAuth("невірний ключ (401) — введіть актуальний KEY");
+          showAuth("пароль недійсний або змінений — увійдіть знову");
           return;
         }
-        if (res.status === 402) throw new Error("недостатньо балансу на ключі (402)");
+        if (res.status === 402) throw new Error("недостатньо балансу OpenRouter (402) — напишіть адміну");
+        if (res.status === 502) throw new Error("помилка API-ключа на сервері (502) — напишіть адміну");
         if (!res.ok) throw new Error(`помилка сервера (${res.status})`);
 
         const data = await res.json();
@@ -10097,7 +10093,7 @@ ${wordRules}
 
     async function runTzGeneration() {
       if (tzState.isGenerating || tzState.isTranslating) return;
-      if (!sessionKey) {
+      if (!sessionPassword) {
         showAuth();
         return;
       }
@@ -10134,12 +10130,7 @@ ${wordRules}
         const res = await fetch(OPENROUTER_URL, {
           method: "POST",
           signal: controller.signal,
-          headers: {
-            "Authorization": `Bearer ${sessionKey}`,
-            "Content-Type": "application/json",
-            "HTTP-Referer": window.location.href,
-            "X-Title": "FLAIR LETT"
-          },
+          headers: getAiHeaders(),
           body: JSON.stringify({
             model: MODEL_ID,
             stream: true,
@@ -10159,11 +10150,12 @@ ${wordRules}
 
         if (res.status === 401) {
           clearPersistentAuth();
-          showAuth("невірний ключ (401) — введіть актуальний KEY");
+          showAuth("пароль недійсний або змінений — увійдіть знову");
           return;
         }
-        if (res.status === 402) throw new Error("недостатньо балансу на ключі (402)");
-        if (res.status === 429 || res.status === 503) throw new Error(`тимчасове перевантаження (${res.status}) — спробуй ще раз`);
+        if (res.status === 402) throw new Error("недостатньо балансу OpenRouter (402) — напишіть адміну");
+        if (res.status === 502) throw new Error("помилка API-ключа на сервері (502) — напишіть адміну");
+        if (res.status === 429 || res.status === 503 || res.status === 504) throw new Error(`тимчасове перевантаження (${res.status}) — спробуй ще раз`);
         if (!res.ok) throw new Error(`помилка сервера (${res.status})`);
 
         const reader = res.body.getReader();
@@ -10281,7 +10273,7 @@ ${wordRules}
         }
       }
 
-      if (!sessionKey) {
+      if (!sessionPassword) {
         showAuth();
         return;
       }
@@ -10309,12 +10301,7 @@ ${wordRules}
         const res = await fetch(OPENROUTER_URL, {
           method: "POST",
           signal: controller.signal,
-          headers: {
-            "Authorization": `Bearer ${sessionKey}`,
-            "Content-Type": "application/json",
-            "HTTP-Referer": window.location.href,
-            "X-Title": "FLAIR LETT"
-          },
+          headers: getAiHeaders(),
           body: JSON.stringify({
             model: MODEL_ID,
             stream: false,
@@ -10340,9 +10327,11 @@ RULES:
         clearTimeout(timeoutId);
         if (res.status === 401) {
           clearPersistentAuth();
-          showAuth("невірний ключ (401) — введіть актуальний KEY");
+          showAuth("пароль недійсний або змінений — увійдіть знову");
           return;
         }
+        if (res.status === 402) throw new Error("недостатньо балансу OpenRouter (402) — напишіть адміну");
+        if (res.status === 502) throw new Error("помилка API-ключа на сервері (502) — напишіть адміну");
         if (!res.ok) throw new Error(`помилка перекладу (${res.status})`);
         const data = await res.json();
         const outRaw = data?.choices?.[0]?.message?.content || "";
@@ -10431,10 +10420,10 @@ RULES:
       });
     });
 
-    /* Restore persistent one-time login if saved; run pulsing gradient logo splash on every visit */
-    const savedKey = loadSavedAuth();
-    if (savedKey) {
-      sessionKey = savedKey;
+    /* Restore persistent one-time password login if saved; run pulsing gradient logo splash on every visit */
+    const savedPass = loadSavedAuth();
+    if (savedPass) {
+      sessionPassword = savedPass;
       showApp();
     } else {
       showAuth();
