@@ -3830,6 +3830,7 @@ The user often types ONLY 1–2 words (in English, Russian, or Ukrainian — e.g
 - STRICT ENGLISH PUNCTUATION: Write natural everyday American English punctuation. NEVER put a comma before "or" in simple choices or short clauses (ALWAYS write "my pussy or my mouth?" / "here or at home?" — NEVER "my pussy, or my mouth?"). Avoid unnatural commas before "or", "that", "if", "when", "because".
 - STRICT PLAIN TEXT ONLY (ZERO MARKDOWN ASTERISKS): NEVER wrap words, lines, or titles in asterisks ("**text**", "*text*", "***text***") or underscores ("__text__")! Always output clean plain text with ZERO formatting asterisks.
 - STRICT MAX 2 PARAGRAPHS (NEVER 3+ PARAGRAPHS): NEVER split any title into 3 or more paragraphs separated by blank lines — output AT MOST 1 or 2 paragraphs total (at most ONE blank line in the entire caption)!
+- STRICT CONCISENESS (10–15% TIGHTER): Keep every title lean, direct, and punchy — cut filler and trim ~1–1.5 sentences compared to wordy captions; strictly obey the requested LENGTH target!
 - NEVER use "—" or "–". NEVER output intros, labels, "(Note: ...)", or explanations. Output ONLY the finished title.
 - NEVER combine "POV" and "Imagine" in the same caption — they are synonyms!
 - NEVER add A)/B)/C) or 1)/2)/3) choice lists unless explicitly requested by an Interactive format. When requested, ALWAYS put a direct bridge question right before the options, and put EVERY option on its own NEW LINE.`;
@@ -3909,7 +3910,7 @@ u opening the door or making me beg? 🩷`,
       "reddit": `${CORE_VOICE_RULES}
 
 # REDDIT NSFW TITLE RULES (STRICT)
-- ULTRA SHORT, SIMPLE, BLUNT (1–2 very short lines, max 10–12 words total unless longer is requested).
+- ULTRA SHORT, SIMPLE, BLUNT (strictly 1 super-short line, max 7–10 words total unless longer is requested).
 - ZERO EMOJIS by default! NEVER put ANY emoji or kaomoji in Reddit titles UNLESS "REDDIT EMOJI = ON" is explicitly specified in Notes (then include STRICTLY 1 emoji matching the exact topic!).
 - Simple, direct, slightly casual/imperfect real-girl Reddit tone.
 - NO hashtags, NO "unlock", NO poetry, NO complex words.
@@ -4048,6 +4049,7 @@ You are a real adult FEMALE creator writing a clean, lively, super-light LIFESTY
   * Place 1 emoji at the START of a line/paragraph whenever LEADING EMOJI is requested (~30%).
 - STRICT STRUCTURE SEPARATION:
   * STRICT MAX 2 PARAGRAPHS (NEVER 3+ PARAGRAPHS): NEVER split any title into 3 or more paragraphs separated by blank lines — output AT MOST 1 or 2 paragraphs total (at most ONE blank line in the entire caption)!
+  * STRICT CONCISENESS (10–15% TIGHTER): Keep every caption lean and crisp — trim ~1–1.5 sentences of filler and strictly obey the requested LENGTH target!
   * BAIT (if enabled): beginning or middle.
   * FORMAT (if interactive): middle; if POV, always starts at the very beginning.
   * CTA / МЕТА БАЙТУ (if enabled): always at the very end (or naturally woven in middle on Twitter/Telegram).
@@ -4099,7 +4101,7 @@ be honest, does this outfit suit me or nah? 🤭`,
       "reddit": `${CORE_LIFE_VOICE_RULES}
 
 # REDDIT — LIFE MODE RULES (STRICT)
-- ULTRA SHORT, SIMPLE, NATURAL (1–2 very short lines, max 10–12 words total unless longer is requested).
+- ULTRA SHORT, SIMPLE, NATURAL (strictly 1 super-short line, max 7–10 words total unless longer is requested).
 - ZERO EMOJIS by default! NEVER put ANY emoji or kaomoji in Reddit titles UNLESS "REDDIT EMOJI = ON" is explicitly specified in Notes (then include STRICTLY 1 clean emoji matching the exact topic!).
 - Clean everyday lifestyle / selfie / outfit / cute light-flirty vibe — ZERO explicit sex or nudity words, NO hashtags, NO "unlock", NO poetry.
 - Only include a comment / OF / Fansly CTA when explicitly requested in Notes (keep even those ULTRA SHORT in classic Reddit style!).
@@ -7749,10 +7751,10 @@ ${commonRules}
 
       if (isLonger) {
         notes.push((isLong || isSwapChannel)
-          ? "LENGTH = LONGER: Add literally 1 extra short emoji-prefixed benefit bullet/line — still ZERO story/plot!"
-          : "LENGTH = LONGER: Add literally 1 extra short motivational/compliment line — still concise and ZERO story/plot!");
+          ? "LENGTH = LONGER (TIGHT): Keep it 10–15% tighter than verbose promos — concise opener + 3 brief emoji bullets + crisp CTA + link, ZERO story/plot!"
+          : "LENGTH = LONGER (TIGHT): Add at most 1 brief punchy motivational/compliment line (max 2–3 short lines total + link, 10–15% tighter, ZERO story/plot!).");
       } else {
-        notes.push("LENGTH = STANDARD: Match the EXACT short line count of the reference example above (do NOT bloat or add extra paragraphs!).");
+        notes.push("LENGTH = SHORTER (EXTRA TIGHT): Make it ~10–15% shorter and punchier than the reference (1–2 brief snappy lines + link, trim any extra sentence or fluff!).");
       }
 
       const promoToneMap = {
@@ -7865,7 +7867,7 @@ ${commonRules}
       const allowMaleAnatomyWords = (isLifeMode || isNudeNoSex) ? false : (isPromoMeta || promptAsksMaleAnatomy || MALE_ANATOMY_CYCLE[maleAnatomyIdx++ % MALE_ANATOMY_CYCLE.length]);
       let fallbackEmojiPool = [];
       let maxEmojiCap = disableEmojis ? 0 : 3;
-      let reqMaxTokens = isLonger ? 460 : 380;
+      let reqMaxTokens = isLonger ? 340 : 240;
       let reqTemp = 0.78;
 
       if (isPromoMeta) {
@@ -7888,7 +7890,7 @@ ${commonRules}
         });
         fallbackEmojiPool = disableEmojis ? [] : (isLifeMode ? LIFE_DEFAULT_EMOJIS : PROMO_FALLBACK_EMOJIS);
         maxEmojiCap = disableEmojis ? 0 : (isFreeToPaidLong ? 7 : 4);
-        reqMaxTokens = isFreeToPaidLong ? (isLonger ? 400 : 340) : (isGgSwapMeta ? (isLonger ? 280 : 230) : (isLonger ? 230 : 180));
+        reqMaxTokens = isFreeToPaidLong ? (isLonger ? 340 : 280) : (isGgSwapMeta ? (isLonger ? 230 : 190) : (isLonger ? 190 : 150));
         reqTemp = 0.72;
       } else {
       /* 15-20% (~18.75%, every 4-5 texts) line-ending ".." or occasionally "…" */
@@ -8001,11 +8003,11 @@ ${commonRules}
               ? 'Use contrasting clean emojis matching the cozy Before vs glam/flirty After contrast (e.g. 🧸 or 🤍 on Before, ✨ or 😏 or 😍 on After — total 2 to 3 emojis max, NEVER use 😈!).'
               : 'Use contrasting safe emojis matching the innocent Before vs dirty After contrast (e.g. 😇 or 🤍 on Before, 🥵 or 🫦 or 💦 on After — total 2 to 3 emojis max, NEVER use 😈!).'));
         extra.push(isLifeMode
-          ? `STRICT FORMAT = BEFORE / AFTER (до/після — LIFE MODE): Build a playful everyday-vs-glam/flirty contrast around the theme with TWO clearly labeled lines — "Before: ..." (casual/cozy setup) on line 1, and "After: ..." (confident, cute, lightly flirty twist — ZERO explicit sex!) on line 2. ${emojiNote} Do NOT use A)/B)/C) or 1)/2)/3) lists.${isLonger ? " Since LENGTH = LONGER, add 1–2 extra cozy/playful lines." : ""}`
-          : `STRICT FORMAT = BEFORE / AFTER (до/після): Build a sharp innocent-vs-dirty contrast around the theme with TWO clearly labeled lines — "Before: ..." (innocent/everyday setup) on line 1, and "After: ..." (explicit sexy/dirty twist with ME and MY body) on line 2. ${emojiNote} Do NOT use A)/B)/C) or 1)/2)/3) lists.${isLonger ? " Since LENGTH = LONGER, add 1–2 extra spicy teasing lines around the Before/After contrast." : ""}`);
+          ? `STRICT FORMAT = BEFORE / AFTER (до/після — LIFE MODE): Build a playful everyday-vs-glam/flirty contrast around the theme with TWO crisp labeled lines — "Before: ..." (casual/cozy setup) on line 1, and "After: ..." (confident, cute, lightly flirty twist — ZERO explicit sex!) on line 2. ${emojiNote} Do NOT use A)/B)/C) or 1)/2)/3) lists.${isLonger ? " Since LENGTH = LONGER, add at most 1 brief extra cozy/playful line." : ""}`
+          : `STRICT FORMAT = BEFORE / AFTER (до/після): Build a sharp innocent-vs-dirty contrast around the theme with TWO crisp labeled lines — "Before: ..." (innocent/everyday setup) on line 1, and "After: ..." (explicit sexy/dirty twist with ME and MY body) on line 2. ${emojiNote} Do NOT use A)/B)/C) or 1)/2)/3) lists.${isLonger ? " Since LENGTH = LONGER, add at most 1 brief extra spicy teasing line." : ""}`);
       } else if (selectedFormat === "day-with-me") {
         const useClockStyle = dayFormatCounter++ % 2 === 0;
-        const slotCount = isLonger ? "4 to 5" : "3";
+        const slotCount = isLonger ? "3 to 4" : "2 to 3";
         const headerHint = mode === "fans-creo"
           ? (useClockStyle ? (disableEmojis ? '"one day with me"' : '"one day with me 🥰"') : (disableEmojis ? '"twenty four hours with me"' : (isLifeMode ? '"twenty four hours with me ✨"' : '"twenty four hours with me 💦"')))
           : (useClockStyle ? (disableEmojis ? '"1 day with me"' : '"1 day with me 🥰"') : (disableEmojis ? '"24 hours with me"' : (isLifeMode ? '"24 hours with me ✨"' : '"24 hours with me 💦"')));
@@ -8224,14 +8226,14 @@ ${commonRules}
       if (mode === "fans-creo") {
         if (isFreeToPaidLong) {
           extra.push(isLonger
-            ? 'LENGTH = LONGER PROMO LIST: Write 6–9 structured lively lines (opener + 3–4 emoji bullet perks + playful CTA + final "link" line).'
-            : 'LENGTH = STRUCTURED PROMO LIST: Write 5–7 structured lively lines (opener + 2–3 emoji bullet perks + playful CTA + final "link" line).');
+            ? 'LENGTH = LONGER PROMO LIST (TIGHT): Write 5–6 crisp lively lines (1 short opener + 3 brief emoji bullet perks + punchy CTA + final "link" line).'
+            : 'LENGTH = SHORTER PROMO LIST (EXTRA TIGHT): Write 4–5 crisp lively lines (1 short opener + 2 brief emoji bullet perks + punchy CTA + final "link" line).');
         } else if (isLonger) {
           extra.push(isLifeMode
-            ? "LENGTH = LONGER (+2 lines): Write 4–6 short warm lively lines total — add literally 2 extra cozy/playful lifestyle lines (simple English, never poetic)."
-            : "LENGTH = LONGER (+2 lines): Write 4–6 short lively lines total — add literally 2 extra juicy sexy story/teasing lines (still snappy, simple English, never poetic).");
+            ? "LENGTH = LONGER (TIGHTER BY ~1–1.5 SENTENCES): Write STRICTLY 3–4 short warm lively lines total (max ~32–44 words — punchy, simple English, zero filler, never poetic)."
+            : "LENGTH = LONGER (TIGHTER BY ~1–1.5 SENTENCES): Write STRICTLY 3–4 short lively lines total (max ~32–44 words — juicy, snappy, simple English, zero filler, never poetic).");
         } else {
-          extra.push("LENGTH = SHORTER (normal): Keep it tight and concise (2–4 short lively lines total — snappy, no filler, never poetic).");
+          extra.push("LENGTH = SHORTER (EXTRA TIGHT — TRIM 1–1.5 SENTENCES): Write STRICTLY 1–2 crisp punchy lines total (max 2 short sentences / ~18–26 words — zero filler, never wordy or poetic).");
         }
         if (!isLifeMode && !isNudeNoSex) {
           extra.push('Always use "fck" / "fcking" instead of "fuck" / "fucking". ABSOLUTELY NEVER write "babe", "baby", "stalker", "stalking", or "spying" on Fans Creo!');
@@ -8245,18 +8247,18 @@ ${commonRules}
       } else if (mode === "twitter") {
         if (isLonger) {
           extra.push(isLifeMode
-            ? "LENGTH = LONGER (+2 lines): Write 3–4 short breezy lifestyle lines total — add literally 2 extra playful lines matching the active SLANG MODE."
-            : "LENGTH = LONGER (+2 lines): Write 3–4 short dirty lines total — add literally 2 extra spicy mini-story lines matching the active SLANG MODE.");
+            ? "LENGTH = LONGER (TIGHTER BY ~1–1.5 SENTENCES): Write STRICTLY 2–3 short breezy lifestyle lines total (max ~22–32 words — snappy, zero filler) strictly matching the active SLANG MODE."
+            : "LENGTH = LONGER (TIGHTER BY ~1–1.5 SENTENCES): Write STRICTLY 2–3 short dirty lines total (max ~22–32 words — punchy mini-story, zero filler) strictly matching the active SLANG MODE.");
         } else {
           extra.push(isLifeMode
-            ? "LENGTH = SHORTER (normal): Keep it super short, cute, and breezy (1–2 lines max) strictly matching the active SLANG MODE."
-            : "LENGTH = SHORTER (normal): Keep it super short, raw, and dirty (1–2 lines max) strictly matching the active SLANG MODE.");
+            ? "LENGTH = SHORTER (EXTRA TIGHT): Write STRICTLY 1 ultra-short cute breezy line/sentence (max ~10–16 words total — no extra filler sentence!) strictly matching the active SLANG MODE."
+            : "LENGTH = SHORTER (EXTRA TIGHT): Write STRICTLY 1 ultra-short raw dirty line/sentence (max ~10–16 words total — no extra filler sentence!) strictly matching the active SLANG MODE.");
         }
       } else if (mode === "telegram") {
         if (isLonger) {
-          extra.push("LENGTH = LONGER (+2 lines): Write 4–6 short personal Telegram channel lines total — add literally 2 extra warm conversational/lightly flirty lines matching the active SLANG MODE.");
+          extra.push("LENGTH = LONGER (TIGHTER BY ~1–1.5 SENTENCES): Write STRICTLY 3–4 short personal Telegram channel lines total (max ~30–42 words — warm, punchy, zero filler) strictly matching the active SLANG MODE.");
         } else {
-          extra.push("LENGTH = SHORTER (normal): Keep it crisp, warm, and natural for a personal Telegram channel (2–3 short lines max) strictly matching the active SLANG MODE.");
+          extra.push("LENGTH = SHORTER (EXTRA TIGHT): Write STRICTLY 1–2 crisp warm Telegram lines total (max 2 short sentences / ~16–24 words — light and concise, zero filler) strictly matching the active SLANG MODE.");
         }
       } else if (mode === "reddit") {
         const rdEmoNote = allowRedditEmoji
@@ -8264,12 +8266,12 @@ ${commonRules}
           : "STRICT ZERO emojis.";
         if (isLonger) {
           extra.push(isLifeMode
-            ? `LENGTH = LONGER (+2 lines): ${rdEmoNote} Write 3–4 very short natural lifestyle lines total — add literally 2 extra cozy/playful lines.`
-            : `LENGTH = LONGER (+2 lines): ${rdEmoNote} Write 3–4 very short blunt lines total — add literally 2 extra short sexy story lines in simple direct Reddit tone.`);
+            ? `LENGTH = LONGER (TIGHTER): ${rdEmoNote} Write STRICTLY 2 short natural lifestyle lines total (max ~16–22 words — zero filler).`
+            : `LENGTH = LONGER (TIGHTER): ${rdEmoNote} Write STRICTLY 2 short blunt sexy lines total (max ~16–22 words — simple direct Reddit tone, zero filler).`);
         } else {
           extra.push(isLifeMode
-            ? `LENGTH = SHORTER (normal): ${rdEmoNote} Ultra-short, simple, natural lifestyle Reddit title (1–2 lines max).`
-            : `LENGTH = SHORTER (normal): ${rdEmoNote} Ultra-short, blunt, simple Reddit title (1–2 lines max).`);
+            ? `LENGTH = SHORTER (EXTRA TIGHT): ${rdEmoNote} STRICTLY 1 super-short natural lifestyle Reddit line (max ~7–10 words total — no second sentence!).`
+            : `LENGTH = SHORTER (EXTRA TIGHT): ${rdEmoNote} STRICTLY 1 super-short blunt Reddit line (max ~7–10 words total — no second sentence!).`);
         }
       }
 
@@ -8288,7 +8290,7 @@ ${commonRules}
       userMessage = `${inputHeader}\n${prompt}\n\nNotes:\n- ${extra.join("\n- ")}`;
       systemPrompt = (isLifeMode ? (SKILLS_LIFE[mode] || SKILLS_LIFE["fans-creo"]) : (SKILLS[mode] || SKILLS["fans-creo"])) + (nudeLevelInstruction ? `\n\n${nudeLevelInstruction}` : "");
       maxEmojiCap = disableEmojis ? 0 : (mode === "reddit" ? 1 : 3);
-      reqMaxTokens = isLonger ? 460 : 380;
+      reqMaxTokens = mode === "reddit" ? (isLonger ? 220 : 160) : (isLonger ? 340 : 240);
       reqTemp = isArchetypeFormat ? 0.8 : 0.78;
       }
 
