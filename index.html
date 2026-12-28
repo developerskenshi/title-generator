@@ -679,7 +679,8 @@
       transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
     }
     .controls-row .cselect-trigger,
-    .controls-row-2 .cselect-trigger {
+    .controls-row-2 .cselect-trigger,
+    .controls-row-3 .cselect-trigger {
       font-size: 14px;
     }
     .cselect-trigger:hover,
@@ -847,6 +848,22 @@
     .controls-row-2.has-reddit-emoji {
       grid-template-columns: 0.82fr 1.24fr 0.86fr auto;
     }
+    .controls-row-2.has-inline-slang {
+      grid-template-columns: 0.72fr 1.38fr 0.78fr 1.02fr auto;
+      gap: 9px;
+    }
+    .controls-row-2.has-inline-slang.no-meta {
+      grid-template-columns: 1fr 1fr 1fr auto;
+    }
+    .controls-row-2.has-inline-slang .cselect-trigger {
+      padding: 0 26px 0 10px;
+      font-size: 13.5px;
+    }
+    .controls-row-2.has-inline-slang .cselect-arrow {
+      right: 8px;
+      width: 13px;
+      height: 13px;
+    }
     .controls-row-2.no-meta {
       grid-template-columns: 1fr 1fr auto;
     }
@@ -862,8 +879,10 @@
     .control-len { flex: 0.95; min-width: 0; }
     .control-caps { flex: 0 0 auto; }
     @media (max-width: 1120px) {
-      .controls-row-2:not(.no-meta) {
+      .controls-row-2:not(.no-meta),
+      .controls-row-2.has-inline-slang:not(.no-meta) {
         grid-template-columns: 1fr 1fr;
+        gap: 12px;
       }
       .controls-row-2 #redditEmojiWrap .caps-switch {
         width: 100%;
@@ -877,6 +896,102 @@
       .controls-row-2.no-meta,
       .controls-row-2.has-reddit-emoji,
       .controls-row-2:not(.no-meta) { grid-template-columns: 1fr; }
+    }
+
+    /* Row 3: Nude Intensity Configurator + Slang Selector (UPD 28.12) */
+    .controls-row-3 {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 150px;
+      gap: 12px;
+      align-items: end;
+    }
+    .controls-row-3 > div {
+      min-width: 0;
+    }
+    .controls-row-3.is-hidden {
+      display: none;
+    }
+    .nude-level-wrap {
+      align-self: end;
+      min-width: 0;
+    }
+    .nude-level-wrap.is-hidden {
+      display: none;
+    }
+    .nude-level-bar {
+      width: 100%;
+      height: 46px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      padding: 0 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+    .nude-level-label {
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--text);
+      white-space: nowrap;
+      flex: 0 0 auto;
+      user-select: none;
+    }
+    .nude-level-chips {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      flex-wrap: nowrap;
+      gap: 5px;
+      min-width: 0;
+    }
+    .nude-chip {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 26px;
+      padding: 0 7.5px;
+      border: 1px solid var(--border-strong);
+      background: transparent;
+      color: var(--text-soft);
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-size: 12.5px;
+      font-weight: 400;
+      line-height: 1;
+      border-radius: 0;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
+    }
+    .nude-chip:hover {
+      color: var(--text);
+      border-color: var(--text-soft);
+    }
+    .nude-chip.is-active {
+      background: var(--mode-active-bg);
+      border-color: var(--mode-active-bg);
+      color: var(--mode-active-text);
+      font-weight: 500;
+    }
+    .nude-chip.is-active:hover {
+      border-color: var(--text);
+    }
+    @media (max-width: 1180px) {
+      .controls-row-3 {
+        grid-template-columns: 1fr;
+      }
+      .nude-level-bar {
+        height: auto;
+        min-height: 46px;
+        padding: 8px 11px;
+        flex-wrap: wrap;
+      }
+      .nude-level-chips {
+        flex-wrap: wrap;
+        justify-content: flex-start;
+      }
     }
 
     /* Sharp Square Caps Toggle (matches prototype3 & prototype4) */
@@ -2298,6 +2413,30 @@
               </button>
             </div>
           </div>
+
+          <div id="controlsRow3" class="controls-row-3">
+            <div id="nudeLevelWrap" class="nude-level-wrap">
+              <div class="nude-level-bar">
+                <span class="nude-level-label">рівень нюду</span>
+                <div id="nudeLevelGroup" class="nude-level-chips" role="group" aria-label="Рівень нюду">
+                  <button type="button" class="nude-chip is-active" data-nude="auto" aria-pressed="true">авто</button>
+                  <button type="button" class="nude-chip" data-nude="ass" aria-pressed="false">ass</button>
+                  <button type="button" class="nude-chip" data-nude="boobs" aria-pressed="false">boobs</button>
+                  <button type="button" class="nude-chip" data-nude="pussy" aria-pressed="false">pussy</button>
+                  <button type="button" class="nude-chip" data-nude="anal" aria-pressed="false">anal</button>
+                  <button type="button" class="nude-chip" data-nude="sex" aria-pressed="false">sex</button>
+                </div>
+              </div>
+            </div>
+            <div id="slangWrap">
+              <label class="field-label" for="slangSelect">сленг</label>
+              <select id="slangSelect">
+                <option value="auto">авто</option>
+                <option value="on">увімкнено</option>
+                <option value="off">вимкнено</option>
+              </select>
+            </div>
+          </div>
         </div>
 
         <div id="genErr" class="error-box hidden"></div>
@@ -2869,10 +3008,11 @@
     const THEME_KEY = "titles_gen_theme_dark_v1";
     const CAPS_KEY = "titles_gen_lowercase";
     const AUTH_PERSIST_KEY = "flair_lett_auth_v2";
+    const LEGACY_AUTH_PERSIST_KEY = "flair_lett_auth_v1";
+    const LEGACY_PASS_MARKER = "b7fae24ddbb256ef";
 
-    /* Clean legacy deprecated keys (including v1 OpenRouter key storage); keep v2 password session intact */
+    /* Clean only older deprecated keys; keep flair_lett_auth_v1 until silent migration finishes */
     try {
-      localStorage.removeItem("flair_lett_auth_v1");
       localStorage.removeItem("titles_gen_keys_pair_v3");
       localStorage.removeItem("titles_gen_keys_v2");
       localStorage.removeItem("titles_gen_openrouter_key");
@@ -3082,28 +3222,35 @@
       return hits.slice(0, limit).map(({ word, emoji }) => ({ word, emoji }));
     }
 
-    function pickSexEmojiCombosForPrompt(promptText) {
+    function pickSexEmojiCombosForPrompt(promptText, nudeLevel = null) {
       const lower = String(promptText || "").toLowerCase();
+      const sel = Array.isArray(nudeLevel) && nudeLevel.length && !nudeLevel.includes("auto") ? nudeLevel : null;
+      const allowAss = !sel || sel.includes("ass") || sel.includes("anal");
+      const allowBoobs = !sel || sel.includes("boobs");
+      const allowPussy = !sel || sel.includes("pussy");
+      const allowOral = !sel;
       const buckets = [];
-      if (/(mouth|oral|blowjob|bj|suck|throat|lick|tongue|knees|рот|минет|мінет|губы|язык|колен)/i.test(lower)) {
+      if (allowOral && /(mouth|oral|blowjob|bj|suck|throat|lick|tongue|knees|рот|минет|мінет|губы|язык|колен)/i.test(lower)) {
         buckets.push(...SEX_EMOJI_COMBOS.oral);
       }
-      if (/(ass|booty|butt|behind|doggy|couch|bend|попа|жопа|дупа|сідниц|раком)/i.test(lower)) {
+      if (allowAss && (/(ass|booty|butt|behind|doggy|couch|bend|anal|попа|жопа|дупа|сідниц|раком|анал)/i.test(lower) || (sel && (sel.includes("ass") || sel.includes("anal"))))) {
         buckets.push(...SEX_EMOJI_COMBOS.ass);
       }
-      if (/(boob|tit|chest|milk|latte|coffee|грудь|груди|сиськ|цицьк|молок)/i.test(lower)) {
+      if (allowBoobs && (/(boob|tit|chest|milk|latte|coffee|грудь|груди|сиськ|цицьк|молок)/i.test(lower) || (sel && sel.includes("boobs")))) {
         buckets.push(...SEX_EMOJI_COMBOS.boobs);
       }
       if (/(cum|squirt|wet|cream|finish|конч|сквирт|мокр)/i.test(lower)) {
         buckets.push(...SEX_EMOJI_COMBOS.cum);
       }
-      if (/(pussy|киск|кіск|пис|піс)/i.test(lower)) {
+      if (allowPussy && (/(pussy|киск|кіск|пис|піс)/i.test(lower) || (sel && sel.includes("pussy")))) {
         buckets.push(...SEX_EMOJI_COMBOS.pussy);
       }
       const allCombos = [
         ...SEX_EMOJI_COMBOS.sex,
-        ...SEX_EMOJI_COMBOS.ass,
-        ...SEX_EMOJI_COMBOS.oral,
+        ...(allowAss ? SEX_EMOJI_COMBOS.ass : []),
+        ...(allowBoobs && sel ? SEX_EMOJI_COMBOS.boobs : []),
+        ...(allowPussy && sel ? SEX_EMOJI_COMBOS.pussy : []),
+        ...(allowOral ? SEX_EMOJI_COMBOS.oral : []),
         ...SEX_EMOJI_COMBOS.cum
       ];
       const prioritized = [...new Set(buckets)];
@@ -3594,7 +3741,7 @@
       light: 'CLOSING TONE = LIGHT (ALWAYS at the very END): End with a simple, warm, inviting plot-tied bait question with light improvisation connected directly to THIS scene and MY body — use a friendly role or nickname when fitting (vibe inspiration — invent fresh wording: "would you stay and keep me warm, sweetie?", "so what would you touch first, handsome?", "think you\'d come closer if I asked nicely, darling?").',
       teasing: 'CLOSING TONE = TEASING (ALWAYS at the very END): End with a simple, playful, coquettish, flirty plot-tied bait question with light improvisation tied directly to THIS scene and MY body (vibe inspiration — invent fresh wording: "bet you couldn\'t last five minutes inside my wet pussy, could you?", "mwah cutie, would you actually know what to do with me?", "so you just gonna stare or come taste me, nice neighbor?").',
       aggressive: 'CLOSING TONE = AGGRESSIVE ATTENTION-GRABBER (SCROLL-STOPPING FIRST LINE + BOLD PLOT QUESTION): Grab instant attention on LINE 1 using punchy ALL-CAPS callouts, bold expressions, expressive punctuation ("!", "??"), and emojis — REGARDLESS of lowercase mode! Start LINE 1 with a short explosive theme-matched hook (2–5 words on its own top line, e.g., "CLOSER! hey hey buddy", "WAIT FOR IT 🧘🏻‍♀️", "BEEP BEEP 🚗", "HEY PROVE IT", "??dare accepted?", "omg RATE THIS 😳👉👈" — always invent a fresh hook for THIS theme!), then flow into the snappy dirty mini-story and finish with a bold, hungry, direct plot-tied bait question with light improvisation!',
-      reverse: 'CLOSING TONE = REVERSE PSYCHOLOGY (ALWAYS at the very END): End with a cheeky, playful reverse-psychology plot-tied bait question with light improvisation tied directly to THIS scene (vibe inspiration — invent fresh wording: "probably too much for you to handle anyway, right?", "don\'t tell me you\'d actually walk away from my wet pussy?", "guess you\'re too shy to fck me right here, huh?").'
+      reverse: 'CLOSING TONE = MAGNETIC REVERSE PSYCHOLOGY (ALWAYS at the very END — PLAYFUL WARNING, NEVER PUSH AWAY!): NEVER tell him to leave, ignore, skip, or scroll past — NEVER reject or scare him off! Instead, use playful "forbidden danger" reverse psychology warning him NOT to look/open it in a risky moment or place so he instantly wants to look even MORE (vibe inspiration — invent fresh wording every time: "warning: don\'t look at this at work!", "definitely don\'t look too closely if someone\'s sitting next to you!", "don\'t stare at this in public unless you want everyone noticing!", "please don\'t open this before a meeting — you won\'t be able to focus!").'
     };
 
     const PLATFORM_CTA_CONTEXT = {
@@ -3864,7 +4011,7 @@ would u fuck a shy neighbour like me?`
       light: 'CLOSING TONE = LIGHT (ALWAYS at the very END): End with a warm, sweet, inviting lifestyle/flirty question tied directly to THIS topic (vibe inspiration — invent fresh wording: "wanna spend the day together, sweetie?", "wyd this weekend, cutie?", "would you grab coffee with me like this, darling?"). ZERO explicit sex words!',
       teasing: 'CLOSING TONE = TEASING (ALWAYS at the very END): End with a playful, cheeky, lightly flirty question tied directly to THIS topic (vibe inspiration — invent fresh wording: "what do you think I\'m doing when no one\'s watching?", "what do you like most about my figure, handsome?", "bet you can\'t stop smiling at this look, right?"). ZERO explicit sex words!',
       aggressive: 'CLOSING TONE = AGGRESSIVE ATTENTION-GRABBER (SCROLL-STOPPING FIRST LINE + BOLD PLAYFUL QUESTION): Grab instant attention on LINE 1 using punchy ALL-CAPS callouts, bold expressions, expressive punctuation ("!", "??"), and emojis — REGARDLESS of lowercase mode! Start LINE 1 with a short explosive theme-matched lifestyle hook (2–5 words on its own top line, e.g., "WAIT FOR IT ✨", "STOP SCROLLING 👀", "RATE THIS LOOK 😍", "OKAY HEAR ME OUT 🤭", "GUESS WHERE I AM 🏔️" — always invent fresh!), then flow into the lively lifestyle/light-flirty caption and end with a bold playful question! ZERO explicit sex words!',
-      reverse: 'CLOSING TONE = REVERSE PSYCHOLOGY (ALWAYS at the very END): End with a cheeky, playful reverse-psychology lifestyle question tied directly to THIS topic (vibe inspiration — invent fresh wording: "probably too much sunshine for your feed anyway, right?", "bet you wouldn\'t even last five minutes on a coffee date with me?", "guess you\'re too busy to keep me company today, huh?"). ZERO explicit sex words!'
+      reverse: 'CLOSING TONE = MAGNETIC REVERSE PSYCHOLOGY (ALWAYS at the very END — PLAYFUL WARNING, NEVER PUSH AWAY!): NEVER tell him to scroll past, ignore, or leave! Instead, use a fun playful warning telling him NOT to look in a distracting moment so he instantly wants to keep looking (vibe inspiration — invent fresh wording every time: "warning: don\'t look at this at work — way too distracting!", "definitely don\'t stare before a meeting or I\'ll be stuck in your head all day!", "don\'t open this at the office if you actually need to get work done!", "careful, don\'t look too long before bed or you\'ll be thinking about me all night!"). ZERO explicit sex words!'
     };
 
     const LIFE_PLATFORM_CTA_CONTEXT = {
@@ -4043,6 +4190,12 @@ be honest, would u take me out for coffee in this?`
     const redditEmojiWrap = document.getElementById("redditEmojiWrap");
     const redditEmojiToggle = document.getElementById("redditEmojiToggle");
     const emojiToggleHeart = document.getElementById("emojiToggleHeart");
+    const controlsRow3 = document.getElementById("controlsRow3");
+    const nudeLevelWrap = document.getElementById("nudeLevelWrap");
+    const nudeLevelGroup = document.getElementById("nudeLevelGroup");
+    const nudeChipButtons = nudeLevelGroup ? Array.from(nudeLevelGroup.querySelectorAll(".nude-chip[data-nude]")) : [];
+    const slangWrap = document.getElementById("slangWrap");
+    const slangSelect = document.getElementById("slangSelect");
     const genErr = document.getElementById("genErr");
     const genBtn = document.getElementById("genBtn");
 
@@ -4094,11 +4247,175 @@ be honest, would u take me out for coffee in this?`
 
     function createPlatformStateMap() {
       return {
-        "twitter": { history: [], activeIdx: 0, hasGenerated: false, lastPrompt: "", promptDraft: "", format: "auto", length: "shorter", bait: "auto", cta: "auto", meta: "off", contentMode: "nude", emojiEnabled: true },
-        "reddit": { history: [], activeIdx: 0, hasGenerated: false, lastPrompt: "", promptDraft: "", format: "auto", length: "shorter", bait: "auto", cta: "off", meta: "off", contentMode: "nude", emojiEnabled: false, redditEmoji: false },
-        "fans-creo": { history: [], activeIdx: 0, hasGenerated: false, lastPrompt: "", promptDraft: "", format: "auto", length: "shorter", bait: "auto", cta: "auto", meta: "off", contentMode: "nude", emojiEnabled: true },
-        "telegram": { history: [], activeIdx: 0, hasGenerated: false, lastPrompt: "", promptDraft: "", format: "auto", length: "shorter", bait: "auto", cta: "auto", meta: "off", contentMode: "life", emojiEnabled: true }
+        "twitter": { history: [], activeIdx: 0, hasGenerated: false, lastPrompt: "", promptDraft: "", format: "auto", length: "shorter", bait: "auto", cta: "auto", meta: "off", contentMode: "nude", nudeLevel: ["auto"], slang: "auto", emojiEnabled: true },
+        "reddit": { history: [], activeIdx: 0, hasGenerated: false, lastPrompt: "", promptDraft: "", format: "auto", length: "shorter", bait: "auto", cta: "off", meta: "off", contentMode: "nude", nudeLevel: ["auto"], slang: "auto", emojiEnabled: false, redditEmoji: false },
+        "fans-creo": { history: [], activeIdx: 0, hasGenerated: false, lastPrompt: "", promptDraft: "", format: "auto", length: "shorter", bait: "auto", cta: "auto", meta: "off", contentMode: "nude", nudeLevel: ["auto"], slang: "auto", emojiEnabled: true },
+        "telegram": { history: [], activeIdx: 0, hasGenerated: false, lastPrompt: "", promptDraft: "", format: "auto", length: "shorter", bait: "auto", cta: "auto", meta: "off", contentMode: "life", nudeLevel: ["auto"], slang: "auto", emojiEnabled: true }
       };
+    }
+
+    const NUDE_LEVEL_ORDER = ["ass", "boobs", "pussy", "anal", "sex"];
+    const NUDE_PART_META = {
+      ass: { label: "ass", vocab: "my ass / booty / butt / curves", teaseExample: "stare at my big ass all morning or grab it first?", sexExample: "grab my big ass and fck me from behind right here?" },
+      boobs: { label: "boobs", vocab: "my boobs / tits / titties / cleavage / nipples", teaseExample: "do u like how my boobs look in this mirror or should i drop the towel?", sexExample: "would u fck my boobs right here or wait till we're alone?" },
+      pussy: { label: "pussy", vocab: "my pussy / kitty", teaseExample: "slipped off my panties just to tease u with a peek at my bare pussy — staring?", sexExample: "would u fck my wet pussy slow or rough right now?" },
+      anal: { label: "anal", vocab: "my tight backdoor / asshole / anal tease", teaseExample: "bent over to give u a cheeky peek at my tight backdoor — brave enough to look closer?", sexExample: "would u take my tight asshole right here on the bed?" }
+    };
+
+    function normalizeNudeLevel(val) {
+      if (!Array.isArray(val) || val.length === 0) return ["auto"];
+      const picked = NUDE_LEVEL_ORDER.filter((k) => val.includes(k));
+      return picked.length ? picked : ["auto"];
+    }
+
+    function getActiveNudeLevel(st, isLife) {
+      if (isLife) return ["auto"];
+      return normalizeNudeLevel(st && st.nudeLevel);
+    }
+
+    function isCustomNudeLevel(level) {
+      return Array.isArray(level) && level.length > 0 && !level.includes("auto");
+    }
+
+    function formatNudeLevelLabel(level) {
+      const norm = normalizeNudeLevel(level);
+      return norm.includes("auto") ? "авто" : norm.join(" + ");
+    }
+
+    function buildNudeLevelInstruction(nudeLevel, mode) {
+      const sel = normalizeNudeLevel(nudeLevel);
+      if (sel.includes("auto")) return "";
+      const hasSex = sel.includes("sex");
+      const parts = sel.filter((k) => k !== "sex");
+      const forbiddenParts = ["ass", "boobs", "pussy", "anal"].filter((k) => !parts.includes(k));
+      const fWord = mode === "fans-creo" ? "fck" : "fuck";
+      const forbiddenNamesMap = {
+        ass: "ass / booty / butt",
+        boobs: "boobs / tits / titties / chest / cleavage / nipples",
+        pussy: "pussy / kitty / clit / wet between my legs",
+        anal: "anal / asshole / backdoor / butthole"
+      };
+      const forbiddenLine = forbiddenParts.length
+        ? `STRICTLY FORBIDDEN UNSELECTED BODY PARTS (ZERO MENTIONS): NEVER mention ${forbiddenParts.map((p) => forbiddenNamesMap[p]).join("; ")}!`
+        : "";
+
+      if (parts.length > 0 && !hasSex) {
+        const allowedDesc = parts.map((p) => NUDE_PART_META[p].vocab).join(" and/or ");
+        const sample = parts.length === 1
+          ? NUDE_PART_META[parts[0]].teaseExample
+          : `do u stare at my ${parts[0]} first or my ${parts[1]}?`;
+        return `HIGHEST-PRIORITY NUDE INTENSITY CONFIGURATOR (SELECTED: ${parts.join(" + ").toUpperCase()}, NO SEX — OVERRIDES ALL DEFAULT EXAMPLES!):
+- ALLOWED BODY PART(S) ONLY: You may mention AT MOST ${allowedDesc} (1 or ${parts.length} of the selected part(s) only).
+- ${forbiddenLine}
+- STRICT NO-SEX / NO-FUCKING RULE ("sex" IS NOT SELECTED): ABSOLUTELY FORBIDDEN to write ANY fucking, intercourse, penetration, oral, cum, masturbation, dildo, or male-genital constructions! NEVER write fuck/fck/fucking/fcking, pound, rail, breed, ride you, creampie, cum, cock, dick, blowjob, deepthroat, slide inside, finish inside, or ask "would you fuck my ${parts[0]}"!
+- REQUIRED VIBE: Pure sexy nude teasing, showing off, admiring, staring, flashing, squeezing, rating, or tempting ONLY around ${allowedDesc} (example vibe: "${sample}").`;
+      }
+
+      if (parts.length > 0 && hasSex) {
+        const allowedDesc = parts.map((p) => NUDE_PART_META[p].vocab).join(" and/or ");
+        const sample = parts.length === 1
+          ? NUDE_PART_META[parts[0]].sexExample.replace(/\bfck\b/g, fWord)
+          : `would u ${fWord} my ${parts[0]} first or go straight for my ${parts[1]}?`;
+        const partFocusHint = parts.includes("boobs") && parts.length === 1
+          ? `Center the explicit sexual action directly on my boobs/tits (e.g., titty-fuck, ${fWord}ing my boobs, sliding between my soft tits, finishing on my boobs — e.g. "${sample}").`
+          : `Center the explicit sexual action directly on ${allowedDesc} (e.g. "${sample}").`;
+        return `HIGHEST-PRIORITY NUDE INTENSITY CONFIGURATOR (SELECTED: ${sel.join(" + ").toUpperCase()} — OVERRIDES ALL DEFAULT EXAMPLES!):
+- EXPLICIT SEX ON SELECTED BODY PART(S): ${partFocusHint}
+- ALLOWED BODY PART(S) ONLY: Mention ONLY ${allowedDesc}.${forbiddenLine ? `\n- ${forbiddenLine}` : ""}`;
+      }
+
+      /* ONLY "sex" selected (no specific body part pills) */
+      return `HIGHEST-PRIORITY NUDE INTENSITY CONFIGURATOR (SELECTED: SEX ONLY — OVERRIDES ALL DEFAULT EXAMPLES!):
+- EXPLICIT SEX ENERGY WITHOUT GRAPHIC ANATOMY: Focus directly on explicit sexual desire / ${fWord}ing me / taking me / riding you / making me cum (e.g., "would u ${fWord} me slow or rough right now?", "come take me on the bed tonight") — center the heat on the sex act with "me" / "my body".
+- ${forbiddenLine}`;
+    }
+
+    function enforceNudeLevelRules(text, nudeLevel, mode) {
+      const sel = normalizeNudeLevel(nudeLevel);
+      if (sel.includes("auto")) return text;
+      const hasSex = sel.includes("sex");
+      const hasAss = sel.includes("ass");
+      const hasBoobs = sel.includes("boobs");
+      const hasPussy = sel.includes("pussy");
+      const hasAnal = sel.includes("anal");
+      const parts = sel.filter((k) => k !== "sex");
+
+      let fallbackNoun = "body";
+      let fallbackPoss = "my body";
+      if (parts.length === 1) {
+        const mapNoun = { ass: "ass", boobs: "boobs", pussy: "pussy", anal: "tight backdoor" };
+        fallbackNoun = mapNoun[parts[0]] || "body";
+        fallbackPoss = `my ${fallbackNoun}`;
+      } else if (parts.length === 0 && hasSex) {
+        fallbackNoun = "body";
+        fallbackPoss = "me";
+      }
+
+      let out = String(text || "");
+
+      /* 1. Strip/replace unselected body parts (handle anal/asshole before ass) */
+      if (!hasAnal) {
+        out = out
+          .replace(/\b(?:my|her)\s+(?:(?:tight|little|pink|sweet|tiny|bare|stretched)\s+)*(?:asshole|butthole|backdoor)\b/gi, (m) => preserveCaseReplace(m, fallbackPoss))
+          .replace(/\b(?:(?:tight|little|pink|sweet|tiny|bare|stretched)\s+)*(?:asshole|butthole|backdoor)\b/gi, (m) => preserveCaseReplace(m, fallbackNoun))
+          .replace(/\banal(?:\s+(?:sex|play|tease))?\b/gi, (m) => preserveCaseReplace(m, hasSex ? "rough play" : "tease"));
+      }
+      if (!hasPussy) {
+        out = out
+          .replace(/\b(?:my|her)\s+(?:(?:wet|tight|pink|juicy|horny|soaked|dripping|bare|little|sweet|warm|hot|hungry|throbbing|needy)\s+)*(?:pussy|kitty|clit|cunt|vagina)\b/gi, (m) => preserveCaseReplace(m, fallbackPoss))
+          .replace(/\b(?:(?:wet|tight|pink|juicy|horny|soaked|dripping|bare)\s+)*(?:pussy|clit|cunt|vagina)\b/gi, (m) => preserveCaseReplace(m, fallbackNoun));
+      }
+      if (!hasBoobs) {
+        out = out
+          .replace(/\b(?:my|her)\s+(?:(?:big|huge|soft|nice|perky|natural|juicy|bare|naked|round|heavy|bouncing|bouncy|sweet|little|tiny|pert)\s+)*(?:boobies|boobs|titties|tits|nipples|cleavage)\b/gi, (m) => preserveCaseReplace(m, fallbackPoss))
+          .replace(/\b(?:(?:big|huge|soft|nice|perky|natural|juicy|bare|naked|round|heavy|bouncing|bouncy|sweet|little|tiny|pert)\s+)*(?:boobies|boobs|titties|tits|nipples|cleavage)\b/gi, (m) => preserveCaseReplace(m, fallbackNoun));
+      }
+      if (!hasAss && !hasAnal) {
+        out = out
+          .replace(/🍑🫲🏼?|🍑/gu, "")
+          .replace(/\b(?:my|her)\s+(?:(?:big|fat|juicy|soft|round|tight|bare|naked|nice|thick|peach|bouncy|jiggly)\s+)*(?:ass|booty|butt)\b/gi, (m) => preserveCaseReplace(m, fallbackPoss))
+          .replace(/\b(?:(?:big|fat|juicy|soft|round|tight|bare|naked|nice|thick|peach|bouncy|jiggly)\s+)*(?:ass|booty|butt)\b/gi, (m) => preserveCaseReplace(m, fallbackNoun));
+      }
+
+      /* Fix grammar if "me is/are" occurred in sex-only fallback */
+      if (fallbackPoss === "me") {
+        out = out
+          .replace(/\bme\s+(is|feels|looks|gets)\b/gi, (_, v) => `my body ${v}`)
+          .replace(/\bme\s+(are|feel|look|get)\b/gi, (_, v) => `my curves ${v}`)
+          .replace(/\b(and|or)\s+me\s+and\s+me\b/gi, "$1 me");
+      }
+      /* Collapse accidental duplicate "my X and (my )?X" after replacement */
+      if (parts.length === 1) {
+        const escPoss = fallbackPoss.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const escNoun = fallbackNoun.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        out = out.replace(new RegExp(`\\b${escPoss}\\s+(?:and|&)\\s+(?:my\\s+)?${escNoun}\\b`, "gi"), fallbackPoss);
+      }
+
+      /* 2. If "sex" is NOT selected, strictly remove fucking / intercourse / cum / male-genital constructions */
+      if (!hasSex) {
+        out = softenMaleAnatomyInText(out)
+          .replace(/👉🏼?👌🏼?|[🍆💦🤤😩]/gu, "")
+          .replace(/\b(?:tittyfuck(?:ing)?|titjob)\b/gi, (m) => preserveCaseReplace(m, hasBoobs ? "play with my boobs" : "tease me"))
+          .replace(/\b(?:blowjob|deepthroat(?:ing)?|handjob|creampie|squirt(?:ing)?|masturbat(?:e|ing|ion)|fingering|orgasm(?:s|ing)?|cumshot|facial|dildo|vibrator|doggy(?:\s*style)?|penetrat(?:e|ing|ion))\b/gi, (m) => preserveCaseReplace(m, "tease"))
+          .replace(/\b(?:fck|fuck)(?:ing|ed)?\s+(my|her)\s+/gi, (m, pron) => preserveCaseReplace(m, `touch ${pron.toLowerCase()} `))
+          .replace(/\b(?:fck|fuck)(?:ing|ed)?\s+(?:me|you|u|her|him)\b/gi, (m) => preserveCaseReplace(m, "tease me"))
+          .replace(/\b(?:pound|rail|ram|breed|wreck|destroy)(?:ing|ed|s)?\s+(my|her)\s+/gi, (m, pron) => preserveCaseReplace(m, `grab ${pron.toLowerCase()} `))
+          .replace(/\b(?:pound|rail|ram|breed|wreck|destroy)(?:ing|ed|s)?\s+(?:me|you|u|her)\b/gi, (m) => preserveCaseReplace(m, "tease me"))
+          .replace(/\bride\s+(?:you|u|it|me)\b/gi, (m) => preserveCaseReplace(m, "tease you"))
+          .replace(/\b(?:slide|slip)\s+(?:deep\s+)?(?:inside|in(?:to)?)\s+(?:me|my\s+\w+)\b/gi, (m) => preserveCaseReplace(m, "get closer to me"))
+          .replace(/\b(?:pull\s+out|finish\s+inside|fill\s+me\s+up|cum\s+(?:on|in|inside|all\s+over)\s+(?:me|my\s+\w+))\b/gi, (m) => preserveCaseReplace(m, "keep staring"))
+          .replace(/\b(?:fcking|fucking)\b/gi, (m) => preserveCaseReplace(m, "so"))
+          .replace(/\b(?:fck|fuck)s?\b/gi, (m) => preserveCaseReplace(m, "tease"))
+          .replace(/\b(?:cumming|cums?|nut(?:ting)?)\b/gi, (m) => preserveCaseReplace(m, "blushing"))
+          .replace(/\b(?:cock|dick|penis|shaft|balls)s?\b/gi, (m) => preserveCaseReplace(m, "you"));
+      }
+
+      return out
+        .replace(/[ \t]{2,}/g, " ")
+        .replace(/[ \t]+([.,!?…])/g, "$1")
+        .replace(/[ \t]+\n/g, "\n")
+        .replace(/\n[ \t]+/g, "\n")
+        .trim();
     }
 
     const modeStates = {
@@ -4651,6 +4968,50 @@ be honest, would u take me out for coffee in this?`
       } catch {}
     }
 
+    function loadLegacyAuthKey() {
+      try {
+        const raw = localStorage.getItem(LEGACY_AUTH_PERSIST_KEY);
+        if (!raw) return "";
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed.k === "string" && parsed.k.trim() && parsed.v === LEGACY_PASS_MARKER) {
+          return parsed.k.trim();
+        }
+      } catch {}
+      return "";
+    }
+
+    async function tryMigrateLegacyAuth(legacyKey) {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 8000);
+      try {
+        const res = await fetch(`${WORKER_API_URL}/migrate-legacy`, {
+          method: "POST",
+          signal: controller.signal,
+          headers: {
+            "X-Legacy-Key": legacyKey,
+            "Content-Type": "application/json"
+          }
+        });
+        clearTimeout(timeoutId);
+        if (res.ok) {
+          const data = await res.json();
+          if (data && typeof data.password === "string" && data.password.trim()) {
+            const pass = data.password.trim();
+            savePersistentAuth(pass);
+            try { localStorage.removeItem(LEGACY_AUTH_PERSIST_KEY); } catch {}
+            return { ok: true, password: pass };
+          }
+        }
+        if (res.status === 401) {
+          try { localStorage.removeItem(LEGACY_AUTH_PERSIST_KEY); } catch {}
+        }
+        return { ok: false };
+      } catch {
+        clearTimeout(timeoutId);
+        return { ok: false };
+      }
+    }
+
     async function verifyServerPassword(pass) {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 12000);
@@ -5095,7 +5456,7 @@ be honest, would u take me out for coffee in this?`
       positionCustomSelectMenu(openCustomSelectCtx);
     }, true);
 
-    [formatSelect, lengthSelect, baitSelect, metaSelect, ctaSelect].forEach(initCustomSelect);
+    [formatSelect, lengthSelect, baitSelect, metaSelect, ctaSelect, slangSelect].forEach(initCustomSelect);
 
     /* ================= DROPDOWNS & MODE SYNC ================= */
     function renderFormatOptions(mode, st) {
@@ -5185,6 +5546,13 @@ be honest, would u take me out for coffee in this?`
       getCurrentState().meta = metaSelect.value;
       resetGenBtnAfterControlChange();
     });
+
+    if (slangSelect) {
+      slangSelect.addEventListener("change", () => {
+        getCurrentState().slang = slangSelect.value;
+        resetGenBtnAfterControlChange();
+      });
+    }
 
     function updateGenButtonUI() {
       const defaultLabel = activeTopMode === "remix" ? "ремікс" : "створити";
@@ -5314,6 +5682,70 @@ be honest, would u take me out for coffee in this?`
           ? "пишіть тут ключові слова або тему лайф-тайтла на будь-якій мові\nнаприклад: кава в старбакс / сонячне селфі в дзеркалі / новий образ для прогулянки / плани на вихідні"
           : "пишіть тут ключові слова або тему тайтла на будь-якій мові\nнаприклад: секс в машині / щоб ти трахнув кіску чи мій рот? / подруга мами на кухні / чия попа краща, моя чи Стейсі?";
       }
+      syncNudeLevelUI();
+    }
+
+    function syncNudeLevelUI() {
+      if (!nudeLevelWrap) return;
+      const st = getCurrentState();
+      const isLife = isEffectiveLifeMode(activeGenMode, st);
+      const showBar = !isLife;
+      nudeLevelWrap.classList.toggle("is-hidden", !showBar);
+      nudeLevelWrap.setAttribute("aria-hidden", showBar ? "false" : "true");
+      if (controlsRow3) {
+        controlsRow3.classList.toggle("is-hidden", !showBar);
+      }
+      if (slangWrap && controlsRow2 && controlsRow3) {
+        if (showBar) {
+          if (slangWrap.parentNode !== controlsRow3) {
+            controlsRow3.appendChild(slangWrap);
+          }
+          controlsRow2.classList.remove("has-inline-slang");
+        } else {
+          if (slangWrap.parentNode !== controlsRow2) {
+            if (redditEmojiWrap && redditEmojiWrap.parentNode === controlsRow2) {
+              controlsRow2.insertBefore(slangWrap, redditEmojiWrap);
+            } else {
+              controlsRow2.appendChild(slangWrap);
+            }
+          }
+          controlsRow2.classList.add("has-inline-slang");
+        }
+      }
+
+      const active = normalizeNudeLevel(st && st.nudeLevel);
+      if (st) st.nudeLevel = active;
+      nudeChipButtons.forEach((btn) => {
+        const key = btn.dataset.nude;
+        const isActive = active.includes(key);
+        btn.classList.toggle("is-active", isActive);
+        btn.setAttribute("aria-pressed", isActive ? "true" : "false");
+        btn.tabIndex = showBar ? 0 : -1;
+      });
+    }
+
+    function toggleNudeLevel(key) {
+      const st = getCurrentState();
+      if (!st || isEffectiveLifeMode(activeGenMode, st)) return;
+      if (key === "auto") {
+        st.nudeLevel = ["auto"];
+      } else if (NUDE_LEVEL_ORDER.includes(key)) {
+        const current = normalizeNudeLevel(st.nudeLevel).filter((k) => k !== "auto");
+        const next = current.includes(key)
+          ? current.filter((k) => k !== key)
+          : [...current, key];
+        st.nudeLevel = next.length ? normalizeNudeLevel(next) : ["auto"];
+      }
+      syncNudeLevelUI();
+      resetGenBtnAfterControlChange();
+    }
+
+    if (nudeLevelGroup) {
+      nudeLevelGroup.addEventListener("click", (e) => {
+        const btn = e.target && e.target.closest ? e.target.closest(".nude-chip[data-nude]") : null;
+        if (!btn) return;
+        toggleNudeLevel(btn.dataset.nude);
+      });
     }
 
     function setContentMode(nextMode) {
@@ -5322,6 +5754,7 @@ be honest, would u take me out for coffee in this?`
       if (!st) return;
       const target = nextMode === "life" ? "life" : "nude";
       if (st.contentMode === target) return;
+      closeAllCustomSelects(false);
       st.contentMode = target;
       syncContentModeUI();
       resetGenBtnAfterControlChange();
@@ -5419,6 +5852,10 @@ be honest, would u take me out for coffee in this?`
       renderMetaOptions(activeGenMode, st);
       lengthSelect.value = st.length || "shorter";
       baitSelect.value = st.bait || "auto";
+      if (slangSelect) {
+        slangSelect.value = st.slang || "auto";
+        syncCustomSelect(slangSelect);
+      }
       syncCustomSelect(lengthSelect);
       syncCustomSelect(baitSelect);
       closeAllCustomSelects(false);
@@ -5745,11 +6182,16 @@ be honest, would u take me out for coffee in this?`
       /* Fix English punctuation: remove erroneous commas before "or" */
       out = fixEnglishOrCommas(out);
 
-      /* In ЛАЙФ / Telegram mode, strictly strip any slipped explicit sex words/emojis; in НЮД 6/10 lighter slots, soften cock/dick */
+      /* In ЛАЙФ / Telegram mode, strictly strip any slipped explicit sex words/emojis; in НЮД apply рівень нюду rules and/or 6/10 lighter male-anatomy slot */
       if (opts && opts.isLifeMode) {
         out = stripExplicitSexForLife(out);
-      } else if (opts && opts.softenMaleAnatomy) {
-        out = softenMaleAnatomyInText(out);
+      } else {
+        if (opts && isCustomNudeLevel(opts.nudeLevel)) {
+          out = enforceNudeLevelRules(out, opts.nudeLevel, mode);
+        }
+        if (opts && opts.softenMaleAnatomy) {
+          out = softenMaleAnatomyInText(out);
+        }
       }
 
       if (slangMode) {
@@ -6114,7 +6556,7 @@ be honest, would u take me out for coffee in this?`
       return { start, end, scope, text: selected };
     }
 
-    function cleanMagicReplacement(raw, originalSelected, scope, mode, isFirstLineAggressive = false, isGgSwap = false, isLifeMode = false, allowRedditEmoji = false, disableEmojis = false) {
+    function cleanMagicReplacement(raw, originalSelected, scope, mode, isFirstLineAggressive = false, isGgSwap = false, isLifeMode = false, allowRedditEmoji = false, disableEmojis = false, nudeLevel = null) {
       let out = stripLeakedMetaNotes(stripMarkdownAsterisks(String(raw || "")))
         .replace(/<think>[\s\S]*?<\/think>/gi, "")
         .replace(/<think>[\s\S]*$/gi, "")
@@ -6137,6 +6579,8 @@ be honest, would u take me out for coffee in this?`
         out = out.replace(/^["'«»„“”`.,!?;:\s]+/, "").trim();
         if (isLifeMode || mode === "telegram") {
           out = stripExplicitSexForLife(out);
+        } else if (isCustomNudeLevel(nudeLevel)) {
+          out = enforceNudeLevelRules(out, nudeLevel, mode);
         }
         if (mode === "fans-creo") {
           out = stripFansCreoStalkerWords(stripFansCreoBabe(out.replace(/\bfucking\b/gi, "fcking").replace(/\bfuck\b/gi, "fck")));
@@ -6162,6 +6606,8 @@ be honest, would u take me out for coffee in this?`
       }
       if (isLifeMode || mode === "telegram") {
         out = stripExplicitSexForLife(out);
+      } else if (isCustomNudeLevel(nudeLevel)) {
+        out = enforceNudeLevelRules(out, nudeLevel, mode);
       }
       if (mode === "fans-creo") {
         out = out.replace(/\bfucking\b/gi, "fcking").replace(/\bfuck\b/gi, "fck");
@@ -6355,18 +6801,32 @@ be honest, would u take me out for coffee in this?`
       }
 
       const isPaidSwap = Boolean(curItem && curItem.selectedMeta === "gg-swap-paid");
+      const magicNudeLevel = isLifeMagic
+        ? ["auto"]
+        : normalizeNudeLevel(curItem && Array.isArray(curItem.nudeLevel) ? curItem.nudeLevel : (st && st.nudeLevel));
+      const magicSlangMode = (curItem && curItem.slangMode)
+        ? curItem.slangMode
+        : (st && st.slang === "on" ? "slang" : (st && st.slang === "off" ? "clean" : null));
+      const magicSlangNote = magicSlangMode === "slang"
+        ? ' STRICT SLANG = ON ("u", "ur", "rn", "wanna", "gonna" — never mix with formal "you"/"your").'
+        : (magicSlangMode === "clean"
+          ? ' STRICT SLANG = OFF (100% clean full English "you"/"your"/"want to"/"going to" — ZERO slang abbreviations like u/ur/rn/fr/ngl/wanna/gonna!).'
+          : "");
+      const nudeLevelMagicNote = isCustomNudeLevel(magicNudeLevel)
+        ? `\n${buildNudeLevelInstruction(magicNudeLevel, mode)}`
+        : "";
       const emojiEnabledMagic = Boolean(curItem && typeof curItem.emojiEnabled === "boolean" ? curItem.emojiEnabled : (st ? Boolean(st.emojiEnabled) : mode !== "reddit"));
       const allowRedditEmojiMagic = mode === "reddit" && emojiEnabledMagic;
       const disableEmojisMagic = !emojiEnabledMagic;
       const noEmojiMagicNote = disableEmojisMagic ? " STRICTLY ZERO emojis!" : "";
       const lifeNote = isLifeMagic ? ' STRICT LIFE MODE (ZERO NUDITY / ZERO EXPLICIT SEX): NEVER add hardcore sex words (NO fck/fuck, pussy, cock, dick, boobs, tits, ass, cum, horny, naked) — keep wording light, warm, lifestyle/flirty!' : "";
-      const complianceLine = mode === "fans-creo"
-        ? `Platform rules (Fans Creo): ${isLifeMagic ? "clean lifestyle wording (ZERO explicit sex words)" : 'use "fck"/"fcking"'}, ZERO violence words, ZERO "babe"/"baby", ZERO "stalker"/"stalking"/"spying", NO commas before "or", ALWAYS "my"/"me" (or "she"/"her" if promo is about another model NAME), ZERO markdown asterisks (** or *), keep any 1)/2)/3) or 7am/8pm labels intact.${isPaidSwap ? ' STRICTLY NEVER write the word "free" or "FREE"!' : ""}${noEmojiMagicNote}${lifeNote}`
+      const complianceLine = (mode === "fans-creo"
+        ? `Platform rules (Fans Creo): ${isLifeMagic ? "clean lifestyle wording (ZERO explicit sex words)" : (isCustomNudeLevel(magicNudeLevel) && !magicNudeLevel.includes("sex") ? "NO fuck/fck words (sex is OFF)" : 'use "fck"/"fcking"')}, ZERO violence words, ZERO "babe"/"baby", ZERO "stalker"/"stalking"/"spying", NO commas before "or", ALWAYS "my"/"me" (or "she"/"her" if promo is about another model NAME), ZERO markdown asterisks (** or *), keep any 1)/2)/3) or 7am/8pm labels intact.${isPaidSwap ? ' STRICTLY NEVER write the word "free" or "FREE"!' : ""}${noEmojiMagicNote}${lifeNote}`
         : mode === "reddit"
           ? `Platform rules (Reddit): ${allowRedditEmojiMagic ? "keep at most 1 topic-matched emoji (never 2+)" : "STRICTLY ZERO emojis"}, simple blunt ultra-short everyday English, NO commas before "or", ZERO markdown asterisks (** or *).${lifeNote}`
           : mode === "telegram"
             ? `Platform rules (Telegram LIFE): warm personal Telegram channel English, NO commas before "or", ALWAYS "my"/"me" (or "she"/"her" on swap channel), ZERO markdown asterisks (** or *).${noEmojiMagicNote}${lifeNote}`
-            : `Platform rules (Twitter): simple everyday American English, NO commas before "or", ALWAYS "my"/"me", ZERO markdown asterisks (** or *).${noEmojiMagicNote}${lifeNote}`;
+            : `Platform rules (Twitter): simple everyday American English, NO commas before "or", ALWAYS "my"/"me", ZERO markdown asterisks (** or *).${noEmojiMagicNote}${lifeNote}`) + magicSlangNote + nudeLevelMagicNote;
 
       let taskSpec = "";
       let maxTokens = 95;
@@ -6449,7 +6909,8 @@ Do NOT repeat any of these previous wordings: ${avoidList.map((v) => `"${v}"`).j
         const rawOut = data?.choices?.[0]?.message?.content || "";
         const isFirstLineAgg = Boolean(curItem && curItem.preserveFirstLineCaps) && !fullText.slice(0, sel.start).includes("\n");
         const isGgSwapItem = Boolean(curItem && (curItem.selectedMeta === "gg-swap-free" || curItem.selectedMeta === "gg-swap-paid" || curItem.selectedMeta === "swap-channel"));
-        let replacement = cleanMagicReplacement(rawOut, sel.text, sel.scope, mode, isFirstLineAgg, isGgSwapItem, isLifeMagic, allowRedditEmojiMagic, disableEmojisMagic);
+        let replacement = cleanMagicReplacement(rawOut, sel.text, sel.scope, mode, isFirstLineAgg, isGgSwapItem, isLifeMagic, allowRedditEmojiMagic, disableEmojisMagic, magicNudeLevel);
+        if (magicSlangMode) replacement = enforceSlangConsistency(replacement, magicSlangMode, false);
         if (isPaidSwap) replacement = stripFreeForPaidSwap(replacement);
 
         if (!replacement) throw new Error("не вдалося підібрати варіант — спробуй ще раз");
@@ -6856,8 +7317,8 @@ Do NOT repeat any of these previous wordings: ${avoidList.map((v) => `"${v}"`).j
             ? "AGGRESSIVE ATTENTION-GRABBER tone: grab instant attention on LINE 1 with punchy ALL-CAPS callouts/punctuation/emojis (REGARDLESS of lowercase mode!), and finish with a bold, hungry, direct consensual CTA focused on MY body (ZERO violence/force words!)"
             : "AGGRESSIVE ATTENTION-GRABBER tone: grab instant attention on LINE 1 with punchy ALL-CAPS callouts/punctuation/emojis (REGARDLESS of lowercase mode!), and finish with a bold, direct explicit CTA focused on MY body"),
         reverse: isLifeMode
-          ? "REVERSE PSYCHOLOGY cheeky playful forbidden tone (e.g. 'definitely don\\'t click unless you want your mood ruined in the best way' — ZERO explicit sex words!)"
-          : "REVERSE PSYCHOLOGY cheeky forbidden tone (e.g. 'don\\'t ... at work unless you want to get hard', 'definitely don\\'t ... if your wife checks your phone')",
+          ? "MAGNETIC REVERSE PSYCHOLOGY — PLAYFUL FORBIDDEN WARNING (NEVER PUSH AWAY!): NEVER say 'scroll past', 'ignore', or 'skip' — instead playfully warn him NOT to do the target action at work / in public / before a meeting / before bed because it's way too distracting (e.g., 'warning: don\\'t open this at work!', 'definitely don\\'t dm me at the office or you won\\'t get anything done!', 'don\\'t click this before bed unless you wanna stay up smiling all night!' — ZERO explicit sex words!)"
+          : "MAGNETIC REVERSE PSYCHOLOGY — PLAYFUL FORBIDDEN WARNING (NEVER PUSH AWAY!): NEVER say 'scroll past', 'ignore me', 'skip this', or reject him — instead playfully warn him NOT to do the target action at work / in public / around people / before bed / if someone sees his screen so the forbidden risk makes him click IMMEDIATELY (e.g., 'don\\'t unlock this at work!', 'whatever you do, don\\'t open my message in public!', 'definitely don\\'t unlock this if someone\\'s sitting next to you!', 'don\\'t tip this post unless you want me completely ruining your focus!', 'don\\'t rt this if your coworker follows you!', 'warning: don\\'t subscribe to my VIP OF at work!')",
         auto: "vivid, catchy organic tone matching the caption's scene",
         off: "vivid, catchy organic tone matching the caption's scene"
       };
@@ -7007,7 +7468,10 @@ Do NOT repeat any of these previous wordings: ${avoidList.map((v) => `"${v}"`).j
       }
 
       if (!actionSpec) return "";
-      return `${actionSpec} STRONGLY RESHAPE phrasing & energy to match ТОН БАЙТУ: ${toneDesc}. Keep the caption's plot and style, weaving ONE unified organic CTA (never stack two separate CTAs). ${positionRule}`;
+      const reverseOverride = selectedCta === "reverse"
+        ? ' MANDATORY MAGNETIC REVERSE-PSYCHOLOGY FRAMING: Frame the exact target action as an irresistible playful WARNING ("don\'t unlock this at work!", "don\'t open my message in public!", "definitely don\'t click this if someone\'s looking at your screen!", "don\'t tip/rt/dm/subscribe right before a meeting unless you wanna lose all focus!") — NEVER write a dry plain command, AND NEVER push him away or tell him to scroll past/ignore/leave!'
+        : "";
+      return `${actionSpec} STRONGLY RESHAPE phrasing & energy to match ТОН БАЙТУ: ${toneDesc}.${reverseOverride} Keep the caption's plot and style, weaving ONE unified organic CTA (never stack two separate CTAs). ${positionRule}`;
     }
 
     /* ================= UPD 11.12 DEBCHIK: DEDICATED ZERO-PLOT PROMO BLUEPRINTS ================= */
@@ -7189,7 +7653,7 @@ ${commonRules}
   - Rotate subscription verbs naturally from: subscribe / join / follow.`;
     }
 
-    function buildPromoUserPrompt({ selectedMeta, prompt, isRemix, isLonger, selectedCta, slangMode, allLowercase, isReplay, previousText, heartPlan = null, isLifeMode = false, disableEmojis = false }) {
+    function buildPromoUserPrompt({ selectedMeta, prompt, isRemix, isLonger, selectedCta, slangMode, allLowercase, isReplay, previousText, heartPlan = null, isLifeMode = false, disableEmojis = false, nudeLevel = ["auto"] }) {
       const idx = promoBlueprintCounter++;
       const isSwapChannel = selectedMeta === "swap-channel";
       const isGgSwap = selectedMeta === "gg-swap-free" || selectedMeta === "gg-swap-paid" || isSwapChannel;
@@ -7274,7 +7738,7 @@ ${commonRules}
         aggressive: 'TONE = AGGRESSIVE ATTENTION-GRABBER: Start LINE 1 with a short punchy ALL-CAPS hook (2–5 words, kept UPPERCASE even if lowercase mode is ON!), ZERO violence words, still ZERO story/plot.',
         light: "TONE = LIGHT: Extra warm, sweet, cozy, friendly welcoming vibe (e.g. sweetie, darling).",
         teasing: "TONE = TEASING: Playful, flirty, cheeky coquettish vibe (e.g. hehe, oops, secrets).",
-        reverse: 'TONE = REVERSE PSYCHOLOGY: Cheeky reverse-psychology hook (e.g. "don\'t click unless you want...") while keeping the exact short promo structure and ZERO plot.'
+        reverse: 'TONE = MAGNETIC REVERSE PSYCHOLOGY (PLAYFUL "DON\'T OPEN AT WORK!" WARNING — NEVER PUSH AWAY!): Frame the hook/CTA as a tempting forbidden warning NOT to open the link at work, in public, around friends, or before bed because it\'s way too hot/distracting (e.g. "warning: don\'t open this link at work!", "definitely don\'t click this in public if someone\'s next to you!", "don\'t join before a meeting or you won\'t get anything done — link") — NEVER say "scroll past", "ignore", or "skip", and keep exact short promo structure, required placeholders, and ZERO plot.'
       };
       if (promoToneMap[selectedCta]) notes.push(promoToneMap[selectedCta]);
 
@@ -7286,6 +7750,10 @@ ${commonRules}
         notes.push(selectedCta === "aggressive"
           ? `CASE: Keep LINE 1 uppercase, write lines 2+ in lowercase ONLY${isGgSwap ? ' (EXCEPT keep placeholder "NAME" in UPPERCASE!)' : ""}.`
           : `CASE: Write in lowercase ONLY${isGgSwap ? ' (EXCEPT keep placeholder "NAME" in UPPERCASE!)' : ""}.`);
+      }
+
+      if (!effectiveLife && isCustomNudeLevel(nudeLevel)) {
+        notes.push(buildNudeLevelInstruction(nudeLevel, "fans-creo"));
       }
 
       if (isRemix && prompt) {
@@ -7356,15 +7824,24 @@ ${commonRules}
 
       try {
       genCounter++;
-      const slangMode = selectedFormat === "anime" ? "slang" : getNextSlangMode();
+      const selectedSlangSetting = slangSelect ? (slangSelect.value || "auto") : "auto";
+      const slangMode = selectedSlangSetting === "on"
+        ? "slang"
+        : (selectedSlangSetting === "off"
+          ? "clean"
+          : (selectedFormat === "anime" ? "slang" : getNextSlangMode()));
       const heartPlan = emojiEnabled ? pickHeartPlanForGen() : null;
 
       let systemPrompt = "";
       let userMessage = "";
       let useEmotionBurst = false;
       let useLeadingEmoji = false;
-      const promptAsksMaleAnatomy = !isLifeMode && PROMPT_EXPLICIT_MALE_ANATOMY_RE.test(prompt);
-      const allowMaleAnatomyWords = isLifeMode ? false : (isPromoMeta || promptAsksMaleAnatomy || MALE_ANATOMY_CYCLE[maleAnatomyIdx++ % MALE_ANATOMY_CYCLE.length]);
+      const selectedNudeLevel = getActiveNudeLevel(st, isLifeMode);
+      const hasCustomNudeLevel = !isLifeMode && isCustomNudeLevel(selectedNudeLevel);
+      const isNudeNoSex = hasCustomNudeLevel && !selectedNudeLevel.includes("sex");
+      const nudeLevelInstruction = hasCustomNudeLevel ? buildNudeLevelInstruction(selectedNudeLevel, mode) : "";
+      const promptAsksMaleAnatomy = !isLifeMode && !isNudeNoSex && PROMPT_EXPLICIT_MALE_ANATOMY_RE.test(prompt);
+      const allowMaleAnatomyWords = (isLifeMode || isNudeNoSex) ? false : (isPromoMeta || promptAsksMaleAnatomy || MALE_ANATOMY_CYCLE[maleAnatomyIdx++ % MALE_ANATOMY_CYCLE.length]);
       let fallbackEmojiPool = [];
       let maxEmojiCap = disableEmojis ? 0 : 3;
       let reqMaxTokens = isLonger ? 460 : 380;
@@ -7372,7 +7849,7 @@ ${commonRules}
 
       if (isPromoMeta) {
         /* Dedicated zero-plot promo pipeline (UPD 11.12 DEBCHIK + UPD 23.12 swap-channel & LIFE support) */
-        systemPrompt = buildPromoSystemPrompt(selectedMeta, isLifeMode);
+        systemPrompt = buildPromoSystemPrompt(selectedMeta, isLifeMode) + (nudeLevelInstruction ? `\n\n${nudeLevelInstruction}` : "");
         userMessage = buildPromoUserPrompt({
           selectedMeta,
           prompt,
@@ -7385,7 +7862,8 @@ ${commonRules}
           previousText: isReplay && st.history.length > 0 ? st.history[0].text : "",
           heartPlan,
           isLifeMode,
-          disableEmojis
+          disableEmojis,
+          nudeLevel: selectedNudeLevel
         });
         fallbackEmojiPool = disableEmojis ? [] : (isLifeMode ? LIFE_DEFAULT_EMOJIS : PROMO_FALLBACK_EMOJIS);
         maxEmojiCap = disableEmojis ? 0 : (isFreeToPaidLong ? 7 : 4);
@@ -7396,8 +7874,8 @@ ${commonRules}
       const trailingDots = mode !== "reddit" ? TRAILING_DOTS_CYCLE[trailingDotsIdx++ % TRAILING_DOTS_CYCLE.length] : null;
       /* 20% (every 5th text) natural conversational emotion/reaction, regardless of slang mode */
       useEmotionBurst = genCounter % 5 === 3;
-      /* Every 3rd text on Fans Creo / Twitter (НЮД mode + emojis ON): multi-emoji sex story combo */
-      const useSexEmojiCombo = emojiEnabled && !isLifeMode && (mode === "fans-creo" || mode === "twitter") && (genCounter % 3 === 0);
+      /* Every 3rd text on Fans Creo / Twitter (НЮД mode + emojis ON + sex allowed): multi-emoji sex story combo */
+      const useSexEmojiCombo = emojiEnabled && !isLifeMode && !isNudeNoSex && (mode === "fans-creo" || mode === "twitter") && (genCounter % 3 === 0);
       /* Exact 3/10 (30%) on Fans Creo / Twitter / Telegram (when emojis ON): place 1 emoji at the START of a line/paragraph */
       useLeadingEmoji = emojiEnabled && (mode === "fans-creo" || mode === "twitter" || mode === "telegram") && LEADING_EMOJI_CYCLE[leadingEmojiIdx++ % LEADING_EMOJI_CYCLE.length];
       const hasExplicitActionCta = Boolean(selectedMeta && selectedMeta !== "off");
@@ -7458,24 +7936,28 @@ ${commonRules}
       if (selectedFormat === "auto") {
         extra.push("STRICT FORMAT = AUTO: Do NOT use A)/B)/C) or 1)/2)/3) choice lists.");
       } else if (selectedFormat === "interactive-ab") {
-        const bridgeBank = isLifeMode ? LIFE_INTERACTIVE_BRIDGES : INTERACTIVE_BRIDGES;
+        const bridgeBank = (isLifeMode || isNudeNoSex) ? LIFE_INTERACTIVE_BRIDGES : INTERACTIVE_BRIDGES;
         const rawBridge = bridgeBank[interactiveBridgeCounter % bridgeBank.length];
         interactiveBridgeCounter++;
         const bridge = mode === "twitter" || mode === "reddit" || mode === "telegram" ? rawBridge.replace(/\bfck\b/g, "fuck") : rawBridge;
         if (isLifeMode) {
           extra.push(`STRICT FORMAT — INTERACTIVE a/b (LIFE MODE, MIDDLE): Write a short lifestyle/light-flirty setup, then IMMEDIATELY BEFORE A) put a bridge question like ${bridge}, followed by ${mode === "reddit" ? "2" : "2 to 3"} fun, lightly flirty lifestyle choices tied to the topic labeled ONLY A), B)${mode === "reddit" ? "" : ", C)"}, each on its own NEW line (ZERO explicit sex acts, NEVER use 1)/2)/3)!).`);
+        } else if (isNudeNoSex) {
+          extra.push(`STRICT FORMAT — INTERACTIVE a/b (NUDE TEASE ONLY, NO SEX): Write a short teasing nude setup focused ONLY on the selected body part(s), then IMMEDIATELY BEFORE A) put a bridge question like ${bridge}, followed by ${mode === "reddit" ? "2" : "2 to 3"} visual/teasing nude choices (stare/admire/squeeze/rate/flash — ZERO fucking or explicit sex acts!) labeled ONLY A), B)${mode === "reddit" ? "" : ", C)"}, each on its own NEW line (NEVER use 1)/2)/3)!).`);
         } else if (mode === "reddit") {
           extra.push(`STRICT FORMAT — INTERACTIVE a/b (MIDDLE): Write a short sexy setup, then IMMEDIATELY BEFORE A) put a bridge question like ${bridge}, followed by 2 concrete dirty sexual actions he does to me labeled ONLY A) and B), each on its own NEW line (NEVER use 1)/2)/3)!).`);
         } else {
           extra.push(`STRICT FORMAT — INTERACTIVE a/b (MIDDLE): Write a short dirty sexy setup, then IMMEDIATELY BEFORE A) put a bridge question like ${bridge}, followed by 2 to 3 concrete sexual actions he does to me/my body labeled ONLY A), B), C), with EVERY option strictly on its own NEW line (NEVER use 1)/2)/3)!).`);
         }
       } else if (selectedFormat === "interactive-12") {
-        const bridgeBank = isLifeMode ? LIFE_INTERACTIVE_BRIDGES : INTERACTIVE_BRIDGES;
+        const bridgeBank = (isLifeMode || isNudeNoSex) ? LIFE_INTERACTIVE_BRIDGES : INTERACTIVE_BRIDGES;
         const rawBridge = bridgeBank[interactiveBridgeCounter % bridgeBank.length];
         interactiveBridgeCounter++;
         const bridge = mode === "twitter" || mode === "reddit" || mode === "telegram" ? rawBridge.replace(/\bfck\b/g, "fuck") : rawBridge;
         if (isLifeMode) {
           extra.push(`STRICT FORMAT — INTERACTIVE 1/2 (LIFE MODE, MIDDLE): Write a short lifestyle/light-flirty setup, then IMMEDIATELY BEFORE 1) put a bridge question like ${bridge}, followed by ${mode === "reddit" ? "2" : "2 to 3"} fun, lightly flirty lifestyle choices tied to the topic labeled ONLY with digits 1), 2)${mode === "reddit" ? "" : ", 3)"}, each on its own NEW line (ZERO explicit sex acts, NEVER use A)/B)/C) or one)/two)!).`);
+        } else if (isNudeNoSex) {
+          extra.push(`STRICT FORMAT — INTERACTIVE 1/2 (NUDE TEASE ONLY, NO SEX): Write a short teasing nude setup focused ONLY on the selected body part(s), then IMMEDIATELY BEFORE 1) put a bridge question like ${bridge}, followed by ${mode === "reddit" ? "2" : "2 to 3"} visual/teasing nude choices (stare/admire/squeeze/rate/flash — ZERO fucking or explicit sex acts!) labeled ONLY with digits 1), 2)${mode === "reddit" ? "" : ", 3)"}, each on its own NEW line (NEVER use A)/B)/C) or one)/two)!).`);
         } else if (mode === "reddit") {
           extra.push(`STRICT FORMAT — INTERACTIVE 1/2 (MIDDLE): Write a short sexy setup, then IMMEDIATELY BEFORE 1) put a bridge question like ${bridge}, followed by 2 concrete dirty sexual actions he does to me labeled ONLY with digits 1) and 2), each on its own NEW line (NEVER use A)/B)/C) or one)/two)!).`);
         } else {
@@ -7591,7 +8073,9 @@ ${commonRules}
       } else if (selectedCta === "auto") {
         extra.push(isLifeMode
           ? `CLOSER = SIMPLE PLOT-TIED BAIT QUESTION (NO ACTION CTA SELECTED!): Do NOT invent "unlock", "open my message", "msg", "tip", "rt", "retweet", "like", "comment", "reply", "drop reaction", "dm me", "link", or "subscribe" out of nowhere! Instead, finish on the last line with a warm, lively lifestyle or lightly flirty question connected directly to THIS topic (e.g., "wanna spend the day together?", "what do you say about this look?", "wyd this weekend?", "guess what mood i'm in today?"). ${activePlatformCtaCtx[mode]}`
-          : `CLOSER = SIMPLE PLOT-TIED BAIT QUESTION (NO ACTION CTA SELECTED!): Do NOT invent "unlock", "open my message", "msg", "tip", "see all videos & pics", "rt", "retweet", "like", "comment", "reply", or "subscribe" out of nowhere! Instead, finish on the last line with a simple, lively, plot-tied bait question with light improvisation connected directly to THIS scene and MY body (e.g., "so what are you doing to me first?", "would you pull out or finish inside?", "you coming over or making me do it myself?", "can you even handle all of me?"). ${activePlatformCtaCtx[mode]}`);
+          : (isNudeNoSex
+            ? `CLOSER = SIMPLE PLOT-TIED TEASING QUESTION (NO ACTION CTA & NO SEX SELECTED!): Do NOT invent "unlock", "msg", "tip", "rt", "like", "comment", "subscribe", or explicit fucking/cum lines! Finish on the last line with a playful, flirty nude-teasing question tied ONLY to the selected body part(s) (e.g., "would you stare first or touch?", "can you even keep your eyes off me?", "rate this view one to ten?"). ${activePlatformCtaCtx[mode]}`
+            : `CLOSER = SIMPLE PLOT-TIED BAIT QUESTION (NO ACTION CTA SELECTED!): Do NOT invent "unlock", "open my message", "msg", "tip", "see all videos & pics", "rt", "retweet", "like", "comment", "reply", or "subscribe" out of nowhere! Instead, finish on the last line with a simple, lively, plot-tied bait question with light improvisation connected directly to THIS scene and MY body (e.g., "so what are you doing to me first?", "would you pull out or finish inside?", "you coming over or making me do it myself?", "can you even handle all of me?"). ${activePlatformCtaCtx[mode]}`));
       } else if (activeCtaMap[selectedCta]) {
         let ctaRule = mode === "twitter" || mode === "reddit" || mode === "telegram"
           ? activeCtaMap[selectedCta].replace(/\bfck\b/g, "fuck")
@@ -7619,13 +8103,16 @@ ${commonRules}
       } else if (mode === "fans-creo" || mode === "twitter" || mode === "telegram") {
         const { pool, recentList } = await getEmojiDbCandidates(prompt, mode, isLifeMode);
         const recentSet = getRecentEmojisSet();
+        const allowAssEmoji = !hasCustomNudeLevel || selectedNudeLevel.includes("ass") || selectedNudeLevel.includes("anal");
         const plotHits = detectAllPlotActionEmojis(prompt, recentSet, 2)
-          .filter((h) => !isLifeMode || !LIFE_EXPLICIT_EMOJI_SET.has(h.emoji));
+          .filter((h) => !isLifeMode || !LIFE_EXPLICIT_EMOJI_SET.has(h.emoji))
+          .filter((h) => !isNudeNoSex || !/[🍆💦🤤😩👉👌]/u.test(h.emoji))
+          .filter((h) => allowAssEmoji || !h.emoji.includes("🍑"));
         const nyExtras = selectedFormat === "new-year"
           ? (mode === "fans-creo" ? NEW_YEAR_EMOJIS_SAFE : NEW_YEAR_EMOJIS_ALL).slice().sort(() => Math.random() - 0.5).slice(0, 4)
           : [];
         const archExtras = archetypeProfile
-          ? archetypeProfile.emojis.filter((e) => !recentSet.has(e) && (!isLifeMode || !LIFE_EXPLICIT_EMOJI_SET.has(e))).sort(() => Math.random() - 0.5).slice(0, 4)
+          ? archetypeProfile.emojis.filter((e) => !recentSet.has(e) && (!isLifeMode || !LIFE_EXPLICIT_EMOJI_SET.has(e)) && (!isNudeNoSex || !/[🍆💦🤤😩👉👌]/u.test(e)) && (allowAssEmoji || !e.includes("🍑"))).sort(() => Math.random() - 0.5).slice(0, 4)
           : [];
         const freshAccents = pickFreshAccentEmojis(4, recentSet);
         const heartPalette = [heartPlan.primary, heartPlan.secondary, heartPlan.tertiary].filter(Boolean);
@@ -7643,7 +8130,7 @@ ${commonRules}
             : `Match emojis to the exact action/object/mood (🫧 soap, 🍪👩🏻‍🍳 baking, 🙇🏻‍♀️/🧎‍♀ knees, 💋 kiss, ✨ skills, ${hasExplicitActionCta ? "🔓 unlock, " : ""}🫠/🧸 cozy, 🥹 shy) instead of generic sex spam; `);
 
         if (effectiveUseSexCombo) {
-          const sexCombos = pickSexEmojiCombosForPrompt(prompt);
+          const sexCombos = pickSexEmojiCombosForPrompt(prompt, selectedNudeLevel);
           sexCombos.forEach((c) => (c.match(EMOJI_GRAPHEME_RE) || [c]).forEach((ch) => activeOffered.add(ch)));
           fallbackEmojiPool = [
             ...nyExtras,
@@ -7685,13 +8172,16 @@ ${commonRules}
       } else if (mode === "reddit" && allowRedditEmoji) {
         const { pool, recentList } = await getEmojiDbCandidates(prompt, mode, isLifeMode);
         const recentSet = getRecentEmojisSet();
+        const allowAssEmojiRd = !hasCustomNudeLevel || selectedNudeLevel.includes("ass") || selectedNudeLevel.includes("anal");
         const plotHits = detectAllPlotActionEmojis(prompt, recentSet, 2)
-          .filter((h) => !isLifeMode || !LIFE_EXPLICIT_EMOJI_SET.has(h.emoji));
+          .filter((h) => !isLifeMode || !LIFE_EXPLICIT_EMOJI_SET.has(h.emoji))
+          .filter((h) => !isNudeNoSex || !/[🍆💦🤤😩👉👌]/u.test(h.emoji))
+          .filter((h) => allowAssEmojiRd || !h.emoji.includes("🍑"));
         const nyExtras = selectedFormat === "new-year"
           ? NEW_YEAR_EMOJIS_ALL.slice().sort(() => Math.random() - 0.5).slice(0, 3)
           : [];
         const archExtras = archetypeProfile
-          ? archetypeProfile.emojis.filter((e) => !recentSet.has(e) && (!isLifeMode || !LIFE_EXPLICIT_EMOJI_SET.has(e))).sort(() => Math.random() - 0.5).slice(0, 3)
+          ? archetypeProfile.emojis.filter((e) => !recentSet.has(e) && (!isLifeMode || !LIFE_EXPLICIT_EMOJI_SET.has(e)) && (!isNudeNoSex || !/[🍆💦🤤😩👉👌]/u.test(e)) && (allowAssEmojiRd || !e.includes("🍑"))).sort(() => Math.random() - 0.5).slice(0, 3)
           : [];
         const redditCandidates = [...new Set([
           ...plotHits.map((h) => h.emoji),
@@ -7722,7 +8212,7 @@ ${commonRules}
         } else {
           extra.push("LENGTH = SHORTER (normal): Keep it tight and concise (2–4 short lively lines total — snappy, no filler, never poetic).");
         }
-        if (!isLifeMode) {
+        if (!isLifeMode && !isNudeNoSex) {
           extra.push('Always use "fck" / "fcking" instead of "fuck" / "fucking". ABSOLUTELY NEVER write "babe", "baby", "stalker", "stalking", or "spying" on Fans Creo!');
         } else {
           extra.push('ABSOLUTELY NEVER write "babe", "baby", "stalker", "stalking", or "spying" on Fans Creo!');
@@ -7762,6 +8252,10 @@ ${commonRules}
         }
       }
 
+      if (nudeLevelInstruction) {
+        extra.push(nudeLevelInstruction);
+      }
+
       if (isReplay && st.history.length > 0) {
         const recentText = st.history[0].text;
         extra.push(`Write a COMPLETELY DIFFERENT wording, angle, and emojis than this previous version:\n${recentText}`);
@@ -7770,7 +8264,7 @@ ${commonRules}
 
       const inputHeader = isRemix ? "Original caption to remix:" : "Theme:";
       userMessage = `${inputHeader}\n${prompt}\n\nNotes:\n- ${extra.join("\n- ")}`;
-      systemPrompt = isLifeMode ? (SKILLS_LIFE[mode] || SKILLS_LIFE["fans-creo"]) : (SKILLS[mode] || SKILLS["fans-creo"]);
+      systemPrompt = (isLifeMode ? (SKILLS_LIFE[mode] || SKILLS_LIFE["fans-creo"]) : (SKILLS[mode] || SKILLS["fans-creo"])) + (nudeLevelInstruction ? `\n\n${nudeLevelInstruction}` : "");
       maxEmojiCap = disableEmojis ? 0 : (mode === "reddit" ? 1 : 3);
       reqMaxTokens = isLonger ? 460 : 380;
       reqTemp = isArchetypeFormat ? 0.8 : 0.78;
@@ -7783,6 +8277,7 @@ ${commonRules}
         selectedMeta,
         forceLowercase: forceFormatLowercase,
         isLifeMode,
+        nudeLevel: selectedNudeLevel,
         allowRedditEmoji,
         disableEmojis,
         softenMaleAnatomy: !allowMaleAnatomyWords,
@@ -7816,6 +8311,8 @@ ${commonRules}
           preserveFirstLineCaps: isAggressiveTone,
           selectedMeta,
           isLifeMode,
+          nudeLevel: selectedNudeLevel,
+          slangMode,
           emojiEnabled,
           allowRedditEmoji,
           monoTokens
@@ -7823,9 +8320,13 @@ ${commonRules}
         if (st.history.length > 20) st.history.pop();
         st.activeIdx = 0;
         renderHistoryView();
+        const nudeLogTag = !isLifeMode ? `рівень нюду: ${formatNudeLevelLabel(selectedNudeLevel)}` : null;
+        const slangLogTag = slangSelect ? `сленг: ${getSelectLabel(slangSelect)}` : null;
         const logParts = isPromoMeta
           ? [
               `режим: ${isLifeMode ? "лайф" : "нюд"}`,
+              ...(nudeLogTag ? [nudeLogTag] : []),
+              ...(slangLogTag ? [slangLogTag] : []),
               `заклик: ${getSelectLabel(metaSelect)}`,
               `довжина: ${getSelectLabel(lengthSelect)}`,
               `тон: ${getSelectLabel(ctaSelect)}`,
@@ -7834,6 +8335,8 @@ ${commonRules}
             ]
           : [
               `режим: ${isLifeMode ? "лайф" : "нюд"}`,
+              ...(nudeLogTag ? [nudeLogTag] : []),
+              ...(slangLogTag ? [slangLogTag] : []),
               `формат: ${getSelectLabel(formatSelect)}`,
               `довжина: ${getSelectLabel(lengthSelect)}`,
               `байт: ${getSelectLabel(baitSelect)}`,
@@ -10420,14 +10923,26 @@ RULES:
       });
     });
 
-    /* Restore persistent one-time password login if saved; run pulsing gradient logo splash on every visit */
-    const savedPass = loadSavedAuth();
-    if (savedPass) {
-      sessionPassword = savedPass;
-      showApp();
-    } else {
+    /* Restore persistent password login, or silently auto-migrate legacy logged-in users without asking for a password */
+    (async () => {
+      const savedPass = loadSavedAuth();
+      if (savedPass) {
+        sessionPassword = savedPass;
+        showApp();
+        return;
+      }
+      const legacyKey = loadLegacyAuthKey();
+      if (legacyKey) {
+        authScreen.classList.add("hidden");
+        const migrated = await tryMigrateLegacyAuth(legacyKey);
+        if (migrated.ok && migrated.password) {
+          sessionPassword = migrated.password;
+          showApp();
+          return;
+        }
+      }
       showAuth();
-    }
+    })();
 
     const splashScreen = document.getElementById("splashScreen");
     if (splashScreen) {
