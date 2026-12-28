@@ -3780,6 +3780,9 @@
     const CORE_VOICE_RULES = `# STRICT PERSPECTIVE & ADULT PERSONA (NEVER VIOLATE)
 You are a real adult FEMALE creator writing directly to an adult MALE viewer/fan.
 - "I / me / my" = ALWAYS the FEMALE model (my ass, my pussy, my boobs/boobies/tits, my feet, my mouth, my curves). Always say "my pussy" (NEVER "a pussy").
+- STRICT 1ST-PERSON ROLE EMBODIMENT (CRITICAL — NEVER VIOLATE!): Whenever the user's topic mentions ANY female role, persona, profession, or relationship (e.g. "мачеха сосет..." / stepmom, stepsis, mom's friend, neighbor/соседка, teacher/учительница, nurse/медсестра, babysitter/няня, maid/горничная, secretary/секретарша, boss/начальница, waitress/официантка, barista, flight attendant, masseuse, friend's wife, ex/бывшая, wife, milf, coworker, roommate, classmate, etc.), YOU (the female model) EMBODY THAT ROLE IN 1ST PERSON ("I", "I'm", "me", "my")!
+  * Example: input "мачеха сосет член в туалете клуба" -> YOU are the stepmom speaking as "I / I'm": "I'm your naughty stepmom on my knees in the club bathroom sucking..." — NEVER address the male viewer as ", stepmom?" / "hey stepmom" (HE is the male viewer, NOT the stepmom!), and NEVER write about yourself in 3rd-person ("your stepmom is... she's... her pussy")!
+  * If addressing the viewer, address HIM as a man (e.g. darling, handsome, sweetie, good boy, or the matching male counterpart like stepbro/patient/passenger/sir) — NEVER by the female role!
 - STRICT "MY / ME" OWNERSHIP (ZERO DETACHED "THAT"): Whenever referring to model body parts, unlocking content, or actions with the model, ALWAYS write direct 1-on-1 personal ownership ("my", "me", "all of me") — STRICTLY NEVER write "unlock that", "taste that", "lick that", "fck/fuck that", "enjoy that", "that pussy", "that ass", "that body"! Every action is directly with ME, never a detached third person. Also NEVER write broken reflexive grammar like "I'm ready to fuck me" (write "I'm ready for your cock" or "I'm ready to fuck you").
 - "you / your" = ALWAYS the MALE fan (your face, your hands, your tongue, your mouth, your body, your cum — and your cock/dick ONLY when explicit male anatomy is allowed!).
 - MALE ANATOMY MODERATION (40% EXPLICIT / 60% LIGHTER): Do NOT spam "cock" or "dick" in every caption! Follow the per-generation note strictly: in ~60% of captions (LIGHTER mode), keep the caption just as dirty and explicit about MY body (my wet pussy, my ass, my boobs, fck/fuck, cum) while referring to HIM more subtly ("thinking about you between my legs", "wanting you inside me", "your hands", "your tongue", "feeling you deep"). Only use "cock"/"dick" in ~40% of captions or when the user's topic explicitly asks for it.
@@ -4031,6 +4034,7 @@ You are a real adult FEMALE creator writing a clean, lively, super-light LIFESTY
   * Instead, focus genuinely on the USER'S PROMPT (place, coffee, food, outfit, selfie, sunlight, travel, dance, cosplay, music, cozy bed, weekend mood, holiday, aesthetic) with bright, warm, human charm and ONLY optional very light, classy flirting/teasing ("hotter mood", "super sexy look", "my figure", "my forms", "my curves", "things might get pretty hot too", "what do you think I'm doing when no one's watching?", "wanna spend the day together?").
 - PERSPECTIVE & OWNERSHIP:
   * "I / me / my" = ALWAYS the FEMALE creator (my day, my look, my outfit, my vibe, my figure, my forms, my smile, my page).
+  * STRICT 1ST-PERSON ROLE EMBODIMENT: Whenever the user's topic mentions ANY female role or profession (stepmom/мачеха, neighbor/соседка, teacher/учительница, nurse/медсестра, barista, waitress, secretary, boss, roommate, coworker, friend, etc.), YOU (the creator) EMBODY THAT ROLE in 1st person ("I", "I'm", "me", "my")! NEVER address the viewer by the female role (NEVER ", stepmom?" / ", neighbor?" / ", nurse?") and NEVER narrate about yourself in 3rd-person ("she / her")!
   * "you / your" = ALWAYS the viewer/fan. Always use direct personal wording ("my", "me") — NEVER detached "unlock that" or "enjoy that".
 - STRICT SAFETY & COMPLIANCE:
   * ZERO AGE MENTIONS anywhere (no 18, 19, 20, 21, 18yo, years old, teen, etc.).
@@ -4705,13 +4709,86 @@ be honest, would u take me out for coffee in this?`
       { re: /(kitchen|cook|breakfast|dinner|burger|donut|pizza|cake|кухн|сніданок|завтрак|бургер|пончик)/i, roles: ["hungry boy", "sweetie"] }
     ];
 
-    function pickMaleAddressHint(promptText, mode, hasActiveCta) {
+    const MODEL_PERSONA_ROLES = [
+      { re: /(подруг[а-яёіїєґ]*\s+(?:мам[а-яёіїєґ]*|матер[а-яёіїєґ]*)|мамин[а-яёіїєґ]*\s+подруг[а-яёіїєґ]*|step\s*mom['’]?s\s+friend|mom['’]?s\s+(?:best\s+)?friend)/i, roleEn: "your stepmom's friend", bareEn: "stepmom's friend", maleVocatives: ["handsome", "good boy", "sweetie", "darling"] },
+      { re: /(жен[а-яёіїєґ]*\s+друг[а-яёіїєґ]*|дружин[а-яёіїєґ]*\s+друг[а-яёіїєґ]*|(?:best\s+)?friend['’]?s\s+wife)/i, roleEn: "your friend's wife", bareEn: "wife", maleVocatives: ["handsome", "sweetie", "darling"] },
+      { re: /(подруг[а-яёіїєґ]*\s+(?:сестр[а-яёіїєґ]*|девушк[а-яёіїєґ]*|дівчин[а-яёіїєґ]*|жен[а-яёіїєґ]*|дружин[а-яёіїєґ]*)|(?:sis(?:ter)?|gf|girlfriend|wife)['’]?s\s+(?:best\s+)?friend)/i, roleEn: "the forbidden bestie", bareEn: "bestie", maleVocatives: ["handsome", "sweetie", "darling"] },
+      { re: /(соседк[а-яёіїєґ]*\s+по\s+комнат|сусідк[а-яёіїєґ]*\s+по\s+кімнат|female\s+roommate|\broommate\b)/i, roleEn: "your roommate", bareEn: "roommate", maleVocatives: ["roomie", "handsome", "sweetie"] },
+      { re: /(мачех[а-яёіїєґ]*|мачух[а-яёіїєґ]*|step[-\s]?mom(?:my)?|step[-\s]?mother)/i, roleEn: "your stepmom", bareEn: "stepmom", maleVocatives: ["handsome", "good boy", "sweetie", "darling"] },
+      { re: /(сводн[а-яёіїєґ]*\s+сестр[а-яёіїєґ]*|зведен[а-яёіїєґ]*\s+сестр[а-яёіїєґ]*|сестричк[а-яёіїєґ]*|(?<![а-яёіїєґ])сестр[а-яёіїєґ]*|step[-\s]?sis(?:ter)?)/i, roleEn: "your stepsis", bareEn: "stepsis", maleVocatives: ["stepbro", "handsome", "sweetie", "cutie"] },
+      { re: /((?<![а-яёіїєґ])т[её]т[яиюейь](?![а-яёіїєґ])|тітк[а-яёіїєґ]*|тьот[а-яёіїєґ]*|step[-\s]?aunt|\baunt\b)/i, roleEn: "your stepaunt", bareEn: "stepaunt", maleVocatives: ["handsome", "good boy", "sweetie"] },
+      { re: /(соседк[а-яёіїєґ]*|сусідк[а-яёіїєґ]*|(?:female|hot|horny)\s+neighbou?r)/i, roleEn: "your neighbor", bareEn: "neighbor", maleVocatives: ["handsome", "sweetie", "darling"] },
+      { re: /(учительниц[а-яёіїєґ]*|вчительк[а-яёіїєґ]*|преподавательниц[а-яёіїєґ]*|викладачк[а-яёіїєґ]*|репетиторш[а-яёіїєґ]*|репетиторк[а-яёіїєґ]*|\bteacher\b|\bprofessor\b|\btutor\b)/i, roleEn: "your teacher", bareEn: "teacher", maleVocatives: ["good boy", "smart boy", "handsome"] },
+      { re: /(медсестр[а-яёіїєґ]*|докторш[а-яёіїєґ]*|лікарк[а-яёіїєґ]*|\bnurse\b)/i, roleEn: "your nurse", bareEn: "nurse", maleVocatives: ["patient", "handsome", "sweetie"] },
+      { re: /((?<![а-яёіїєґ])нян[яиюейь](?![а-яёіїєґ])|няньк[а-яёіїєґ]*|\bbabysitter\b|\bnanny\b)/i, roleEn: "your babysitter", bareEn: "babysitter", maleVocatives: ["handsome", "darling", "sweetie"] },
+      { re: /(горничн[а-яёіїєґ]*|покоївк[а-яёіїєґ]*|уборщиц[а-яёіїєґ]*|прибиральниц[а-яёіїєґ]*|\bmaid\b|\bhousemaid\b)/i, roleEn: "your maid", bareEn: "maid", maleVocatives: ["sir", "handsome", "darling"] },
+      { re: /(секретарш[а-яёіїєґ]*|секретарк[а-яёіїєґ]*|ассистентк[а-яёіїєґ]*|асистентк[а-яёіїєґ]*|\bsecretary\b|\bassistant\b)/i, roleEn: "your secretary", bareEn: "secretary", maleVocatives: ["boss", "sir", "handsome"] },
+      { re: /(начальниц[а-яёіїєґ]*|боссих[а-яёіїєґ]*|директорш[а-яёіїєґ]*|директорк[а-яёіїєґ]*|female\s+boss|lady\s+boss)/i, roleEn: "your boss", bareEn: "boss", maleVocatives: ["good boy", "handsome", "sweetie"] },
+      { re: /(официантк[а-яёіїєґ]*|офіціантк[а-яёіїєґ]*|\bwaitress\b)/i, roleEn: "your waitress", bareEn: "waitress", maleVocatives: ["handsome", "sweetie", "darling"] },
+      { re: /(барист[а-яёіїєґ]*|\bbarista\b)/i, roleEn: "your barista", bareEn: "barista", maleVocatives: ["coffee lover", "handsome", "sweetie"] },
+      { re: /(тренерш[а-яёіїєґ]*|тренерк[а-яёіїєґ]*|yoga\s+instructor|female\s+trainer)/i, roleEn: "your trainer", bareEn: "trainer", maleVocatives: ["handsome", "good boy", "sweetie"] },
+      { re: /(стюардесс?[а-яёіїєґ]*|\bflight\s+attendant\b|\bstewardess\b)/i, roleEn: "your flight attendant", bareEn: "flight attendant", maleVocatives: ["passenger", "handsome", "sir"] },
+      { re: /(массажистк[а-яёіїєґ]*|масажистк[а-яёіїєґ]*|\bmasseuse\b)/i, roleEn: "your masseuse", bareEn: "masseuse", maleVocatives: ["handsome", "darling", "sweetie"] },
+      { re: /(бывш[а-яёіїєґ]*|колишн[а-яёіїєґ]*|\byour\s+ex\b|\bex[-\s]?(?:gf|girlfriend)\b)/i, roleEn: "your ex", bareEn: "ex", maleVocatives: ["handsome", "sweetie", "darling"] },
+      { re: /(милф[а-яёіїєґ]*|мілф[а-яёіїєґ]*|\bmilf\b)/i, roleEn: "your milf", bareEn: "milf", maleVocatives: ["good boy", "handsome", "sweetie"] },
+      { re: /(студентк[а-яёіїєґ]*|одногрупп?ниц[а-яёіїєґ]*|одногрупниц[а-яёіїєґ]*|\bclassmate\b|\bcollege\s+girl\b)/i, roleEn: "your classmate", bareEn: "classmate", maleVocatives: ["study partner", "handsome", "smart boy"] },
+      { re: /(стриптиз[её]рш[а-яёіїєґ]*|стриптизерк[а-яёіїєґ]*|\bstripper\b)/i, roleEn: "your stripper", bareEn: "stripper", maleVocatives: ["handsome", "darling", "sweetie"] },
+      { re: /(продавщиц[а-яёіїєґ]*|кассирш[а-яёіїєґ]*|касирк[а-яёіїєґ]*|консультантк[а-яёіїєґ]*|\bcashier\b|\bshop\s+girl\b)/i, roleEn: "your cashier", bareEn: "cashier", maleVocatives: ["handsome", "sweetie", "darling"] },
+      { re: /(библиотекарш[а-яёіїєґ]*|бібліотекарк[а-яёіїєґ]*|\blibrarian\b)/i, roleEn: "your librarian", bareEn: "librarian", maleVocatives: ["smart boy", "handsome", "good boy"] },
+      { re: /(коллег[а-яёіїєґ]*|колег[а-яёіїєґ]*|\bcoworker\b)/i, roleEn: "your coworker", bareEn: "coworker", maleVocatives: ["handsome", "sweetie", "darling"] },
+      { re: /((?<![а-яёіїєґ])жен[аеуой](?![а-яёіїєґ])|(?<![а-яёіїєґ])дружин[а-яёіїєґ]*|\bhousewife\b|\bwife\b)/i, roleEn: "your wife", bareEn: "wife", maleVocatives: ["hubby", "handsome", "darling"] },
+      { re: /((?<![а-яёіїєґ])девушк[а-яёіїєґ]*|(?<![а-яёіїєґ])дівчин[а-яёіїєґ]*|\bgirlfriend\b)/i, roleEn: "your girlfriend", bareEn: "girlfriend", maleVocatives: ["handsome", "sweetie", "darling"] }
+    ];
+
+    function detectModelPersonaRole(promptText) {
+      const text = String(promptText || "");
+      if (!text.trim()) return null;
+      for (const item of MODEL_PERSONA_ROLES) {
+        if (item.re.test(text)) return item;
+      }
+      return null;
+    }
+
+    function buildModelRoleLockInstruction(detectedRole, isLifeMode = false) {
+      if (!detectedRole) return "";
+      const vocList = detectedRole.maleVocatives.map((v) => `"${v}"`).join(" / ");
+      return `ACTIVE MODEL ROLE LOCK (YOU ARE "${detectedRole.roleEn}" — STRICT 1ST PERSON "I / I'M / ME / MY"!):
+- YOU (the female model) EMBODY "${detectedRole.roleEn}"! Always speak in 1st person as "${detectedRole.roleEn}" (e.g. "${isLifeMode ? `I'm ${detectedRole.roleEn} sneaking a quick break...` : `I'm ${detectedRole.roleEn} on my knees for you...`}", "as ${detectedRole.roleEn}, I...", "my", "me").
+- ABSOLUTELY NEVER address the male viewer as "${detectedRole.bareEn}" (STRICTLY FORBIDDEN: ", ${detectedRole.bareEn}?" / "${detectedRole.bareEn}, ..." / "hey ${detectedRole.bareEn}"!). If you address him, call him ${vocList}.
+- ABSOLUTELY NEVER describe yourself in 3rd-person ("${detectedRole.roleEn} is... she's... her...") — ALWAYS use 1st person ("I / I'm / my / me")!`;
+    }
+
+    const FEMALE_ROLE_VOCATIVE_CORE = "(?:step[-\\s]?(?:mom|mommy|mother|sis|sister|aunt|daughter)|mommy|milf|nurse|teacher|professor|tutor|babysitter|nanny|maid|housemaid|secretary|waitress|barista|masseuse|stripper|stewardess|flight\\s+attendant|librarian|cashier|girlfriend|wife|housewife)";
+
+    function fixFemaleRoleVocative(text, detectedRole = null) {
+      let out = String(text || "");
+      const safeVoc = (detectedRole && Array.isArray(detectedRole.maleVocatives) && detectedRole.maleVocatives[0])
+        ? detectedRole.maleVocatives[0]
+        : "darling";
+      /* 1. Trailing vocative addressing the male viewer by a female role: ", stepmom?" / ", nurse!" -> ", darling?" */
+      out = out.replace(
+        new RegExp(`,\\s+(?:my\\s+|your\\s+|ur\\s+|naughty\\s+|sexy\\s+|horny\\s+|hot\\s+)?${FEMALE_ROLE_VOCATIVE_CORE}(?=\\s*(?:[?!.\\n…]|$|[\\p{Extended_Pictographic}\\u{1FA70}-\\u{1FAFF}]))`, "giu"),
+        (m) => `, ${preserveCaseReplace(m.replace(/^,\s+/, ""), safeVoc)}`
+      );
+      /* 2. Leading vocative at line start: "stepmom, don't..." -> "don't..." or "hey stepmom, ..." -> "hey darling, ..." */
+      out = out.replace(
+        new RegExp(`(^|\\n)(hey\\s+|hi\\s+|oh\\s+|omg\\s+)?${FEMALE_ROLE_VOCATIVE_CORE},\\s+`, "gi"),
+        (_, br, greet) => (greet ? `${br}${greet}${safeVoc}, ` : br)
+      );
+      return out;
+    }
+
+    function pickMaleAddressHint(promptText, mode, hasActiveCta, detectedRole = null) {
       maleAddressCounter++;
       const shouldSuggest = hasActiveCta ? (maleAddressCounter % 5 !== 0) : (maleAddressCounter % 5 === 2);
       if (!shouldSuggest) {
         return mode === "fans-creo"
           ? 'STRICT: NEVER use the words "babe" or "baby".'
           : "";
+      }
+      if (detectedRole && Array.isArray(detectedRole.maleVocatives) && detectedRole.maleVocatives.length > 0) {
+        const role = detectedRole.maleVocatives[maleAddressCounter % detectedRole.maleVocatives.length];
+        return `MALE ADDRESS VARIETY (NEVER call him "${detectedRole.bareEn}"!): If addressing the male viewer, call him "${role}"${mode === "fans-creo" ? ' (STRICTLY NEVER use "babe" or "baby"!)' : ""}.`;
       }
       const lower = String(promptText || "");
       for (const item of SCENE_MALE_ROLES) {
@@ -6190,10 +6267,11 @@ be honest, would u take me out for coffee in this?`
         .replace(/[ \t]{2,}/g, " ")
         .replace(/[ \t]+([,?!])/g, "$1");
 
-      /* Strictly enforce 1st-person "my / me" ownership instead of detached "unlock that" / "taste that" (skip for 3rd-person gg-swap / swap-channel promos) */
+      /* Strictly enforce 1st-person "my / me" ownership instead of detached "unlock that" / "taste that" and fix any vocative female-role leaks (", stepmom?") — skip for 3rd-person gg-swap / swap-channel promos */
       const isGgSwapOpt = Boolean(opts && (opts.selectedMeta === "gg-swap-free" || opts.selectedMeta === "gg-swap-paid" || opts.selectedMeta === "swap-channel"));
       if (!isGgSwapOpt) {
         out = enforceFirstPersonMy(out, mode);
+        out = fixFemaleRoleVocative(out, opts && opts.detectedRole ? opts.detectedRole : null);
       }
 
       /* Fix English punctuation: remove erroneous commas before "or" */
@@ -6625,6 +6703,7 @@ be honest, would u take me out for coffee in this?`
       out = fixEnglishOrCommas(out);
       if (!isGgSwap) {
         out = enforceFirstPersonMy(out, mode);
+        out = fixFemaleRoleVocative(out, null);
       }
       if (isLifeMode || mode === "telegram") {
         out = stripExplicitSexForLife(out);
@@ -7859,6 +7938,8 @@ ${commonRules}
       let userMessage = "";
       let useEmotionBurst = false;
       let useLeadingEmoji = false;
+      const detectedRole = isPromoMeta ? null : detectModelPersonaRole(prompt);
+      const roleLockInstruction = detectedRole ? buildModelRoleLockInstruction(detectedRole, isLifeMode) : "";
       const selectedNudeLevel = getActiveNudeLevel(st, isLifeMode);
       const hasCustomNudeLevel = !isLifeMode && isCustomNudeLevel(selectedNudeLevel);
       const isNudeNoSex = hasCustomNudeLevel && !selectedNudeLevel.includes("sex");
@@ -7944,9 +8025,12 @@ ${commonRules}
         extra.push(`LIVELY EMOTION REACTION (20% SPECIAL — INCLUDE 1): Organically weave ONE short, natural conversational reaction/expression matching the tone & context — pick or adapt 1 from [${emoCandidates.map((e) => `"${e}"`).join(", ")}]${isLifeMode ? ' (e.g., "caught some sun ehehe" or "soooo obsessed with this view")' : ' (e.g., "soooo pocket size like me, ehehe" or "mwah sweetie, ..." or "yum yum, feel my big soft boobies...")'}. Keep it effortless and light — do NOT overload the caption!`);
       }
 
-      const maleHint = pickMaleAddressHint(prompt, mode, hasActiveCta);
+      const maleHint = pickMaleAddressHint(prompt, mode, hasActiveCta, detectedRole);
       if (maleHint) {
         extra.push(maleHint);
+      }
+      if (roleLockInstruction) {
+        extra.push(roleLockInstruction);
       }
 
       if (trailingDots) {
@@ -8288,7 +8372,9 @@ ${commonRules}
 
       const inputHeader = isRemix ? "Original caption to remix:" : "Theme:";
       userMessage = `${inputHeader}\n${prompt}\n\nNotes:\n- ${extra.join("\n- ")}`;
-      systemPrompt = (isLifeMode ? (SKILLS_LIFE[mode] || SKILLS_LIFE["fans-creo"]) : (SKILLS[mode] || SKILLS["fans-creo"])) + (nudeLevelInstruction ? `\n\n${nudeLevelInstruction}` : "");
+      systemPrompt = (isLifeMode ? (SKILLS_LIFE[mode] || SKILLS_LIFE["fans-creo"]) : (SKILLS[mode] || SKILLS["fans-creo"]))
+        + (roleLockInstruction ? `\n\n${roleLockInstruction}` : "")
+        + (nudeLevelInstruction ? `\n\n${nudeLevelInstruction}` : "");
       maxEmojiCap = disableEmojis ? 0 : (mode === "reddit" ? 1 : 3);
       reqMaxTokens = mode === "reddit" ? (isLonger ? 220 : 160) : (isLonger ? 340 : 240);
       reqTemp = isArchetypeFormat ? 0.8 : 0.78;
@@ -8302,6 +8388,7 @@ ${commonRules}
         forceLowercase: forceFormatLowercase,
         isLifeMode,
         nudeLevel: selectedNudeLevel,
+        detectedRole,
         allowRedditEmoji,
         disableEmojis,
         softenMaleAnatomy: !allowMaleAnatomyWords,
