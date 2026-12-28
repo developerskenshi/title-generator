@@ -3829,6 +3829,7 @@ The user often types ONLY 1–2 words (in English, Russian, or Ukrainian — e.g
   * Place an emoji at the START of a line/paragraph in ~30% of captions (whenever LEADING EMOJI is requested), not only at line ends. On Reddit: STRICTLY 0 emojis.
 - STRICT ENGLISH PUNCTUATION: Write natural everyday American English punctuation. NEVER put a comma before "or" in simple choices or short clauses (ALWAYS write "my pussy or my mouth?" / "here or at home?" — NEVER "my pussy, or my mouth?"). Avoid unnatural commas before "or", "that", "if", "when", "because".
 - STRICT PLAIN TEXT ONLY (ZERO MARKDOWN ASTERISKS): NEVER wrap words, lines, or titles in asterisks ("**text**", "*text*", "***text***") or underscores ("__text__")! Always output clean plain text with ZERO formatting asterisks.
+- STRICT MAX 2 PARAGRAPHS (NEVER 3+ PARAGRAPHS): NEVER split any title into 3 or more paragraphs separated by blank lines — output AT MOST 1 or 2 paragraphs total (at most ONE blank line in the entire caption)!
 - NEVER use "—" or "–". NEVER output intros, labels, "(Note: ...)", or explanations. Output ONLY the finished title.
 - NEVER combine "POV" and "Imagine" in the same caption — they are synonyms!
 - NEVER add A)/B)/C) or 1)/2)/3) choice lists unless explicitly requested by an Interactive format. When requested, ALWAYS put a direct bridge question right before the options, and put EVERY option on its own NEW LINE.`;
@@ -4046,6 +4047,7 @@ You are a real adult FEMALE creator writing a clean, lively, super-light LIFESTY
   * NEVER put dots (".", "..", "...") directly before OR directly after ANY emoji!
   * Place 1 emoji at the START of a line/paragraph whenever LEADING EMOJI is requested (~30%).
 - STRICT STRUCTURE SEPARATION:
+  * STRICT MAX 2 PARAGRAPHS (NEVER 3+ PARAGRAPHS): NEVER split any title into 3 or more paragraphs separated by blank lines — output AT MOST 1 or 2 paragraphs total (at most ONE blank line in the entire caption)!
   * BAIT (if enabled): beginning or middle.
   * FORMAT (if interactive): middle; if POV, always starts at the very beginning.
   * CTA / МЕТА БАЙТУ (if enabled): always at the very end (or naturally woven in middle on Twitter/Telegram).
@@ -6148,6 +6150,19 @@ be honest, would u take me out for coffee in this?`
       showApp();
     });
 
+    function enforceMaxTwoParagraphs(text) {
+      const normalized = String(text || "").replace(/\r\n/g, "\n").trim();
+      if (!normalized) return "";
+      const blocks = normalized
+        .split(/\n[ \t]*\n+/)
+        .map((b) => b.trim())
+        .filter(Boolean);
+      if (blocks.length <= 2) return blocks.join("\n\n");
+      const head = blocks.slice(0, -1).join("\n");
+      const tail = blocks[blocks.length - 1];
+      return `${head}\n\n${tail}`;
+    }
+
     /* ================= SANITIZER ================= */
     function sanitize(text, mode, applyLower = allLowercase, slangMode = null, allowEmotion = false, opts = {}) {
       const preserveFirstLineCaps = Boolean(opts && opts.preserveFirstLineCaps);
@@ -6262,7 +6277,7 @@ be honest, would u take me out for coffee in this?`
         out = capTotalEmojis(out, emojiCap);
       }
 
-      out = out.replace(/\n{3,}/g, "\n\n").trim();
+      out = enforceMaxTwoParagraphs(out);
       if (applyLower) out = applyLowercasePreservingNames(out, preserveFirstLineCaps);
       else out = capitalizeModelNames(out);
       return out;
@@ -6597,7 +6612,12 @@ be honest, would u take me out for coffee in this?`
       if (scope === "line") {
         out = out.replace(/\r?\n+/g, " ").replace(/[ \t]{2,}/g, " ").trim();
       } else {
-        out = out.replace(/\r\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+        out = out.replace(/\r\n/g, "\n").trim();
+        if (!/\n[ \t]*\n/.test(String(originalSelected || ""))) {
+          out = out.replace(/\n[ \t]*\n+/g, "\n");
+        } else {
+          out = enforceMaxTwoParagraphs(out);
+        }
       }
 
       out = fixEnglishOrCommas(out);
@@ -6850,7 +6870,7 @@ Output ONLY the reworked block — NO quotes, NO asterisks, NO explanations.`;
       }
 
       const magicSystemPrompt = `You are a surgical inline micro-editor for adult social captions (${PLATFORM_LABELS[mode]}).
-Your job is ONLY light, natural reworking with everyday American English synonyms — NEVER poetic, NEVER weird niche words, NEVER Markdown asterisks (**text** / *text*), NEVER add extra commentary.
+Your job is ONLY light, natural reworking with everyday American English synonyms — NEVER poetic, NEVER weird niche words, NEVER Markdown asterisks (**text** / *text*), NEVER create 3 or more paragraphs (MAX 2 paragraphs total in the caption!), NEVER add extra commentary.
 ${complianceLine}`;
 
       const markedCaption =
@@ -7231,7 +7251,7 @@ Do NOT repeat any of these previous wordings: ${avoidList.map((v) => `"${v}"`).j
         let rawCleaned = sanitize(fullText, mode, false, slangMode, allowEmotion, opts);
         if (!rawCleaned) throw new Error("порожня відповідь — спробуй ще раз");
         if (opts && opts.selectedMeta) {
-          rawCleaned = ensurePromoPlaceholders(rawCleaned, opts.selectedMeta, mode);
+          rawCleaned = enforceMaxTwoParagraphs(ensurePromoPlaceholders(rawCleaned, opts.selectedMeta, mode));
         }
         /* Reliability guarantee: skip when emojis are toggled OFF; otherwise Reddit gets 1 topic emoji and other platforms get 2 to maxCap emojis */
         const maxEmojiCap = (opts && typeof opts.maxEmojiCap === "number") ? opts.maxEmojiCap : 3;
@@ -7609,7 +7629,8 @@ ${effectiveLife
   ? '- STRICT LIFE MODE (ZERO NUDITY / ZERO EXPLICIT SEX): NEVER use hardcore sex or anatomical nudity words (NO fck/fuck, pussy, cock, dick, boobs, tits, ass, cum, horny, naked, nude)! Keep it bright, aesthetic, cute, and lightly playful.'
   : '- Fans Creo safety: ALWAYS spell "fck"/"fcking" (never "fuck"/"fucking"), ZERO violence/force words, ZERO "babe"/"baby", ZERO "stalker"/"stalking"/"spying", ZERO age numbers or age labels (no 18/19/20/21/teen), ZERO animals, ZERO banned emojis (😈🍌🔥🦇🐱🐈🐾🕷🕊🦢🐇). Spell numbers in prose out as English words.'}
 ${!isSwapChannel ? '- Fans Creo compliance: ZERO "babe"/"baby", ZERO violence words, ZERO digits in prose, ZERO age numbers, ZERO animals, ZERO banned emojis (😈🍌🔥🦇🐱🐈🐾🕷🕊🦢🐇).' : '- Telegram compliance: ZERO age numbers, ZERO animals, ZERO banned emojis (😈🍌🔥🦇🐱🐈🐾🕷🕊🦢🐇). ALWAYS include 2 to 4 clean lively emojis!'}
-- ALWAYS end with the exact lowercase placeholder word "link" (NEVER replace "link" with a URL!).`;
+- ALWAYS end with the exact lowercase placeholder word "link" (NEVER replace "link" with a URL!).
+- STRICT MAX 2 PARAGRAPHS (NEVER 3+ PARAGRAPHS): Output AT MOST 1 or 2 paragraphs total (at most ONE blank line in the entire promo)!`;
 
       if (isSwapChannel) {
         return `You write short, warm, lively Telegram channel shoutout promos ("swap channel") promoting ANOTHER female creator's Telegram channel.
@@ -8260,6 +8281,7 @@ ${commonRules}
         const recentText = st.history[0].text;
         extra.push(`Write a COMPLETELY DIFFERENT wording, angle, and emojis than this previous version:\n${recentText}`);
       }
+      extra.push("STRICT MAX 2 PARAGRAPHS (NEVER 3+ PARAGRAPHS!): NEVER split this title into 3 or more paragraphs separated by blank lines — output AT MOST 1 or 2 paragraphs total (at most ONE blank line).");
       extra.push('OUTPUT ONLY THE FINAL CAPTION — NEVER add any "(Note: ...)", commentary, or compliance summary.');
 
       const inputHeader = isRemix ? "Original caption to remix:" : "Theme:";
