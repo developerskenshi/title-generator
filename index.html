@@ -480,11 +480,11 @@
       max-width: min(330px, calc(100vw - 44px));
     }
 
-    /* Row 2: Platform Mode Bar (twitter / reddit / fans creo / emoji / fonts) */
+    /* Row 2: Platform Mode Bar (twitter / reddit / fans creo / fans creo swap / telegram / fyp / emoji / fonts) */
     nav.mode-bar {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       margin-bottom: 24px;
       width: 100%;
       transition: max-width 0.48s cubic-bezier(0.22, 1, 0.36, 1);
@@ -497,7 +497,7 @@
     }
     nav.mode-bar.is-tz-bar .mode-pill.is-collapsed:not(.tz-sub-pill) {
       margin-left: 0;
-      margin-right: -10px;
+      margin-right: -8px;
     }
     nav.mode-bar.is-analysis-bar .mode-pill.active {
       background: var(--mode-active-bg);
@@ -538,6 +538,9 @@
         border-color 0.24s ease,
         transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
     }
+    .mode-pill.mode-swap {
+      flex: 0.96 1 0%;
+    }
     .mode-pill.mode-secondary {
       flex: 0.78 1 0%;
       opacity: 0.42;
@@ -546,16 +549,19 @@
       opacity: 0.82;
     }
     .mode-pill.active {
-      flex: 1.85 1 0%;
+      flex: 1.80 1 0%;
       opacity: 1;
       background: var(--btn-bg);
       color: var(--btn-text);
       border-color: var(--btn-bg);
       box-shadow: none;
-      padding: 10px 20px;
+      padding: 10px 18px;
+    }
+    .mode-pill.mode-swap.active {
+      flex: 1.85 1 0%;
     }
     .mode-pill.mode-secondary.active {
-      flex: 1.65 1 0%;
+      flex: 1.55 1 0%;
       border-color: var(--btn-bg);
     }
     .mode-pill.is-collapsed {
@@ -564,7 +570,7 @@
       padding-right: 0;
       border-width: 0;
       box-shadow: none;
-      margin-left: -10px;
+      margin-left: -8px;
       opacity: 0;
       transform: scale(0.92);
       text-overflow: clip;
@@ -572,8 +578,8 @@
     }
     @media (max-width: 720px) {
       nav.top-mode-bar, nav.mode-bar { flex-wrap: wrap; max-width: 100%; }
-      .top-mode-btn, .top-mode-slot, .mode-pill, .mode-pill.mode-secondary { flex: 1 1 auto; }
-      .top-mode-btn.active, .top-mode-slot.is-active, .mode-pill.active, .mode-pill.mode-secondary.active { flex: 2 1 auto; }
+      .top-mode-btn, .top-mode-slot, .mode-pill, .mode-pill.mode-secondary, .mode-pill.mode-swap { flex: 1 1 auto; }
+      .top-mode-btn.active, .top-mode-slot.is-active, .mode-pill.active, .mode-pill.mode-secondary.active, .mode-pill.mode-swap.active { flex: 2 1 auto; }
       .top-mode-btn.is-collapsed,
       .mode-pill.is-collapsed {
         flex: 0 0 0%;
@@ -581,7 +587,7 @@
         min-height: 0;
         max-height: 0;
         padding: 0;
-        margin-left: -10px;
+        margin-left: -8px;
         border-width: 0;
         opacity: 0;
       }
@@ -2318,9 +2324,10 @@
 
     <!-- Row 2: Platform / Tool / TZ Sub-Mode Switcher (unified morph bar) -->
     <nav id="platformBar" class="mode-bar" aria-label="Платформи">
+      <button type="button" class="mode-pill active" data-mode="fans-creo">fans creo</button>
+      <button id="swapPill" type="button" class="mode-pill mode-swap" data-mode="fans-creo-swap">fans swaps</button>
       <button type="button" class="mode-pill" data-mode="twitter">twitter</button>
       <button type="button" class="mode-pill" data-mode="reddit">reddit</button>
-      <button type="button" class="mode-pill active" data-mode="fans-creo">fans creo</button>
       <button type="button" class="mode-pill" data-mode="telegram">telegram</button>
       <button id="fypPill" type="button" class="mode-pill" data-mode="fyp">fyp</button>
       <button id="emojiPill" type="button" class="mode-pill mode-secondary" data-mode="emoji">emojidb</button>
@@ -2343,11 +2350,11 @@
 
         <div class="controls-stack">
           <div id="formatGroup" class="controls-row">
-            <div class="control-grow">
+            <div id="formatWrap" class="control-grow">
               <label class="field-label" for="formatSelect">формат сюжету</label>
               <select id="formatSelect"></select>
             </div>
-            <div class="control-len">
+            <div id="lengthWrap" class="control-len">
               <label class="field-label" for="lengthSelect">довжина</label>
               <select id="lengthSelect">
                 <option value="shorter">коротше</option>
@@ -2391,7 +2398,7 @@
               <label class="field-label" for="metaSelect">мета байту</label>
               <select id="metaSelect"></select>
             </div>
-            <div>
+            <div id="ctaWrap">
               <label class="field-label" for="ctaSelect">тон байту</label>
               <select id="ctaSelect"></select>
             </div>
@@ -3653,13 +3660,15 @@
       ]
     };
 
-    /* Platform-aware META (target action) options — Fans Creo, Twitter, Telegram & Reddit */
+    /* Platform-aware META (target action) options — Fans Creo, Fans Creo Swap, Twitter, Telegram & Reddit */
     const META_OPTIONS = {
       "fans-creo": [
         { value: "off", label: "вимкнено" },
         { value: "unlock-post", label: "unlock post" },
         { value: "unlock-message", label: "unlock message" },
-        { value: "tip-post", label: "tip post" },
+        { value: "tip-post", label: "tip post" }
+      ],
+      "fans-creo-swap": [
         { value: "free-to-paid-short", label: "внутрішній free ➜ paid short" },
         { value: "free-to-paid-long", label: "внутрішній free ➜ paid long" },
         { value: "gg-swap-free", label: "gg swap free" },
@@ -3846,7 +3855,7 @@ The user often types ONLY 1–2 words (in English, Russian, or Ukrainian — e.g
     const FANS_CREO_NO_DIGITS_RULE = `# STRICT FANS CREO NO-DIGITS RULE (EXCLUSIVE TO FANS CREO — ALL OPERATIONS)
 - Do NOT write general prose numeric digits (0-9) like "1-10", "5 minutes", "1st", "2nd" — spell ordinary prose numbers as English words ("one to ten", "five minutes", "first", "second").
 - MANDATORY EXCEPTIONS — ALWAYS KEEP THESE AS DIGITS:
-  1) DISCOUNTS, PERCENTAGES & PRICES: ALWAYS write discounts/percentages ("20% off", "50%", "-30%") and prices ("$5", "$9.99") as DIGITS — NEVER spell them out as "twenty percent" or "five dollars"! If the user specifies a concrete discount or price, ALWAYS include that exact number as digits!
+  1) DISCOUNTS, PERCENTAGES & PRICES: ALWAYS write discounts/percentages ("20% DISCOUNT", "DISCOUNT 20%", "20% OFF", "20% off", "50%") and prices ("$5", "$9.99") as DIGITS — NEVER spell them out as "twenty percent" or "five dollars"! If the user specifies a concrete discount or price, ALWAYS include that exact number as digits! ALWAYS apply the discount ONLY to the price of the photo/video content, bundle, or unlock ("unlock my videos & pics with 20% DISCOUNT") — NEVER tie a discount to a body part or sex act (FORBIDDEN: "20% off on my ass", "fck me for 20% off"). Put the discount AT THE END in the closing CTA / final line and vary naturally between "DISCOUNT 20%", "20% DISCOUNT", "20% OFF", "20% off", "20% discount" (sometimes using CAPS on DISCOUNT / OFF when not in all-lowercase mode).
   2) CALENDAR YEARS: ALWAYS write calendar years ("2025", "2026", "2027") as DIGITS — NEVER "two thousand twenty six"!
   3) Interactive 1/2 choice list labels MUST ALWAYS be digits "1)", "2)", "3)" (NEVER "one)", "two)", "three)").
   4) In "день зі мною" (Day With Me) schedules, write clock times as DIGITS ("7am", "8pm", "11pm")!`;
@@ -4141,6 +4150,12 @@ be honest, would u take me out for coffee in this?`
     };
 
     SKILLS["telegram"] = SKILLS_LIFE["telegram"];
+    SKILLS["fans-creo-swap"] = SKILLS["fans-creo"];
+    SKILLS_LIFE["fans-creo-swap"] = SKILLS_LIFE["fans-creo"];
+    PLATFORM_CTA_CONTEXT["fans-creo-swap"] = PLATFORM_CTA_CONTEXT["fans-creo"];
+    function isFansCreoLike(mode) {
+      return mode === "fans-creo" || mode === "fans-creo-swap";
+    }
 
     const REPLAY_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36" /><polyline points="21 3 21 9 15 9" /></svg>`;
     const CHECK_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>`;
@@ -4165,6 +4180,7 @@ be honest, would u take me out for coffee in this?`
     const tzBundlePill = document.getElementById("tzBundlePill");
     const tzModeButtons = document.querySelectorAll(".mode-pill[data-tz-mode]");
     const modeButtons = document.querySelectorAll(".mode-pill[data-mode]");
+    const swapPill = document.getElementById("swapPill");
     const fypPill = document.getElementById("fypPill");
     const emojiPill = document.getElementById("emojiPill");
     const fontsPill = document.getElementById("fontsPill");
@@ -4188,10 +4204,14 @@ be honest, would u take me out for coffee in this?`
     const genForm = document.getElementById("genForm");
     const promptLabel = document.getElementById("promptLabel");
     const promptInput = document.getElementById("promptInput");
+    const formatGroup = document.getElementById("formatGroup");
+    const formatWrap = document.getElementById("formatWrap");
+    const lengthWrap = document.getElementById("lengthWrap");
     const formatSelect = document.getElementById("formatSelect");
     const lengthSelect = document.getElementById("lengthSelect");
     const controlsRow2 = document.getElementById("controlsRow2");
     const baitSelect = document.getElementById("baitSelect");
+    const ctaWrap = document.getElementById("ctaWrap");
     const ctaSelect = document.getElementById("ctaSelect");
     const metaWrap = document.getElementById("metaWrap");
     const metaSelect = document.getElementById("metaSelect");
@@ -4260,6 +4280,7 @@ be honest, would u take me out for coffee in this?`
         "twitter": { history: [], activeIdx: 0, hasGenerated: false, lastPrompt: "", promptDraft: "", format: "auto", length: "shorter", bait: "auto", cta: "auto", meta: "off", contentMode: "nude", nudeLevel: ["auto"], slang: "auto", emojiEnabled: true },
         "reddit": { history: [], activeIdx: 0, hasGenerated: false, lastPrompt: "", promptDraft: "", format: "auto", length: "shorter", bait: "auto", cta: "off", meta: "off", contentMode: "nude", nudeLevel: ["auto"], slang: "auto", emojiEnabled: false, redditEmoji: false },
         "fans-creo": { history: [], activeIdx: 0, hasGenerated: false, lastPrompt: "", promptDraft: "", format: "auto", length: "shorter", bait: "auto", cta: "auto", meta: "off", contentMode: "nude", nudeLevel: ["auto"], slang: "auto", emojiEnabled: true },
+        "fans-creo-swap": { history: [], activeIdx: 0, hasGenerated: false, lastPrompt: "", promptDraft: "", format: "auto", length: "shorter", bait: "auto", cta: "auto", meta: "free-to-paid-short", contentMode: "nude", nudeLevel: ["auto"], slang: "auto", emojiEnabled: true },
         "telegram": { history: [], activeIdx: 0, hasGenerated: false, lastPrompt: "", promptDraft: "", format: "auto", length: "shorter", bait: "auto", cta: "auto", meta: "off", contentMode: "life", nudeLevel: ["auto"], slang: "auto", emojiEnabled: true }
       };
     }
@@ -4298,7 +4319,7 @@ be honest, would u take me out for coffee in this?`
       const hasSex = sel.includes("sex");
       const parts = sel.filter((k) => k !== "sex");
       const forbiddenParts = ["ass", "boobs", "pussy", "anal"].filter((k) => !parts.includes(k));
-      const fWord = mode === "fans-creo" ? "fck" : "fuck";
+      const fWord = isFansCreoLike(mode) ? "fck" : "fuck";
       const forbiddenNamesMap = {
         ass: "ass / booty / butt",
         boobs: "boobs / tits / titties / chest / cleavage / nipples",
@@ -4437,13 +4458,15 @@ be honest, would u take me out for coffee in this?`
       "twitter": { inputText: "", currentText: "", status: "idle", result: null, invalidReason: "" },
       "reddit": { inputText: "", currentText: "", status: "idle", result: null, invalidReason: "" },
       "fans-creo": { inputText: "", currentText: "", status: "idle", result: null, invalidReason: "" },
+      "fans-creo-swap": { inputText: "", currentText: "", status: "idle", result: null, invalidReason: "" },
       "telegram": { inputText: "", currentText: "", status: "idle", result: null, invalidReason: "" }
     };
 
     const PLATFORM_LABELS = {
+      "fans-creo": "FANS CREO",
+      "fans-creo-swap": "FANS SWAPS",
       "twitter": "TWITTER",
       "reddit": "REDDIT",
-      "fans-creo": "FANS CREO",
       "telegram": "TELEGRAM"
     };
 
@@ -4552,48 +4575,146 @@ be honest, would u take me out for coffee in this?`
       return `${intToWords(n)}th`;
     }
 
+    const DISCOUNT_STYLE_CYCLE = [
+      { format: "DISCOUNT_BEFORE", caps: true },
+      { format: "AFTER_DISCOUNT", caps: true },
+      { format: "AFTER_OFF", caps: false },
+      { format: "AFTER_OFF", caps: true },
+      { format: "AFTER_DISCOUNT", caps: false }
+    ];
+    let discountStyleIdx = 0;
+
     function extractDiscountAndOfferHints(promptText) {
       const text = String(promptText || "");
-      const found = [];
-      const seen = new Set();
-      const push = (val) => {
+      const discounts = [];
+      const prices = [];
+      const years = [];
+      const seenDiscounts = new Set();
+      const seenPrices = new Set();
+      const seenYears = new Set();
+      const pushUnique = (arr, seen, val) => {
         const clean = String(val || "").trim();
         if (!clean) return;
         const key = clean.toLowerCase();
         if (!seen.has(key)) {
           seen.add(key);
-          found.push(clean);
+          arr.push(clean);
         }
       };
 
       /* 1. Explicit percentages (e.g. 20%, -30%, 50% off) */
       for (const m of text.matchAll(/(?:^|[\s(,])(-?\d{1,3}(?:[.,]\d+)?)\s*%/g)) {
-        push(`${m[1].replace(",", ".")}%`);
+        const num = m[1].replace(",", ".").replace(/^-/, "");
+        pushUnique(discounts, seenDiscounts, `${num}%`);
       }
       /* 2. Discount keyword + bare number without % (e.g. "скидка 20", "знижка 50", "discount 30", "30 off") */
       for (const m of text.matchAll(/(?:скидк[а-яёіїєґ]*|знижк[а-яёіїєґ]*|discount|sale|off)\s*(?:на\s+|до\s+|of\s+|up\s+to\s+)?(-?\d{1,3})(?!\s*(?:%|[$€£]|год|рік|year|am|pm|\d))/gi)) {
-        push(`${m[1]}%`);
+        pushUnique(discounts, seenDiscounts, `${m[1].replace(/^-/, "")}%`);
       }
-      for (const m of text.matchAll(/\b(\d{1,2})\s+(?:percent|процент[а-яёіїєґ]*|відсотк[а-яёіїєґ]*)\b/gi)) {
-        push(`${m[1]}%`);
+      /* 3. Number + percent/процентов/відсотків (Cyrillic-safe trailing boundary) */
+      for (const m of text.matchAll(/(?<![\d.,])(\d{1,3})\s*(?:percent|процент[а-яёіїєґ]*|відсотк[а-яёіїєґ]*)(?![а-яёіїєґa-z])/gi)) {
+        pushUnique(discounts, seenDiscounts, `${m[1]}%`);
       }
-      /* 3. Explicit prices / currency ($5, $9.99, 5$, €10) */
+      /* 4. Explicit prices / currency ($5, $9.99, 5$, €10) */
       for (const m of text.matchAll(/(?:^|[\s(,])([$€£]\s*\d{1,4}(?:[.,]\d{1,2})?|\d{1,4}(?:[.,]\d{1,2})?\s*[$€£])(?=$|[\s.,!?)\n])/g)) {
         const raw = m[1].replace(/\s+/g, "").replace(",", ".");
         const norm = /^(\d+(?:\.\d+)?)([$€£])$/.test(raw) ? raw.replace(/^(\d+(?:\.\d+)?)([$€£])$/, "$2$1") : raw;
-        push(norm);
+        pushUnique(prices, seenPrices, norm);
       }
-      /* 4. Calendar years (2020–2039, e.g. 2026) */
+      /* 5. Calendar years (2020–2039, e.g. 2026) */
       for (const m of text.matchAll(/(?<![\d.,])(20[2-3]\d)(?![\d.,])/g)) {
-        push(m[1]);
+        pushUnique(years, seenYears, m[1]);
       }
-      return found;
+
+      const hasDiscountIntent = discounts.length > 0 || prices.length > 0 || /(?:^|[^а-яёіїєґa-z])(?:скидк[а-яёіїєґ]*|знижк[а-яёіїєґ]*|акци[яюий][а-яёіїєґ]*|акці[яюїй][а-яёіїєґ]*|распродаж[а-яёіїєґ]*|розпродаж[а-яёіїєґ]*|discount|sale|special\s+offer|promo\s+price)(?![а-яёіїєґa-z])/i.test(text);
+      return {
+        discounts,
+        prices,
+        years,
+        hasDiscountIntent,
+        all: [...discounts, ...prices, ...years]
+      };
     }
 
-    function buildDiscountOfferInstruction(promptText) {
-      const items = extractDiscountAndOfferHints(promptText);
-      if (!items.length) return "";
-      return `EXACT DISCOUNT / OFFER / YEAR DIGITS LOCK (CRITICAL): The user explicitly included [${items.join(", ")}] — MUST include these EXACT number(s) as DIGITS verbatim in the caption (e.g. "20% off", "$5", "2026"). NEVER change the discount figure and NEVER spell them out as words ("twenty percent", "five dollars", "two thousand twenty six")!`;
+    function formatDiscountStyleSample(pct, styleSlot, isLowercaseMode = false) {
+      const useCaps = Boolean(styleSlot.caps && !isLowercaseMode);
+      if (styleSlot.format === "DISCOUNT_BEFORE") {
+        return `${useCaps ? "DISCOUNT" : "discount"} ${pct}`;
+      }
+      if (styleSlot.format === "AFTER_DISCOUNT") {
+        return `${pct} ${useCaps ? "DISCOUNT" : "discount"}`;
+      }
+      return `${pct} ${useCaps ? "OFF" : "off"}`;
+    }
+
+    function buildDiscountOfferInstruction(promptText, isLowercaseMode = false) {
+      const hints = extractDiscountAndOfferHints(promptText);
+      const parts = [];
+
+      if (hints.discounts.length > 0) {
+        const slot = DISCOUNT_STYLE_CYCLE[discountStyleIdx++ % DISCOUNT_STYLE_CYCLE.length];
+        const primaryPct = hints.discounts[0];
+        const styledLabel = formatDiscountStyleSample(primaryPct, slot, isLowercaseMode);
+        const useCaps = Boolean(slot.caps && !isLowercaseMode);
+        const exactList = [...hints.discounts, ...hints.prices].join(", ");
+        parts.push(
+          `DISCOUNT & CONTENT-PRICE LOCK (CRITICAL — HIGHEST PRIORITY): `
+          + `1) EXACT DIGITS: MUST include [${exactList}] verbatim as DIGITS — NEVER spell out ("twenty percent", "five dollars") and NEVER alter the figure! `
+          + `2) STRICTLY ABOUT PHOTO/VIDEO CONTENT PRICE (NEVER BODY PARTS OR SEX ACTS!): The discount ALWAYS applies to the cost of unlocking/buying her photos, videos, set, or message (e.g. "Unlock and check out my videos & pics with ${styledLabel} — such a sweet offer just for u", "Unlock these hot vids & pics for ${styledLabel}, I know you'll enjoy this offer"). STRICTLY FORBIDDEN to tie the discount to her body or sex acts — NEVER write "${primaryPct} off on my ass", "${primaryPct} off my pussy", "Would u fck me for ${primaryPct} off?", or "discount on my boobs"! `
+          + `3) PLACEMENT — ALWAYS AT THE END: Keep the opening/body focused on the sexy tease/scene/plot, and put the discount offer AT THE VERY END of the caption (inside the closing CTA / final sentence tied to her videos & pics / unlock) — NEVER start line 1 with the discount! `
+          + `4) PHRASING & CASE VARIETY: Write it specifically as "${styledLabel}" (do NOT default only to plain "${primaryPct} off" every time${useCaps ? "; KEEP THE UPPERCASE WORD IN ALL CAPS for punch!" : ""}), and optionally close with a warm inviting deal touch like "such a sweet offer, I think you'll love it" / "special offer just for u".`
+        );
+      } else if (hints.prices.length > 0) {
+        const priceList = hints.prices.join(", ");
+        const priceSample = hints.prices[0];
+        parts.push(
+          `CONTENT PRICE LOCK (CRITICAL): MUST include [${priceList}] verbatim as DIGITS (NEVER spell out as words). `
+          + `Tie the price STRICTLY to unlocking/buying her photos, videos, bundle, or message — NEVER to a body part or sex act (FORBIDDEN: "fck me for ${priceSample}", "${priceSample} for my ass"). `
+          + `Place the price offer AT THE VERY END of the caption inside the closing CTA (e.g. "Unlock my videos & pics for just ${priceSample} — special offer for u").`
+        );
+      } else if (hints.hasDiscountIntent) {
+        const slot = DISCOUNT_STYLE_CYCLE[discountStyleIdx++ % DISCOUNT_STYLE_CYCLE.length];
+        const useCaps = Boolean(slot.caps && !isLowercaseMode);
+        const word = useCaps ? "SPECIAL DISCOUNT" : "special discount";
+        parts.push(
+          `DISCOUNT CONTENT-PRICE RULE (CRITICAL): Tie the discount STRICTLY to the price of her photo/video content, bundle, or unlock — NEVER to her body parts or sex acts (FORBIDDEN: "discount on my ass", "sale on my boobs"). `
+          + `Place the discount AT THE VERY END of the caption in the closing CTA (e.g. "Unlock my videos & pics with a ${word} just for u — such a sweet offer!"). Do NOT invent a fake percentage number if the user did not give one.`
+        );
+      }
+
+      if (hints.years.length > 0) {
+        parts.push(`EXACT CALENDAR YEAR DIGITS LOCK (CRITICAL): The user explicitly included [${hints.years.join(", ")}] — MUST include these EXACT year(s) as DIGITS verbatim (NEVER spell out as "two thousand twenty six")!`);
+      }
+
+      return parts.join(" ");
+    }
+
+    function fixBodyDiscountPhrasing(text) {
+      let out = String(text || "");
+      if (!/(?:\d+%|\$\d|\bdiscount\b|\bspecial\s+offer\b)/i.test(out)) return out;
+      const bodyAdj = "(?:(?:wet|tight|big|fat|juicy|hot|naked|sexy|sweet|cute|soft|round|pink|little|curvy|bare|perky|thick)\\s+)*";
+      const bodyNoun = "(?:ass|booty|pussy|boobs|boobies|tits|body|mouth|throat|feet|curves|holes?)";
+      /* 1. "20% off/DISCOUNT on my ass" -> "20% off/DISCOUNT on my hot pics & vids" */
+      out = out.replace(
+        new RegExp(`(\\d+(?:\\.\\d+)?%\\s+(?:off|discount))\\s+(on\\s+|for\\s+)?my\\s+${bodyAdj}${bodyNoun}\\b`, "gi"),
+        (_, disc, prep) => `${disc} ${prep || "on "}my hot pics & vids`
+      );
+      /* 2. "DISCOUNT 20% on my ass" -> "DISCOUNT 20% on my hot pics & vids" */
+      out = out.replace(
+        new RegExp(`((?:discount|sale)\\s+(?:of\\s+)?\\d+(?:\\.\\d+)?%)\\s+(on\\s+|for\\s+)?my\\s+${bodyAdj}${bodyNoun}\\b`, "gi"),
+        (_, disc, prep) => `${disc} ${prep || "on "}my hot pics & vids`
+      );
+      /* 3. "fck/fuck/ride/suck me/my ass for 20% off / $5" -> "unlock my pics & vids for 20% off / $5" */
+      out = out.replace(
+        new RegExp(`\\b(?:fck|fuck|ride|lick|taste|suck|breed)\\s+(?:me|my\\s+${bodyAdj}${bodyNoun})\\s+for\\s+(\\d+(?:\\.\\d+)?%\\s*(?:off|discount)|(?:discount|sale)\\s+\\d+(?:\\.\\d+)?%|[$€£]\\d+(?:\\.\\d+)?)`, "gi"),
+        (_, disc) => `unlock my pics & vids for ${disc}`
+      );
+      /* 4. Generic "discount/sale/special offer on/for my ass" (without explicit digit) */
+      out = out.replace(
+        new RegExp(`\\b(discount|sale|special\\s+offer)\\s+(on|for)\\s+my\\s+${bodyAdj}${bodyNoun}\\b`, "gi"),
+        (_, word, prep) => `${word} ${prep} my hot pics & vids`
+      );
+      return out;
     }
 
     function replaceDigitsWithWords(text, keepClockDigits = false) {
@@ -4841,24 +4962,24 @@ be honest, would u take me out for coffee in this?`
       maleAddressCounter++;
       const shouldSuggest = hasActiveCta ? (maleAddressCounter % 5 !== 0) : (maleAddressCounter % 5 === 2);
       if (!shouldSuggest) {
-        return mode === "fans-creo"
+        return isFansCreoLike(mode)
           ? 'STRICT: NEVER use the words "babe" or "baby".'
           : "";
       }
       if (detectedRole && Array.isArray(detectedRole.maleVocatives) && detectedRole.maleVocatives.length > 0) {
         const role = detectedRole.maleVocatives[maleAddressCounter % detectedRole.maleVocatives.length];
-        return `MALE ADDRESS VARIETY (NEVER call him "${detectedRole.bareEn}"!): If addressing the male viewer, call him "${role}"${mode === "fans-creo" ? ' (STRICTLY NEVER use "babe" or "baby"!)' : ""}.`;
+        return `MALE ADDRESS VARIETY (NEVER call him "${detectedRole.bareEn}"!): If addressing the male viewer, call him "${role}"${isFansCreoLike(mode) ? ' (STRICTLY NEVER use "babe" or "baby"!)' : ""}.`;
       }
       const lower = String(promptText || "");
       for (const item of SCENE_MALE_ROLES) {
         if (item.re.test(lower)) {
           const role = item.roles[maleAddressCounter % item.roles.length];
-          return `MALE ADDRESS VARIETY (tie naturally into CTA or hook, do NOT overuse): Address him playfully by his role in this scene — e.g. "${role}"${mode === "fans-creo" ? ' (STRICTLY NEVER use "babe" or "baby"!)' : ""}.`;
+          return `MALE ADDRESS VARIETY (tie naturally into CTA or hook, do NOT overuse): Address him playfully by his role in this scene — e.g. "${role}"${isFansCreoLike(mode) ? ' (STRICTLY NEVER use "babe" or "baby"!)' : ""}.`;
         }
       }
       const pet1 = MALE_GENERAL_NICKNAMES[maleAddressCounter % MALE_GENERAL_NICKNAMES.length];
       const pet2 = MALE_GENERAL_NICKNAMES[(maleAddressCounter + 5) % MALE_GENERAL_NICKNAMES.length];
-      return `MALE ADDRESS VARIETY (optional in CTA, keep natural & unforced): You may address him warmly as "${pet1}" or "${pet2}"${mode === "fans-creo" ? ' (STRICTLY NEVER use "babe" or "baby"!)' : ""}.`;
+      return `MALE ADDRESS VARIETY (optional in CTA, keep natural & unforced): You may address him warmly as "${pet1}" or "${pet2}"${isFansCreoLike(mode) ? ' (STRICTLY NEVER use "babe" or "baby"!)' : ""}.`;
     }
 
     function pickEmotionBurst(mode, selectedCta, selectedBait, slangMode, promptText) {
@@ -4880,7 +5001,7 @@ be honest, would u take me out for coffee in this?`
       if (slangMode === "slang") {
         pool.push("lol", "lmao", "idk", "btw");
       }
-      if (mode !== "fans-creo") {
+      if (!isFansCreoLike(mode)) {
         pool.push("sniff sniff");
       }
       const unique = [...new Set(pool)];
@@ -4922,7 +5043,7 @@ be honest, would u take me out for coffee in this?`
       /* 4. "unlock that" / "enjoy that" at clause boundary -> "unlock my videos" / "enjoy all of me" */
       out = out.replace(
         /\b(unlock|open)\s+(that)(?=\s*(?:[.,!?~\n…♥♡]|$|and\b|or\b|right\b|rn\b|now\b|to\b|in\b|[\p{Extended_Pictographic}\u{1FA70}-\u{1FAFF}]))/giu,
-        (_, v, th) => `${v} ${preserveCaseReplace(th, mode === "fans-creo" ? "my videos" : "all of me")}`
+        (_, v, th) => `${v} ${preserveCaseReplace(th, isFansCreoLike(mode) ? "my videos" : "all of me")}`
       );
       out = out.replace(
         /\b(enjoy)\s+(that)(?=\s*(?:[.,!?~\n…♥♡]|$|and\b|or\b|[\p{Extended_Pictographic}\u{1FA70}-\u{1FAFF}]))/giu,
@@ -5631,16 +5752,32 @@ be honest, would u take me out for coffee in this?`
 
     function renderMetaOptions(mode, st) {
       const opts = META_OPTIONS[mode] || [];
-      if (opts.length === 0) {
-        metaWrap.classList.add("hidden");
+      const isSwapMode = mode === "fans-creo-swap";
+      if (isSwapMode) {
+        if (formatWrap) formatWrap.classList.add("hidden");
+        metaWrap.classList.remove("hidden");
+        metaWrap.classList.add("control-grow");
+        if (formatGroup && lengthWrap && metaWrap.parentElement !== formatGroup) {
+          formatGroup.insertBefore(metaWrap, lengthWrap);
+        }
         controlsRow2.classList.add("no-meta");
-        metaSelect.innerHTML = "";
-        st.meta = "off";
-        syncCustomSelect(metaSelect);
-        return;
+      } else {
+        if (formatWrap) formatWrap.classList.remove("hidden");
+        metaWrap.classList.remove("control-grow");
+        if (controlsRow2 && ctaWrap && metaWrap.parentElement !== controlsRow2) {
+          controlsRow2.insertBefore(metaWrap, ctaWrap);
+        }
+        if (opts.length === 0) {
+          metaWrap.classList.add("hidden");
+          controlsRow2.classList.add("no-meta");
+          metaSelect.innerHTML = "";
+          st.meta = "off";
+          syncCustomSelect(metaSelect);
+          return;
+        }
+        metaWrap.classList.remove("hidden");
+        controlsRow2.classList.remove("no-meta");
       }
-      metaWrap.classList.remove("hidden");
-      controlsRow2.classList.remove("no-meta");
       metaSelect.innerHTML = "";
       opts.forEach((opt) => {
         const el = document.createElement("option");
@@ -5684,6 +5821,9 @@ be honest, would u take me out for coffee in this?`
 
     metaSelect.addEventListener("change", () => {
       getCurrentState().meta = metaSelect.value;
+      if (activeGenMode === "fans-creo-swap") {
+        syncPromptPlaceholder();
+      }
       resetGenBtnAfterControlChange();
     });
 
@@ -5726,9 +5866,10 @@ be honest, would u take me out for coffee in this?`
       const isTz = activeTopMode === "tz";
       const showTzTop = true;
       const showMainPlatforms = !isTz;
+      const showSwap = !isAnalyze && !isTz;
       const showEmoji = !isAnalyze && !isTz;
       const showFansExtensions = !isAnalyze && !isTz && (activeGenMode === "fans-creo" || activeGenMode === "fyp");
-      const showFonts = !isAnalyze && !isTz && (activeGenMode === "fans-creo" || activeGenMode === "telegram");
+      const showFonts = !isAnalyze && !isTz && (activeGenMode === "fans-creo" || activeGenMode === "fans-creo-swap" || activeGenMode === "telegram");
       const highlightedPlatform = activeToolMode || activeGenMode;
 
       topModeButtons.forEach((btn) => {
@@ -5757,7 +5898,7 @@ be honest, would u take me out for coffee in this?`
 
       modeButtons.forEach((btn) => {
         const m = btn.dataset.mode;
-        if (m === "fyp" || m === "emoji" || m === "fonts") {
+        if (m === "fans-creo-swap" || m === "fyp" || m === "emoji" || m === "fonts") {
           btn.classList.toggle("active", !isTz && m === highlightedPlatform);
           return;
         }
@@ -5774,6 +5915,11 @@ be honest, would u take me out for coffee in this?`
         btn.tabIndex = isTz ? 0 : -1;
       });
 
+      if (swapPill) {
+        swapPill.classList.toggle("is-collapsed", !showSwap);
+        swapPill.setAttribute("aria-hidden", showSwap ? "false" : "true");
+        swapPill.tabIndex = showSwap ? 0 : -1;
+      }
       if (fypPill) {
         fypPill.classList.toggle("is-collapsed", !showFansExtensions);
         fypPill.setAttribute("aria-hidden", showFansExtensions ? "false" : "true");
@@ -5789,6 +5935,29 @@ be honest, would u take me out for coffee in this?`
         fontsPill.setAttribute("aria-hidden", showFonts ? "false" : "true");
         fontsPill.tabIndex = showFonts ? 0 : -1;
       }
+    }
+
+    function syncPromptPlaceholder() {
+      if (activeGenMode === "fyp") return;
+      const st = getCurrentState();
+      const isLife = isEffectiveLifeMode(activeGenMode, st);
+      if (activeTopMode === "remix") {
+        promptInput.placeholder = activeGenMode === "fans-creo-swap"
+          ? "вставте свій свап або промо-текст, щоб оновити чи покращити його"
+          : "вставте свій тайтл та отримайте оновлену або покращену версію";
+        return;
+      }
+      if (activeGenMode === "fans-creo-swap") {
+        const curMeta = (st && st.meta) || metaSelect.value || "free-to-paid-short";
+        const isGg = curMeta === "gg-swap-free" || curMeta === "gg-swap-paid";
+        promptInput.placeholder = isGg
+          ? "необов'язково: опишіть коротко зовнішність чи вайб іншої моделі (або залиште порожнім — згенерує готовий gg swap)"
+          : "необов'язково: ключові слова, акцент чи фішка сторінки (або залиште порожнім — згенерує готове внутрішнє промо)";
+        return;
+      }
+      promptInput.placeholder = isLife
+        ? "пишіть тут ключові слова або тему лайф-тайтла на будь-якій мові\nнаприклад: кава в старбакс / сонячне селфі в дзеркалі / новий образ для прогулянки / плани на вихідні"
+        : "пишіть тут ключові слова або тему тайтла на будь-якій мові\nнаприклад: секс в машині / щоб ти трахнув кіску чи мій рот? / подруга мами на кухні / чия попа краща, моя чи Стейсі?";
     }
 
     function isEffectiveLifeMode(mode = activeGenMode, st = getCurrentState()) {
@@ -5817,11 +5986,7 @@ be honest, would u take me out for coffee in this?`
         contentModeToggle.title = "Режим контенту: НЮД / ЛАЙФ";
       }
 
-      if (activeTopMode === "create" && activeGenMode !== "fyp") {
-        promptInput.placeholder = isLife
-          ? "пишіть тут ключові слова або тему лайф-тайтла на будь-якій мові\nнаприклад: кава в старбакс / сонячне селфі в дзеркалі / новий образ для прогулянки / плани на вихідні"
-          : "пишіть тут ключові слова або тему тайтла на будь-якій мові\nнаприклад: секс в машині / щоб ти трахнув кіску чи мій рот? / подруга мами на кухні / чия попа краща, моя чи Стейсі?";
-      }
+      syncPromptPlaceholder();
       syncNudeLevelUI();
     }
 
@@ -5906,6 +6071,7 @@ be honest, would u take me out for coffee in this?`
 
     const PLATFORM_EMOJI_HEARTS = {
       "fans-creo": "💙",
+      "fans-creo-swap": "💙",
       "telegram": "🤍",
       "reddit": "🧡",
       "twitter": "❤️"
@@ -5963,16 +6129,15 @@ be honest, would u take me out for coffee in this?`
       const st = getCurrentState();
       if (activeTopMode === "remix") {
         promptLabel.textContent = "ВАШ ТАЙТЛ";
-        promptInput.placeholder = "вставте свій тайтл та отримайте оновлену або покращену версію";
       } else {
-        promptLabel.textContent = "ТЕМА ТАЙТЛА";
+        promptLabel.textContent = activeGenMode === "fans-creo-swap" ? "ТЕМА СВАПУ / ПРОМО (НЕОБОВ'ЯЗКОВО)" : "ТЕМА ТАЙТЛА";
       }
-      syncContentModeUI();
-      syncRedditEmojiUI();
-      promptInput.value = st.promptDraft || "";
       renderFormatOptions(activeGenMode, st);
       renderCtaOptions(activeGenMode, st);
       renderMetaOptions(activeGenMode, st);
+      syncContentModeUI();
+      syncRedditEmojiUI();
+      promptInput.value = st.promptDraft || "";
       lengthSelect.value = st.length || "shorter";
       baitSelect.value = st.bait || "auto";
       if (slangSelect) {
@@ -6019,7 +6184,7 @@ be honest, would u take me out for coffee in this?`
       fontsSection.classList.add("hidden");
 
       if (topMode === "analyze") {
-        if (activeGenMode === "fyp") activeGenMode = "fans-creo";
+        if (activeGenMode === "fyp" || activeGenMode === "fans-creo-swap") activeGenMode = "fans-creo";
         generatorGrid.classList.add("hidden");
         fypGrid.classList.add("hidden");
         tzSection.classList.add("hidden");
@@ -6049,7 +6214,8 @@ be honest, would u take me out for coffee in this?`
     function setActiveMode(mode) {
       hideMagicPopup(true);
       closeAllCustomSelects(false);
-      if (mode === "fonts" && (activeTopMode === "analyze" || (activeGenMode !== "fans-creo" && activeGenMode !== "telegram"))) return;
+      if (mode === "fans-creo-swap" && activeTopMode === "analyze") return;
+      if (mode === "fonts" && (activeTopMode === "analyze" || !["fans-creo", "fans-creo-swap", "telegram"].includes(activeGenMode))) return;
       if (mode === "fyp" && (activeTopMode === "analyze" || !["fans-creo", "fyp"].includes(activeGenMode))) return;
       if (mode === "emoji" && activeTopMode === "analyze") return;
 
@@ -6366,7 +6532,7 @@ be honest, would u take me out for coffee in this?`
         .replace(/([\p{Extended_Pictographic}\u{1FA70}-\u{1FAFF}\u2661\u2665](?:\uFE0F|[\u{1F3FB}-\u{1F3FF}]|\u200D(?:[\p{Extended_Pictographic}\u{1FA70}-\u{1FAFF}]|[\u2640\u2642\u2695\u2194\u2195])(?:\uFE0F|[\u{1F3FB}-\u{1F3FF}])*)*)[ \t]*[.…]+/gu, "$1")
         .replace(/[ \t]{2,}/g, " ");
 
-      if (mode === "fans-creo") {
+      if (isFansCreoLike(mode)) {
         out = out
           .replace(/\bfucking\b/gi, "fcking")
           .replace(/\bfuck\b/gi, "fck");
@@ -6381,6 +6547,9 @@ be honest, would u take me out for coffee in this?`
       if (opts && opts.selectedMeta === "gg-swap-paid") {
         out = stripFreeForPaidSwap(out);
       }
+
+      /* Safety net: never leave discounts attached to body parts or sex acts ("20% off on my ass" / "fck me for 20% off") */
+      out = fixBodyDiscountPhrasing(out);
 
       const shouldStripEmojis = (mode === "reddit" && !(opts && opts.allowRedditEmoji)) || Boolean(opts && opts.disableEmojis);
       if (shouldStripEmojis) {
@@ -6719,7 +6888,7 @@ be honest, would u take me out for coffee in this?`
         } else if (isCustomNudeLevel(nudeLevel)) {
           out = enforceNudeLevelRules(out, nudeLevel, mode);
         }
-        if (mode === "fans-creo") {
+        if (isFansCreoLike(mode)) {
           out = stripFansCreoStalkerWords(stripFansCreoBabe(out.replace(/\bfucking\b/gi, "fcking").replace(/\bfuck\b/gi, "fck")));
         }
         if (stripAllEmojisMagic) {
@@ -6752,12 +6921,13 @@ be honest, would u take me out for coffee in this?`
       } else if (isCustomNudeLevel(nudeLevel)) {
         out = enforceNudeLevelRules(out, nudeLevel, mode);
       }
-      if (mode === "fans-creo") {
+      if (isFansCreoLike(mode)) {
         out = out.replace(/\bfucking\b/gi, "fcking").replace(/\bfuck\b/gi, "fck");
         out = stripFansCreoStalkerWords(stripFansCreoBabe(out));
         const hasClock = /\b\d{1,2}(?::\d{2})?\s*(?:am|pm)\b/i.test(originalSelected);
         out = replaceDigitsWithWords(out, hasClock);
       }
+      out = fixBodyDiscountPhrasing(out);
       if (stripAllEmojisMagic) {
         out = out
           .replace(EMOJI_GRAPHEME_RE, "")
@@ -6923,7 +7093,7 @@ be honest, would u take me out for coffee in this?`
         return;
       }
 
-      const mode = activeGenMode === "twitter" || activeGenMode === "reddit" || activeGenMode === "fans-creo" || activeGenMode === "telegram"
+      const mode = ["twitter", "reddit", "fans-creo", "fans-creo-swap", "telegram"].includes(activeGenMode)
         ? activeGenMode
         : "fans-creo";
       const st = getCurrentState();
@@ -6963,7 +7133,7 @@ be honest, would u take me out for coffee in this?`
       const disableEmojisMagic = !emojiEnabledMagic;
       const noEmojiMagicNote = disableEmojisMagic ? " STRICTLY ZERO emojis!" : "";
       const lifeNote = isLifeMagic ? ' STRICT LIFE MODE (ZERO NUDITY / ZERO EXPLICIT SEX): NEVER add hardcore sex words (NO fck/fuck, pussy, cock, dick, boobs, tits, ass, cum, horny, naked) — keep wording light, warm, lifestyle/flirty!' : "";
-      const complianceLine = (mode === "fans-creo"
+      const complianceLine = (isFansCreoLike(mode)
         ? `Platform rules (Fans Creo): ${isLifeMagic ? "clean lifestyle wording (ZERO explicit sex words)" : (isCustomNudeLevel(magicNudeLevel) && !magicNudeLevel.includes("sex") ? "NO fuck/fck words (sex is OFF)" : 'use "fck"/"fcking"')}, ZERO violence words, ZERO "babe"/"baby", ZERO "stalker"/"stalking"/"spying", NO commas before "or", ALWAYS "my"/"me" (or "she"/"her" if promo is about another model NAME), ZERO markdown asterisks (** or *), keep any discounts/prices/years (20%, $5, 2026), 1)/2)/3) or 7am/8pm labels as digits intact.${isPaidSwap ? ' STRICTLY NEVER write the word "free" or "FREE"!' : ""}${noEmojiMagicNote}${lifeNote}`
         : mode === "reddit"
           ? `Platform rules (Reddit): ${allowRedditEmojiMagic ? "keep at most 1 topic-matched emoji (never 2+)" : "STRICTLY ZERO emojis"}, simple blunt ultra-short everyday English, NO commas before "or", ZERO markdown asterisks (** or *).${lifeNote}`
@@ -7456,7 +7626,7 @@ Do NOT repeat any of these previous wordings: ${avoidList.map((v) => `"${v}"`).j
           : "TEASING coquettish, flirty sexting-dare tone (playful & tempting — e.g. 'bet you won\\'t...', 'mwah cutie...', 'if you think you can handle all of me')",
         aggressive: isLifeMode
           ? "AGGRESSIVE ATTENTION-GRABBER tone: grab instant attention on LINE 1 with punchy ALL-CAPS callouts/punctuation/emojis (REGARDLESS of lowercase mode!), and finish with a bold, energetic lifestyle/flirty CTA (ZERO explicit sex words, ZERO violence!)"
-          : (mode === "fans-creo"
+          : (isFansCreoLike(mode)
             ? "AGGRESSIVE ATTENTION-GRABBER tone: grab instant attention on LINE 1 with punchy ALL-CAPS callouts/punctuation/emojis (REGARDLESS of lowercase mode!), and finish with a bold, hungry, direct consensual CTA focused on MY body (ZERO violence/force words!)"
             : "AGGRESSIVE ATTENTION-GRABBER tone: grab instant attention on LINE 1 with punchy ALL-CAPS callouts/punctuation/emojis (REGARDLESS of lowercase mode!), and finish with a bold, direct explicit CTA focused on MY body"),
         reverse: isLifeMode
@@ -7470,7 +7640,7 @@ Do NOT repeat any of these previous wordings: ${avoidList.map((v) => `"${v}"`).j
       let actionSpec = "";
       let positionRule = "";
 
-      if (mode === "fans-creo") {
+      if (isFansCreoLike(mode)) {
         if (selectedMeta === "free-to-paid-short") {
           const prem1 = PREMIUM_SYNONYMS[metaVarCounter % PREMIUM_SYNONYMS.length];
           const prem2 = PREMIUM_SYNONYMS[(metaVarCounter + 3) % PREMIUM_SYNONYMS.length];
@@ -7797,7 +7967,7 @@ ${commonRules}
   - Rotate subscription verbs naturally from: subscribe / join / follow.`;
     }
 
-    function buildPromoUserPrompt({ selectedMeta, prompt, isRemix, isLonger, selectedCta, slangMode, allLowercase, isReplay, previousText, heartPlan = null, isLifeMode = false, disableEmojis = false, nudeLevel = ["auto"] }) {
+    function buildPromoUserPrompt({ selectedMeta, prompt, isRemix, isLonger, selectedBait = "auto", selectedCta, slangMode, allLowercase, isReplay, previousText, heartPlan = null, isLifeMode = false, disableEmojis = false, nudeLevel = ["auto"], promoDiscountNote = "" }) {
       const idx = promoBlueprintCounter++;
       const isSwapChannel = selectedMeta === "swap-channel";
       const isGgSwap = selectedMeta === "gg-swap-free" || selectedMeta === "gg-swap-paid" || isSwapChannel;
@@ -7878,6 +8048,10 @@ ${commonRules}
         notes.push("LENGTH = SHORTER (EXTRA TIGHT): Make it ~10–15% shorter and punchier than the reference (1–2 brief snappy lines + link, trim any extra sentence or fluff!).");
       }
 
+      if (selectedBait && selectedBait !== "auto" && selectedBait !== "off" && BAIT_INSTRUCTIONS[selectedBait]) {
+        notes.push(`OPTIONAL HOOK VIBE (keep STRICTLY zero-plot promo style — 1 quick opening hook phrase only!): ${BAIT_INSTRUCTIONS[selectedBait]}`);
+      }
+
       const promoToneMap = {
         aggressive: 'TONE = AGGRESSIVE ATTENTION-GRABBER: Start LINE 1 with a short punchy ALL-CAPS hook (2–5 words, kept UPPERCASE even if lowercase mode is ON!), ZERO violence words, still ZERO story/plot.',
         light: "TONE = LIGHT: Extra warm, sweet, cozy, friendly welcoming vibe (e.g. sweetie, darling).",
@@ -7899,7 +8073,6 @@ ${commonRules}
       if (!effectiveLife && isCustomNudeLevel(nudeLevel)) {
         notes.push(buildNudeLevelInstruction(nudeLevel, "fans-creo"));
       }
-      const promoDiscountNote = buildDiscountOfferInstruction(prompt);
       if (promoDiscountNote) {
         notes.push(promoDiscountNote);
       }
@@ -7941,7 +8114,7 @@ ${commonRules}
       const isRemix = activeTopMode === "remix";
       const selectedMeta = metaSelect.value || "off";
       const prompt = promptInput.value.trim();
-      const isPromoMeta = (mode === "fans-creo" && NO_TOPIC_OK_METAS.has(selectedMeta)) || (mode === "telegram" && selectedMeta === "swap-channel");
+      const isPromoMeta = (isFansCreoLike(mode) && NO_TOPIC_OK_METAS.has(selectedMeta)) || (mode === "telegram" && selectedMeta === "swap-channel");
       const allowEmptyTopic = isPromoMeta && !isRemix;
       if ((!prompt && !allowEmptyTopic) || isGenerating) return;
 
@@ -7998,13 +8171,17 @@ ${commonRules}
       let reqTemp = 0.78;
 
       if (isPromoMeta) {
-        /* Dedicated zero-plot promo pipeline (UPD 11.12 DEBCHIK + UPD 23.12 swap-channel & LIFE support) */
-        systemPrompt = buildPromoSystemPrompt(selectedMeta, isLifeMode) + (nudeLevelInstruction ? `\n\n${nudeLevelInstruction}` : "");
+        /* Dedicated zero-plot promo pipeline (UPD 11.12 DEBCHIK + UPD 23.12 swap-channel & LIFE support + UPD 31.12 fans-creo-swap) */
+        const promoDiscountNote = buildDiscountOfferInstruction(prompt, allLowercase || forceFormatLowercase);
+        systemPrompt = buildPromoSystemPrompt(selectedMeta, isLifeMode)
+          + (nudeLevelInstruction ? `\n\n${nudeLevelInstruction}` : "")
+          + (promoDiscountNote ? `\n\n${promoDiscountNote}` : "");
         userMessage = buildPromoUserPrompt({
           selectedMeta,
           prompt,
           isRemix,
           isLonger,
+          selectedBait,
           selectedCta,
           slangMode,
           allLowercase: allLowercase || forceFormatLowercase,
@@ -8013,7 +8190,8 @@ ${commonRules}
           heartPlan,
           isLifeMode,
           disableEmojis,
-          nudeLevel: selectedNudeLevel
+          nudeLevel: selectedNudeLevel,
+          promoDiscountNote
         });
         fallbackEmojiPool = disableEmojis ? [] : (isLifeMode ? LIFE_DEFAULT_EMOJIS : PROMO_FALLBACK_EMOJIS);
         maxEmojiCap = disableEmojis ? 0 : (isFreeToPaidLong ? 7 : 4);
@@ -8405,7 +8583,7 @@ ${commonRules}
         }
       }
 
-      const discountOfferInstruction = buildDiscountOfferInstruction(prompt);
+      const discountOfferInstruction = buildDiscountOfferInstruction(prompt, allLowercase || forceFormatLowercase);
       if (discountOfferInstruction) {
         extra.push(discountOfferInstruction);
       }
@@ -8425,7 +8603,8 @@ ${commonRules}
       userMessage = `${inputHeader}\n${prompt}\n\nNotes:\n- ${extra.join("\n- ")}`;
       systemPrompt = (isLifeMode ? (SKILLS_LIFE[mode] || SKILLS_LIFE["fans-creo"]) : (SKILLS[mode] || SKILLS["fans-creo"]))
         + (roleLockInstruction ? `\n\n${roleLockInstruction}` : "")
-        + (nudeLevelInstruction ? `\n\n${nudeLevelInstruction}` : "");
+        + (nudeLevelInstruction ? `\n\n${nudeLevelInstruction}` : "")
+        + (discountOfferInstruction ? `\n\n${discountOfferInstruction}` : "");
       maxEmojiCap = disableEmojis ? 0 : (mode === "reddit" ? 1 : 3);
       reqMaxTokens = mode === "reddit" ? (isLonger ? 220 : 160) : (isLonger ? 340 : 240);
       reqTemp = isArchetypeFormat ? 0.8 : 0.78;
