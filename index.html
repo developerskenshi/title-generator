@@ -170,7 +170,17 @@
     .container {
       max-width: 1280px;
       margin: 0 auto;
-      padding: 36px 28px 64px;
+      padding: 36px 28px 28px;
+    }
+    .site-version {
+      margin-top: 26px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      color: var(--text-soft);
+      opacity: 0.55;
+      user-select: none;
     }
     header {
       display: flex;
@@ -2935,6 +2945,7 @@
         ></iframe>
       </div>
     </section>
+    <footer id="siteVersion" class="site-version" aria-label="Версія сайту">2.0</footer>
     <!-- Floating Monochrome Magic ✨ Button for inline word/line/paragraph rewrite -->
     <button
       id="magicPopupBtn"
@@ -2954,6 +2965,7 @@
   <script>
     /* ================= GOOGLE SHEETS LOGGER (APPS SCRIPT WEBHOOK) ================= */
     /* Вставьте сюда URL развёрнутого веб-приложения Google Apps Script (заканчивается на /exec) */
+    const APP_VERSION = "2.0";
     const SHEETS_LOG_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbx84rb45M275cfgrHWFlNupe4gRXadLkrqChPeCjL9jTsHu-y3PaBIJWAvLO9l5N7m7SQ/exec";
     const CLIENT_ID_STORAGE_KEY = "flair_lett_client_id_v1";
 
@@ -3844,10 +3856,12 @@ The user often types ONLY 1–2 words (in English, Russian, or Ukrainian — e.g
 - Keep EVERY sexual action strictly consensual, playful, teasing, eager, and smooth (e.g., slide in, ride, bend over, bounce, lick, taste, fck me slow/deep, make me cum, pull me close, wrap my legs around u).`;
 
     const FANS_CREO_NO_DIGITS_RULE = `# STRICT FANS CREO NO-DIGITS RULE (EXCLUSIVE TO FANS CREO — ALL OPERATIONS)
-- NEVER write numeric digits (0-9) in general prose/text (e.g., write "one to ten", "five minutes", "first", "second", "one hundred percent" instead of "1-10", "5 minutes", "1st", "100%").
-- ONLY TWO EXCEPTIONS:
-  1) Interactive 1/2 choice list labels MUST ALWAYS be digits "1)", "2)", "3)" (NEVER "one)", "two)", "three)").
-  2) In "день зі мною" (Day With Me) schedules, write clock times as DIGITS ("7am", "8pm", "11pm")!`;
+- Do NOT write general prose numeric digits (0-9) like "1-10", "5 minutes", "1st", "2nd" — spell ordinary prose numbers as English words ("one to ten", "five minutes", "first", "second").
+- MANDATORY EXCEPTIONS — ALWAYS KEEP THESE AS DIGITS:
+  1) DISCOUNTS, PERCENTAGES & PRICES: ALWAYS write discounts/percentages ("20% off", "50%", "-30%") and prices ("$5", "$9.99") as DIGITS — NEVER spell them out as "twenty percent" or "five dollars"! If the user specifies a concrete discount or price, ALWAYS include that exact number as digits!
+  2) CALENDAR YEARS: ALWAYS write calendar years ("2025", "2026", "2027") as DIGITS — NEVER "two thousand twenty six"!
+  3) Interactive 1/2 choice list labels MUST ALWAYS be digits "1)", "2)", "3)" (NEVER "one)", "two)", "three)").
+  4) In "день зі мною" (Day With Me) schedules, write clock times as DIGITS ("7am", "8pm", "11pm")!`;
 
     const FANS_CREO_NO_BABE_RULE = `# STRICT FANS CREO NO-"BABE"/NO-"BABY" RULE (EXCLUSIVE TO FANS CREO)
 - ABSOLUTELY NEVER write the words "babe", "babes", or "baby" ANYWHERE in Fans Creo captions or CTAs!
@@ -4550,16 +4564,75 @@ be honest, would u take me out for coffee in this?`
       return `${intToWords(n)}th`;
     }
 
+    function extractDiscountAndOfferHints(promptText) {
+      const text = String(promptText || "");
+      const found = [];
+      const seen = new Set();
+      const push = (val) => {
+        const clean = String(val || "").trim();
+        if (!clean) return;
+        const key = clean.toLowerCase();
+        if (!seen.has(key)) {
+          seen.add(key);
+          found.push(clean);
+        }
+      };
+
+      /* 1. Explicit percentages (e.g. 20%, -30%, 50% off) */
+      for (const m of text.matchAll(/(?:^|[\s(,])(-?\d{1,3}(?:[.,]\d+)?)\s*%/g)) {
+        push(`${m[1].replace(",", ".")}%`);
+      }
+      /* 2. Discount keyword + bare number without % (e.g. "скидка 20", "знижка 50", "discount 30", "30 off") */
+      for (const m of text.matchAll(/(?:скидк[а-яёіїєґ]*|знижк[а-яёіїєґ]*|discount|sale|off)\s*(?:на\s+|до\s+|of\s+|up\s+to\s+)?(-?\d{1,3})(?!\s*(?:%|[$€£]|год|рік|year|am|pm|\d))/gi)) {
+        push(`${m[1]}%`);
+      }
+      for (const m of text.matchAll(/\b(\d{1,2})\s+(?:percent|процент[а-яёіїєґ]*|відсотк[а-яёіїєґ]*)\b/gi)) {
+        push(`${m[1]}%`);
+      }
+      /* 3. Explicit prices / currency ($5, $9.99, 5$, €10) */
+      for (const m of text.matchAll(/(?:^|[\s(,])([$€£]\s*\d{1,4}(?:[.,]\d{1,2})?|\d{1,4}(?:[.,]\d{1,2})?\s*[$€£])(?=$|[\s.,!?)\n])/g)) {
+        const raw = m[1].replace(/\s+/g, "").replace(",", ".");
+        const norm = /^(\d+(?:\.\d+)?)([$€£])$/.test(raw) ? raw.replace(/^(\d+(?:\.\d+)?)([$€£])$/, "$2$1") : raw;
+        push(norm);
+      }
+      /* 4. Calendar years (2020–2039, e.g. 2026) */
+      for (const m of text.matchAll(/(?<![\d.,])(20[2-3]\d)(?![\d.,])/g)) {
+        push(m[1]);
+      }
+      return found;
+    }
+
+    function buildDiscountOfferInstruction(promptText) {
+      const items = extractDiscountAndOfferHints(promptText);
+      if (!items.length) return "";
+      return `EXACT DISCOUNT / OFFER / YEAR DIGITS LOCK (CRITICAL): The user explicitly included [${items.join(", ")}] — MUST include these EXACT number(s) as DIGITS verbatim in the caption (e.g. "20% off", "$5", "2026"). NEVER change the discount figure and NEVER spell them out as words ("twenty percent", "five dollars", "two thousand twenty six")!`;
+    }
+
     function replaceDigitsWithWords(text, keepClockDigits = false) {
       let out = String(text || "");
       /* Normalize any accidental word-numbered interactive labels ("one)", "two)", "three)", "four)") back to digits 1)/2)/3)/4) */
       const wordLabelMap = { one: "1", two: "2", three: "3", four: "4" };
       out = out.replace(/(^|\n)([ \t]*)(one|two|three|four)\)(?=\s)/gi, (_, br, sp, w) => `${br}${sp}${wordLabelMap[w.toLowerCase()]})`);
-      /* Protect interactive 1)/2)/3)/4) choice markers AND "день зі мною" clock times (7am:, 8pm:, or any 7am/8pm when keepClockDigits=true) */
+      /* Protect interactive 1)/2)/3)/4) choice markers, discounts/percentages (20%), prices ($5, $9.99), years (2026), AND clock times */
       const savedMarkers = [];
       out = out.replace(/(^|\n)([ \t]*)([1-4])\)(?=\s)/g, (_, br, sp, d) => {
         const idx = savedMarkers.length;
         savedMarkers.push(`${br}${sp}${d})`);
+        return `__FCLIST_${idx}__`;
+      });
+      out = out.replace(/(^|[\s(])(-?\d{1,3}(?:[.,]\d+)?\s*%)/g, (_, pre, pct) => {
+        const idx = savedMarkers.length;
+        savedMarkers.push(pct.replace(/\s+%/g, "%"));
+        return `${pre}__FCLIST_${idx}__`;
+      });
+      out = out.replace(/(^|[\s(])((?:[$€£]\s*\d{1,4}(?:[.,]\d{1,2})?)|(?:\d{1,4}(?:[.,]\d{1,2})?\s*[$€£]))(?=$|[\s.,!?)\n])/g, (_, pre, price) => {
+        const idx = savedMarkers.length;
+        savedMarkers.push(price.replace(/\s+/g, ""));
+        return `${pre}__FCLIST_${idx}__`;
+      });
+      out = out.replace(/\b(20[2-3]\d)\b/g, (_, yr) => {
+        const idx = savedMarkers.length;
+        savedMarkers.push(yr);
         return `__FCLIST_${idx}__`;
       });
       out = out.replace(/(^|\n)([ \t]*)(\d{1,2}(?::\d{2})?\s*(?:am|pm)\s*:)/gi, (_, br, sp, tm) => {
@@ -4589,8 +4662,6 @@ be honest, would u take me out for coffee in this?`
       });
       /* Time with am/pm like 2am, 3pm */
       out = out.replace(/\b(\d{1,2})\s*(am|pm)\b/gi, (_, h, ap) => `${intToWords(Number(h))} ${ap.toLowerCase()}`);
-      /* Percentages like 100% */
-      out = out.replace(/\b(\d{1,4})\s*%/g, (_, n) => `${intToWords(Number(n))} percent`);
       /* Ordinals like 1st, 2nd, 3rd, 4th */
       out = out.replace(/\b(\d{1,4})(st|nd|rd|th)\b/gi, (_, n) => ordinalToWords(Number(n)));
       /* Any remaining prose digits (except protected __FCLIST_N__ tokens) */
@@ -4599,7 +4670,7 @@ be honest, would u take me out for coffee in this?`
         if (nWord) return `${intToWords(Number(nWord))} ${word}`;
         return intToWords(Number(nSolo));
       });
-      /* Restore protected interactive choice markers 1), 2), 3), 4) */
+      /* Restore protected markers (1)/2)/3), discounts 20%, prices $5, years 2026, clock times) */
       out = out.replace(/__FCLIST_(\d+)__/g, (_, idx) => savedMarkers[Number(idx)] || "");
       return out.replace(/[ \t]{2,}/g, " ");
     }
@@ -6922,7 +6993,7 @@ be honest, would u take me out for coffee in this?`
       const noEmojiMagicNote = disableEmojisMagic ? " STRICTLY ZERO emojis!" : "";
       const lifeNote = isLifeMagic ? ' STRICT LIFE MODE (ZERO NUDITY / ZERO EXPLICIT SEX): NEVER add hardcore sex words (NO fck/fuck, pussy, cock, dick, boobs, tits, ass, cum, horny, naked) — keep wording light, warm, lifestyle/flirty!' : "";
       const complianceLine = (mode === "fans-creo"
-        ? `Platform rules (Fans Creo): ${isLifeMagic ? "clean lifestyle wording (ZERO explicit sex words)" : (isCustomNudeLevel(magicNudeLevel) && !magicNudeLevel.includes("sex") ? "NO fuck/fck words (sex is OFF)" : 'use "fck"/"fcking"')}, ZERO violence words, ZERO "babe"/"baby", ZERO "stalker"/"stalking"/"spying", NO commas before "or", ALWAYS "my"/"me" (or "she"/"her" if promo is about another model NAME), ZERO markdown asterisks (** or *), keep any 1)/2)/3) or 7am/8pm labels intact.${isPaidSwap ? ' STRICTLY NEVER write the word "free" or "FREE"!' : ""}${noEmojiMagicNote}${lifeNote}`
+        ? `Platform rules (Fans Creo): ${isLifeMagic ? "clean lifestyle wording (ZERO explicit sex words)" : (isCustomNudeLevel(magicNudeLevel) && !magicNudeLevel.includes("sex") ? "NO fuck/fck words (sex is OFF)" : 'use "fck"/"fcking"')}, ZERO violence words, ZERO "babe"/"baby", ZERO "stalker"/"stalking"/"spying", NO commas before "or", ALWAYS "my"/"me" (or "she"/"her" if promo is about another model NAME), ZERO markdown asterisks (** or *), keep any discounts/prices/years (20%, $5, 2026), 1)/2)/3) or 7am/8pm labels as digits intact.${isPaidSwap ? ' STRICTLY NEVER write the word "free" or "FREE"!' : ""}${noEmojiMagicNote}${lifeNote}`
         : mode === "reddit"
           ? `Platform rules (Reddit): ${allowRedditEmojiMagic ? "keep at most 1 topic-matched emoji (never 2+)" : "STRICTLY ZERO emojis"}, simple blunt ultra-short everyday English, NO commas before "or", ZERO markdown asterisks (** or *).${lifeNote}`
           : mode === "telegram"
@@ -7708,8 +7779,8 @@ Do NOT repeat any of these previous wordings: ${avoidList.map((v) => `"${v}"`).j
 - Use simple, lively, natural everyday American English. NEVER put a comma before "or". NEVER put dots directly before or after an emoji.
 ${effectiveLife
   ? '- STRICT LIFE MODE (ZERO NUDITY / ZERO EXPLICIT SEX): NEVER use hardcore sex or anatomical nudity words (NO fck/fuck, pussy, cock, dick, boobs, tits, ass, cum, horny, naked, nude)! Keep it bright, aesthetic, cute, and lightly playful.'
-  : '- Fans Creo safety: ALWAYS spell "fck"/"fcking" (never "fuck"/"fucking"), ZERO violence/force words, ZERO "babe"/"baby", ZERO "stalker"/"stalking"/"spying", ZERO age numbers or age labels (no 18/19/20/21/teen), ZERO animals, ZERO banned emojis (😈🍌🔥🦇🐱🐈🐾🕷🕊🦢🐇). Spell numbers in prose out as English words.'}
-${!isSwapChannel ? '- Fans Creo compliance: ZERO "babe"/"baby", ZERO violence words, ZERO digits in prose, ZERO age numbers, ZERO animals, ZERO banned emojis (😈🍌🔥🦇🐱🐈🐾🕷🕊🦢🐇).' : '- Telegram compliance: ZERO age numbers, ZERO animals, ZERO banned emojis (😈🍌🔥🦇🐱🐈🐾🕷🕊🦢🐇). ALWAYS include 2 to 4 clean lively emojis!'}
+  : '- Fans Creo safety: ALWAYS spell "fck"/"fcking" (never "fuck"/"fucking"), ZERO violence/force words, ZERO "babe"/"baby", ZERO "stalker"/"stalking"/"spying", ZERO age numbers or age labels (no 18/19/20/21/teen), ZERO animals, ZERO banned emojis (😈🍌🔥🦇🐱🐈🐾🕷🕊🦢🐇). Always keep discounts (20%, 50% off), prices ($5, $9.99), and years (2026) as DIGITS; spell ordinary prose numbers as English words.'}
+${!isSwapChannel ? '- Fans Creo compliance: ZERO "babe"/"baby", ZERO violence words, ZERO age numbers, ZERO animals, ZERO banned emojis (😈🍌🔥🦇🐱🐈🐾🕷🕊🦢🐇). Keep discounts/prices/years (20%, $5, 2026) as DIGITS.' : '- Telegram compliance: ZERO age numbers, ZERO animals, ZERO banned emojis (😈🍌🔥🦇🐱🐈🐾🕷🕊🦢🐇). ALWAYS include 2 to 4 clean lively emojis!'}
 - ALWAYS end with the exact lowercase placeholder word "link" (NEVER replace "link" with a URL!).
 - STRICT MAX 2 PARAGRAPHS (NEVER 3+ PARAGRAPHS): Output AT MOST 1 or 2 paragraphs total (at most ONE blank line in the entire promo)!`;
 
@@ -7856,6 +7927,10 @@ ${commonRules}
 
       if (!effectiveLife && isCustomNudeLevel(nudeLevel)) {
         notes.push(buildNudeLevelInstruction(nudeLevel, "fans-creo"));
+      }
+      const promoDiscountNote = buildDiscountOfferInstruction(prompt);
+      if (promoDiscountNote) {
+        notes.push(promoDiscountNote);
       }
 
       if (isRemix && prompt) {
@@ -8326,8 +8401,8 @@ ${commonRules}
         }
         extra.push("STRICT FANS CREO ZERO-VIOLENCE RULE: NEVER include ANY violent, forceful, or aggressive physical words (NO push, fight, slap, spank, smack, choke, hit, beat, punch, hurt, force, rough, gag, punish, pin down, destroy). If remixing a title that contains any such words, replace them with smooth consensual wording.");
         extra.push(isDayWithMe
-          ? 'FANS CREO DIGITS RULE (DAY WITH ME): Write clock schedule times as DIGITS ("7am:", "8pm:", "11pm:"); spell any other prose numbers as English words (one, two, twenty four).'
-          : "STRICT FANS CREO ZERO-DIGITS IN PROSE RULE: Spell ALL numbers in prose out as English words (one, two, three, five, ten, one to ten, first, second) — ONLY exceptions: interactive list labels 1), 2), 3) and Day-With-Me clock times 7am/8pm.");
+          ? 'FANS CREO DIGITS RULE (DAY WITH ME): Keep clock schedule times ("7am:", "8pm:", "11pm:"), discounts/percentages ("20% off", "50%"), prices ("$5", "$9.99"), and years ("2026") as DIGITS; spell other ordinary prose numbers as English words.'
+          : 'FANS CREO DIGITS RULE: Keep discounts/percentages ("20% off", "50%"), prices ("$5", "$9.99"), calendar years ("2026"), and interactive labels ("1)", "2)", "3)") as DIGITS — NEVER spell discounts or years as words! Spell other ordinary prose numbers as English words (one to ten, five minutes, first).');
       } else if (mode === "twitter") {
         if (isLonger) {
           extra.push(isLifeMode
@@ -8357,6 +8432,11 @@ ${commonRules}
             ? `LENGTH = SHORTER (EXTRA TIGHT): ${rdEmoNote} STRICTLY 1 super-short natural lifestyle Reddit line (max ~7–10 words total — no second sentence!).`
             : `LENGTH = SHORTER (EXTRA TIGHT): ${rdEmoNote} STRICTLY 1 super-short blunt Reddit line (max ~7–10 words total — no second sentence!).`);
         }
+      }
+
+      const discountOfferInstruction = buildDiscountOfferInstruction(prompt);
+      if (discountOfferInstruction) {
+        extra.push(discountOfferInstruction);
       }
 
       if (nudeLevelInstruction) {
@@ -11033,6 +11113,9 @@ RULES:
         }
       });
     });
+
+    const siteVersionEl = document.getElementById("siteVersion");
+    if (siteVersionEl) siteVersionEl.textContent = APP_VERSION;
 
     /* Restore persistent password login, or silently auto-migrate legacy logged-in users without asking for a password */
     (async () => {
