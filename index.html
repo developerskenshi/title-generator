@@ -849,33 +849,25 @@
       align-items: flex-end;
       gap: 12px;
     }
-    .controls-row-2 {
+    .controls-row-2,
+    .controls-row-2.has-reddit-emoji {
       display: grid;
-      grid-template-columns: 0.82fr 1.24fr 0.86fr auto;
-      gap: 12px;
+      grid-template-columns: 0.98fr 1.28fr 1.10fr 0.95fr auto;
+      gap: 8px;
       align-items: end;
     }
-    .controls-row-2.has-reddit-emoji {
-      grid-template-columns: 0.82fr 1.24fr 0.86fr auto;
-    }
-    .controls-row-2.has-inline-slang {
-      grid-template-columns: 0.72fr 1.38fr 0.78fr 1.02fr auto;
-      gap: 9px;
-    }
-    .controls-row-2.has-inline-slang.no-meta {
-      grid-template-columns: 1fr 1fr 1fr auto;
-    }
-    .controls-row-2.has-inline-slang .cselect-trigger {
-      padding: 0 26px 0 10px;
-      font-size: 13.5px;
-    }
-    .controls-row-2.has-inline-slang .cselect-arrow {
-      right: 8px;
-      width: 13px;
-      height: 13px;
-    }
     .controls-row-2.no-meta {
-      grid-template-columns: 1fr 1fr auto;
+      grid-template-columns: 1fr 1fr 1fr auto;
+      gap: 10px;
+    }
+    .controls-row-2 .cselect-trigger {
+      padding: 0 22px 0 9px;
+      font-size: 13px;
+    }
+    .controls-row-2 .cselect-arrow {
+      right: 7px;
+      width: 11px;
+      height: 11px;
     }
     .controls-row-2 > div {
       min-width: 0;
@@ -889,8 +881,7 @@
     .control-len { flex: 0.95; min-width: 0; }
     .control-caps { flex: 0 0 auto; }
     @media (max-width: 1120px) {
-      .controls-row-2:not(.no-meta),
-      .controls-row-2.has-inline-slang:not(.no-meta) {
+      .controls-row-2:not(.no-meta) {
         grid-template-columns: 1fr 1fr;
         gap: 12px;
       }
@@ -908,12 +899,10 @@
       .controls-row-2:not(.no-meta) { grid-template-columns: 1fr; }
     }
 
-    /* Row 3: Nude Intensity Configurator + Slang Selector (UPD 28.12) */
+    /* Row 3: Full-Width Nude Accent Configurator (UPD 31.12 — visible ONLY in НЮД mode) */
     .controls-row-3 {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 150px;
-      gap: 12px;
-      align-items: end;
+      grid-template-columns: 1fr;
     }
     .controls-row-3 > div {
       min-width: 0;
@@ -922,7 +911,7 @@
       display: none;
     }
     .nude-level-wrap {
-      align-self: end;
+      width: 100%;
       min-width: 0;
     }
     .nude-level-wrap.is-hidden {
@@ -933,15 +922,15 @@
       height: 46px;
       border: 1px solid var(--border-strong);
       background: var(--surface-alt);
-      padding: 0 11px;
+      padding: 0 13px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 12px;
       transition: border-color 0.2s ease, background-color 0.2s ease;
     }
     .nude-level-label {
-      font-size: 13px;
+      font-size: 13.5px;
       font-weight: 400;
       color: var(--text);
       white-space: nowrap;
@@ -953,7 +942,7 @@
       align-items: center;
       justify-content: flex-end;
       flex-wrap: nowrap;
-      gap: 5px;
+      gap: 7px;
       min-width: 0;
     }
     .nude-chip {
@@ -961,13 +950,13 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      height: 26px;
-      padding: 0 7.5px;
+      height: 28px;
+      padding: 0 12px;
       border: 1px solid var(--border-strong);
       background: transparent;
       color: var(--text-soft);
       font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 400;
       line-height: 1;
       border-radius: 0;
@@ -988,15 +977,14 @@
     .nude-chip.is-active:hover {
       border-color: var(--text);
     }
-    @media (max-width: 1180px) {
-      .controls-row-3 {
-        grid-template-columns: 1fr;
-      }
+    @media (max-width: 640px) {
       .nude-level-bar {
         height: auto;
         min-height: 46px;
-        padding: 8px 11px;
+        padding: 9px 12px;
         flex-wrap: wrap;
+        justify-content: flex-start;
+        gap: 8px;
       }
       .nude-level-chips {
         flex-wrap: wrap;
@@ -2407,6 +2395,14 @@
               <label class="field-label" for="ctaSelect">тон байту</label>
               <select id="ctaSelect"></select>
             </div>
+            <div id="slangWrap">
+              <label class="field-label" for="slangSelect">сленг</label>
+              <select id="slangSelect">
+                <option value="auto">авто</option>
+                <option value="on">увімкнено</option>
+                <option value="off">вимкнено</option>
+              </select>
+            </div>
             <div id="redditEmojiWrap" class="control-caps">
               <span class="field-label">emoji</span>
               <button
@@ -2427,8 +2423,8 @@
           <div id="controlsRow3" class="controls-row-3">
             <div id="nudeLevelWrap" class="nude-level-wrap">
               <div class="nude-level-bar">
-                <span class="nude-level-label">рівень нюду</span>
-                <div id="nudeLevelGroup" class="nude-level-chips" role="group" aria-label="Рівень нюду">
+                <span class="nude-level-label">акцент нюду</span>
+                <div id="nudeLevelGroup" class="nude-level-chips" role="group" aria-label="Акцент нюду">
                   <button type="button" class="nude-chip is-active" data-nude="auto" aria-pressed="true">авто</button>
                   <button type="button" class="nude-chip" data-nude="ass" aria-pressed="false">ass</button>
                   <button type="button" class="nude-chip" data-nude="boobs" aria-pressed="false">boobs</button>
@@ -2437,14 +2433,6 @@
                   <button type="button" class="nude-chip" data-nude="sex" aria-pressed="false">sex</button>
                 </div>
               </div>
-            </div>
-            <div id="slangWrap">
-              <label class="field-label" for="slangSelect">сленг</label>
-              <select id="slangSelect">
-                <option value="auto">авто</option>
-                <option value="on">увімкнено</option>
-                <option value="off">вимкнено</option>
-              </select>
             </div>
           </div>
         </div>
@@ -5847,23 +5835,6 @@ be honest, would u take me out for coffee in this?`
       if (controlsRow3) {
         controlsRow3.classList.toggle("is-hidden", !showBar);
       }
-      if (slangWrap && controlsRow2 && controlsRow3) {
-        if (showBar) {
-          if (slangWrap.parentNode !== controlsRow3) {
-            controlsRow3.appendChild(slangWrap);
-          }
-          controlsRow2.classList.remove("has-inline-slang");
-        } else {
-          if (slangWrap.parentNode !== controlsRow2) {
-            if (redditEmojiWrap && redditEmojiWrap.parentNode === controlsRow2) {
-              controlsRow2.insertBefore(slangWrap, redditEmojiWrap);
-            } else {
-              controlsRow2.appendChild(slangWrap);
-            }
-          }
-          controlsRow2.classList.add("has-inline-slang");
-        }
-      }
 
       const active = normalizeNudeLevel(st && st.nudeLevel);
       if (st) st.nudeLevel = active;
@@ -8511,7 +8482,7 @@ ${commonRules}
         if (st.history.length > 20) st.history.pop();
         st.activeIdx = 0;
         renderHistoryView();
-        const nudeLogTag = !isLifeMode ? `рівень нюду: ${formatNudeLevelLabel(selectedNudeLevel)}` : null;
+        const nudeLogTag = !isLifeMode ? `акцент нюду: ${formatNudeLevelLabel(selectedNudeLevel)}` : null;
         const slangLogTag = slangSelect ? `сленг: ${getSelectLabel(slangSelect)}` : null;
         const logParts = isPromoMeta
           ? [
